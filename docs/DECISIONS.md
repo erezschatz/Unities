@@ -1602,3 +1602,20 @@ which nothing here calls; renumbering 0.6.21, which is pushed.
 scripts as files); 0.6.21 was one, and this is the first version after it.
 
 Source: [tasks/a-record-inserted-above-another-compiles-empty.md](../tasks/a-record-inserted-above-another-compiles-empty.md)
+
+## D109 · 2026-11-29 · The gate keeps compiling its configured patterns; only the test changes
+
+**Decision** — `unreadIn` returns the expected message as a string and its two callers
+check it with `includes`. The gate's three `new RegExp` calls stay, and the finding is
+suppressed in the scanner.
+**Rejected** — Replacing the regular expressions in `unities.json` with globs or a fixed
+list, so the gate builds no RegExp: it changes the configuration every adopted repository
+holds, for a finding that does not apply. Wrapping the patterns in a ReDoS checker: a
+dependency, which the scripts do not take.
+**Why** — The patterns come from the repository's own committed configuration, which is
+trusted as far as the gate's code beside it: whoever can write a slow pattern there can
+rewrite the gate. The gate runs on one developer's machine or one CI job, so there is no
+shared service to deny. The test's pattern was built from a constant and needed no
+RegExp at all.
+
+Source: [tasks/the-test-builds-no-regexp-from-a-name.md](../tasks/the-test-builds-no-regexp-from-a-name.md)

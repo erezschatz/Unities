@@ -1342,7 +1342,8 @@ test("a record the scene adds without a reader is still refused in every mode, a
 const RECORD_READ = "## What was done\n\nan older record\n\nReviewed by: a reader\n";
 const RECORD_NEW_UNREAD = "## What was done\n\na new record, unread\n";
 const RECORD_NEW_READ = "## What was done\n\na new record\n\nReviewed by: another reader\n";
-const unreadIn = file => new RegExp(`record in ${file.replace(/[./]/g, "\\$&")} has no "Reviewed by:" line`);
+// A plain substring, not a RegExp built from the file name: scanners flag a constructed RegExp as ReDoS.
+const unreadIn = file => `record in ${file} has no "Reviewed by:" line`;
 // Every mode, on a scene the caller has written but not committed: strict --branch, adapted
 // --branch, strict --staged, and --pr once committed on a branch.
 function everyMode(r) {
@@ -1373,7 +1374,7 @@ test("an unread record inserted above an older read one is refused in every mode
   const r = onBranch(`# t\n\n${RECORD_READ}`);
   r.write(TASK, `# t\n\n${RECORD_NEW_UNREAD}\n${RECORD_READ}`);
   const out = everyMode(r);
-  for (const mode of ["branch", "staged"]) { assert.equal(out[mode].status, 2, mode); assert.match(out[mode].stderr, unreadIn(TASK)); }
+  for (const mode of ["branch", "staged"]) { assert.equal(out[mode].status, 2, mode); assert.ok(out[mode].stderr.includes(unreadIn(TASK)), out[mode].stderr); }
   assert.match(JSON.stringify(out.adapted.stdout + out.adapted.stderr), /has no \\"Reviewed by:\\" line/);
   assert.equal(out.pr.status, 1);
 });
@@ -1518,7 +1519,7 @@ test("records that only moved, by split or copy, with the original kept or not, 
   let out = everyMode(r);
   refusedEverywhere(out, "split deleted");
   assert.equal(out.staged.stderr.match(/has no "Reviewed by:" line/g).length, 1);
-  assert.match(out.staged.stderr, unreadIn("tasks/1-a.md"));
+  assert.ok(out.staged.stderr.includes(unreadIn("tasks/1-a.md")), out.staged.stderr);
   // Copied, with a new record in the copy: read passes, unread is refused for it alone.
   r = onBranch(two);
   r.write("tasks/2-u.md", `${two}\n${RECORD_NEW_READ}`);

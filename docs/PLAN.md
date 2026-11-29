@@ -37,6 +37,7 @@ what is not in scope are set by decisions. All of it is compiled from `tasks/` a
 - [the-rules-name-a-role-not-a-person](../tasks/the-rules-name-a-role-not-a-person.md) — The rules name a role, not a person · done
 - [the-runbook-is-source](../tasks/the-runbook-is-source.md) — The runbook and the skill are source in this repository · done
 - [the-scripts-as-files](../tasks/the-scripts-as-files.md) — Ship the scripts as files, not as listings · done
+- [the-test-builds-no-regexp-from-a-name](../tasks/the-test-builds-no-regexp-from-a-name.md) — The test builds no RegExp from a file name · done
 - [verify-the-codex-binding](../tasks/verify-the-codex-binding.md) — Verify the Codex binding under Codex
 - [whoever-checks-a-box-ticks-it](../tasks/whoever-checks-a-box-ticks-it.md) — Whoever checks a box ticks it · done
 
