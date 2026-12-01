@@ -702,6 +702,58 @@ test("a compiled decision keeps its number whatever is compiled after it", () =>
   assert.match(read(DECISIONS), /## D1 · 2026-11-11 · Second by date[^]*## D2 · 2026-10-01 · First by date/);
 });
 
+test("a decision heading with another delimiter compiles with the dot and keeps its number", () => {
+  const { write, compile, read } = repo();
+  const headings = ["- Hyphen", "– En dash", "— Em dash", "• Bullet", ": Colon", "| Bar", "Whitespace alone", "· -1 is kept", "- Émile is kept"];
+  write(TASK, taskWith(...headings.map((h, i) => decision(`2026-12-0${i + 1}`, "x").replace("· x", h))));
+  compile();
+  const titles = [...read(DECISIONS).matchAll(/^## D\d+ · \d{4}-\d{2}-\d{2} · (.+)$/gm)].map(m => m[1]);
+  assert.deepEqual(titles, ["Hyphen", "En dash", "Em dash", "Bullet", "Colon", "Bar", "Whitespace alone", "-1 is kept", "Émile is kept"]);
+  assert.match(read(TASK), /^### 2026-12-01 - Hyphen$/m);   // the task file is left as written
+});
+
+test("a compiled decision keeps its number when its heading's delimiter changes", () => {
+  const { write, compile, read } = repo();
+  write(TASK, taskWith(decision("2026-12-01", "First"), decision("2026-12-02", "Second")));
+  compile();
+  const before = read(DECISIONS);
+  write(TASK, read(TASK).replace("2026-12-01 · First", "2026-12-01 - First").replace("2026-12-02 · Second", "2026-12-02:   Second"));
+  compile();
+  assert.equal(read(DECISIONS), before);
+  assert.match(before, /## D1 · 2026-12-01 · First\n[^]*## D2 · 2026-12-02 · Second\n/);
+});
+
+test("two headings that differ only by delimiter are one decision, refused as a duplicate", () => {
+  const { dir, write } = repo();
+  const compiler = () => spawnSync("node", ["scripts/compile-record.mjs"], { cwd: dir, encoding: "utf8" });
+  write(TASK, taskWith(decision("2026-12-01", "Same"), decision("2026-12-01", "x").replace("· x", "- Same")));
+  assert.equal(compiler().status, 3);
+  assert.ok(compiler().stderr.includes(`two decisions are both "2026-12-01 · Same" (${TASK}, ${TASK})`), compiler().stderr);
+  write(TASK, taskWith(decision("2026-12-01", "Same")));
+  write("tasks/2-u.md", taskWith(decision("2026-12-01", "x").replace("· x", "- Same")));
+  assert.ok(compiler().stderr.includes(`two decisions are both "2026-12-01 · Same" (${TASK}, tasks/2-u.md)`), compiler().stderr);
+  write("tasks/2-u.md", taskWith(decision("2026-12-01", "x").replace("· x", "- Other")));
+  assert.equal(compiler().status, 0);
+});
+
+test("a decision heading with a malformed date, an unlisted delimiter or no title is refused", () => {
+  const { dir, write } = repo();
+  const refused = [
+    "### 2026-12-1 · Short day", "### 01-12-2026 · Day first", "### 2026-12-01-No space", "### A heading that is no decision",
+    "### 2026-12-01 · Greek ano teleia", "### 2026-12-01 ‐ Unicode hyphen", "### 2026-12-01 − Minus", "### 2026-12-01 ⋅ Dot operator",
+    "### 2026-12-01 / Slash", "### 2026-12-01 , Comma", "### 2026-12-01 -- Two hyphens", "### 2026-12-01 —— Two dashes",
+    "### 2026-12-01 ꞏ Sinological dot", "### 2026-12-01 ー Prolonged mark", "### 2026-12-01 ː Triangular colon", "### 2026-12-01 Émile after whitespace alone",
+    "### 2026-12-01 ·No space after", "### 2026-12-01 --check after whitespace alone",
+    "### 2026-12-01", "### 2026-12-01 ", "### 2026-12-01 ·", "### 2026-12-01 · ", "### 2026-12-01 -", "### 2026-12-01 :  ",
+  ];
+  for (const heading of refused) {
+    write(TASK, taskWith(heading + "\n"));
+    const result = spawnSync("node", ["scripts/compile-record.mjs"], { cwd: dir, encoding: "utf8" });
+    assert.equal(result.status, 3, heading);
+    assert.ok(result.stderr.includes(`got "${heading}"`), result.stderr);
+  }
+});
+
 test("a decision that supersedes another takes that one's lines out of the plan", () => {
   const { write, compile, read } = repo();
   write(TASK, taskWith(decision("2026-11-01", "No tablets", "Not in scope: tablets\n")));

@@ -1,9 +1,9 @@
 {
-  "version": "0.7.1",
+  "version": "0.7.2",
   "files": {
     ".claude/hooks/check-unit.mjs": "6febfe38b1a825d4b5a78261c9cbeb972da5c0a3c00ec3fab9bb4107d405854d",
-    ".claude/hooks/check-unit.test.mjs": "d46a1ffe6c31609f62a92ad894e2d7633d5665e9861f1e7cc4e3aa3d8c3d5580",
+    ".claude/hooks/check-unit.test.mjs": "bb4f5f7dfa499b2e8593c66ad3615826da1bb91e89b98d1d6b4cea9a1d2b4807",
     "scripts/compile-changelog.mjs": "7f822687b086edae861d1e0a53ca703ef5e707e40695591b8b4da79d2f3ca12f",
-    "scripts/compile-record.mjs": "351623a1805811cda07107df46ede3144c2f4880f91e94b86ab997d1e2f94b3b"
+    "scripts/compile-record.mjs": "f2fe7564a3e0d8118358b76ba0ec327805940f8e631d380b2b3881bf4b6c1680"
   }
 }

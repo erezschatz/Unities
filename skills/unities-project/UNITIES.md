@@ -1,4 +1,4 @@
-<!-- UNITIES.md 2026-11-29 · 0.7.1. Master copy: the unities-project skill folder (plugin `unities`). -->
+<!-- UNITIES.md 2026-12-01 · 0.7.2. Master copy: the unities-project skill folder (plugin `unities`). -->
 
 # UNITIES.md — adopting the Unities in a repository
 
@@ -373,10 +373,15 @@ clock — so running it twice changes nothing, and the gate can compare its outp
 what is committed.
 
 - **Numbers.** A decision is written without a number, under `### YYYY-MM-DD · title`.
-  The compiler gives it the next `D<n>` the first time it compiles it and never changes
-  it afterwards, so two people cannot claim the same number, and a number seen in
+  The compiler gives the decision the next `D<n>` the first time it compiles it and never
+  changes it afterwards, so two people cannot claim the same number, and a number seen in
   `docs/DECISIONS.md` is safe to cite (`Supersedes: D7`). Until it is compiled, a
-  decision is referred to by its task file and title.
+  decision is referred to by its task file and title. The dot is the form to write, but
+  the compiler also reads `•`, `-`, `–`, `—`, `:` or `|` followed by whitespace, or
+  whitespace alone before a title that starts with an ASCII letter or digit, and
+  compiles the heading with the dot; the task file is left as written. Any other
+  character there, a missing title or a date in another shape is refused with the line
+  quoted.
 - **The merge man.** Strict: the commit is the merge. Run `npm run record` before
   committing; the compiled files ride in the same commit and the gate refuses a commit
   where they are out of date. Adapted: nobody's pull request touches the compiled files.

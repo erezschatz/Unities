@@ -68,9 +68,16 @@ for (const name of names) {
   for (const line of text.split("\n")) {
     if (/^## /.test(line)) { inDecisions = /^## Decisions\s*$/.test(line); current = null; continue; }
     if (!inDecisions) continue;
-    const head = /^### (\d{4}-\d{2}-\d{2}) · (.+)$/.exec(line);
+    // A bullet, a hyphen, a dash, a colon or a bar where the dot belongs is read as the
+    // dot, and so is whitespace alone before a title that starts with an ASCII letter or
+    // digit; the key below is built with the dot whatever the heading used. Anything else
+    // between the date and the title is refused, not taken into the title, because a
+    // compiled title can never be corrected (a lookalike of the dot would stay in it).
+    // ASCII only, since Unicode counts some lookalikes (U+A78F, U+30FC) as letters.
+    const head = /^### (\d{4}-\d{2}-\d{2})(?:\s*[·•\-–—:|]\s+(\S.*)|\s+([A-Za-z0-9].*))$/.exec(line);
     if (head) {
-      current = { key: `${head[1]} · ${head[2].trim()}`, date: head[1], title: head[2].trim(), file, order: decisions.length, body: [] };
+      const title = (head[2] ?? head[3]).trim();
+      current = { key: `${head[1]} · ${title}`, date: head[1], title, file, order: decisions.length, body: [] };
       decisions.push(current);
     } else if (/^### /.test(line)) invalid(`${file}: a decision heading is "### YYYY-MM-DD · title", got "${line}"`);
     else if (current) current.body.push(line);

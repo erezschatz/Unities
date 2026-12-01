@@ -1619,3 +1619,32 @@ shared service to deny. The test's pattern was built from a constant and needed 
 RegExp at all.
 
 Source: [tasks/the-test-builds-no-regexp-from-a-name.md](../tasks/the-test-builds-no-regexp-from-a-name.md)
+
+## D110 · 2026-12-01 · The compiler reads any of a fixed set of delimiters and writes the dot
+
+**Decision** — Between the date and the title, `compile-record.mjs` accepts one of `·`,
+`•`, `-`, `–`, `—`, `:` or `|`, which may have whitespace before it and must have
+whitespace after it. It also accepts whitespace alone when the title starts with an ASCII
+letter or digit: not any Unicode letter, because some characters that look like a
+separator are letters to Unicode (U+A78F looks like the dot, U+30FC like a dash). A
+title starting with any other character, `Émile` included, is written after a delimiter.
+The title must not be empty. The decision's key, and so its heading in
+`docs/DECISIONS.md`, always uses ` · `. Every other `###` line under `## Decisions` is
+refused with the line quoted. That covers a date not in the form `YYYY-MM-DD`, a
+separator outside the set (a lookalike of the dot, `--`, `/`), a delimiter with no
+whitespace after it, and a heading with no title. A title that starts with punctuation is
+written after a delimiter: `· --check exits 3`.
+**Rejected** — Keeping the dot strict, which refuses a record over a character that looks
+the same and blocks the review that comes after. Accepting any punctuation as the
+delimiter, which would take the first character of a title that starts with one (`--check
+exits 3`). Making the delimiter optional before any title, which was the first version
+here: a separator outside the set then compiled into the title, and a compiled title can
+never be corrected. Rewriting the dot into the task file, as the other tool does: the
+compiler is a pure function of the work tree, `--check` must not write, and the task file
+is the record the reader reviewed, so the compiler would become a second writer of it.
+**Why** — It happened: a pull request in another repository was refused on this alone.
+The compiler builds the key from the parts it captures, so reading it more widely changes
+no number. Two headings that differ only by delimiter now share a key and are refused as a
+duplicate, which is correct because they are the same decision.
+
+Source: [tasks/a-decision-heading-may-use-another-delimiter.md](../tasks/a-decision-heading-may-use-another-delimiter.md)
