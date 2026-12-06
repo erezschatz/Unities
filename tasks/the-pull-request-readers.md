@@ -350,3 +350,73 @@ review item's second box had been ticked on one question of four, and is open ag
 the bullet on the task file understated that the reader saw `## What was done`; the
 validator's prose before its finding and its two-outcome line were left out; and the
 description of the scratch branches left out `submit()`, `finish()` and the passing test.
+
+## What was done
+
+The design reader was run a second time from the plugin, at 0.7.5, on 2026-12-06, by
+Claude at the developer's request, for the one review box the first run left open:
+"A branch adds an exported function → questions 1-4 are asked of it as now". No file of
+the plugin changed.
+
+The scratch repository of the first runs was given what it lacked. Its `main` gained a
+`## Design rules` section in `CLAUDE.md`, two lines: an order's status changes only
+inside `Order`, and a function in `src/` that refuses throws. A third branch, cut from
+that `main`, adds `src/messages.mjs` with three exported functions and no private one:
+`onOrderSubmitted` and `onOrderReopened`, which each take a queue message, look its order
+up unchecked and answer a label and a colour from two tables, `onOrderReopened` assigning
+`order.status` itself; and `isOpen`, which lists the statuses again. With them, their
+tests, a doc line and a task file, in two commits, the second taking the compiled plan
+back out of the branch. The gate passed the branch with `--pr main`. The
+reader was started as before, headless, on the branch checked out and clean, and given
+the branch, the target and the task id.
+
+Its header: `Design findings: 4   Already there: 0   Held back: 0   Dropped: 0`,
+`Commit: 11713c3…   Base: d92290b…   Target: main`, which are the branch's tip and its
+merge base, and `Design rules: read`. Four findings, all `Scope: this PR`, in this order:
+
+- *The repo's own rules*: it quotes the first rule and cites `src/messages.mjs:12`, where
+  `onOrderReopened` assigns the status.
+- *Added beside*: the reopen copies `#draftToReview` with the values swapped, and "the two
+  handlers differ only by which transition they call".
+- *Optimism*: `message.orderId` and the order looked up are used unchecked, at
+  `src/messages.mjs:5` and `:11`.
+- *The next case*: "one more status means changes in four places", three named with
+  their lines and the fourth as "`Order` itself".
+
+So questions 2, 3 and 4 were each asked of exported code and each has a finding.
+Question 4 was answered from the first rule, quoted; the second rule is used twice more,
+once to say what a fix must not do.
+
+What the run does not show:
+
+- No finding is headed *Surface*. What question 1 asks, entry points that differ only by
+  a constant, is there under *Added beside*: the two handlers, and a *Done when* line
+  that a new message type adds "no new handler body". That shows nothing of question 1:
+  question 5 is asked of every function the diff adds, and would have found the two
+  handlers whether question 1 was asked or skipped. Nothing in the answer says question
+  1 was asked and found nothing. The box stays open. A reader's answer names only the
+  questions that found something, so no run of this reader can show a question was asked
+  and came back empty; the box as worded may not be checkable by a run at all.
+- Question 3 was asked of the two handlers and not of `isOpen`, which is exported too and
+  throws on an order that is not there.
+- "As now" has nothing to be compared with: the reader's earlier opening line was not run
+  on this branch.
+- The headings carry the question's number ("### 4. The repo's own rules: …"), where the
+  reader's file gives `### <question>: <the finding>` and the first run wrote no number.
+  A tool that splits on `### ` is not troubled; one that reads the question's name from
+  the start of the heading is.
+- This answer has no line before its findings, so whether the reader was again shown the
+  sections after the task file's `## Context` is not known from it. Its task file had a
+  `## What was done` as the first run's did.
+- One run, on cases made to be found.
+
+Reviewed by: a read-only Claude Code subagent (Explore) that had not seen the work, given
+`docs/reviewer.md`, the saved answer and the scratch repository. It found the header,
+the order of the findings, every quotation and line number, and the description of
+`main` and of the branch to match them. It found the open box not to hold, for the
+reason now given above, and it stays open. It could not check from what it was given
+that the gate passed the branch, how the reader was started, or which copy of the
+reader's file the run loaded. Its other findings were answered in this section after its
+reading, with no reader since: "each named" overstated the fourth place; "the second"
+read as the second table; the second design rule's use, the commit and base, the
+branch's two commits and question 3 not being asked of `isOpen` were left out.
