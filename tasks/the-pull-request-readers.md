@@ -51,12 +51,8 @@ the developer's account; and it gets both from the plugin.
 - [x] The assignee greps `agents/` for the name of the tool the agents came from, for its tracker's name, and for a default target branch named in backticks, and finds none
 - [x] a script: `node --test` at the root passes with the manifest at the new version
 - [ ] The assignee installs the plugin at this version, opens a scratch repository under the Unities staged adapted, and `/agents` lists `unities:validator` and `unities:design-reader`
-- [ ] The assignee runs the validator there on a branch whose task promises one thing and whose diff does it, and its first line is `Recommendation: merge`
-- [ ] The assignee runs the validator on a branch whose `## What was done` claims a change the diff does not make, and its first line is `Recommendation: send back`, with one finding in the **Found** / **Done when** / **Not asked** shape
-- [ ] The assignee runs the validator on a branch that leaves untouched a test already failing at the merge base, and any finding about it reads `Scope: already there` and the recommendation is not changed by it
-- [ ] The assignee runs the design reader on a branch that adds a route reading a body field with no run-time check, and it reports one finding under *Optimism* naming the file and line
+- [ ] The assignee runs the validator there on a branch that leaves untouched a test already failing at the merge base, and any finding about it reads `Scope: already there` and the recommendation is not changed by it
 - [ ] The assignee runs the design reader on a branch that adds a method that is not exported, differing from one beside it only by a value, and it reports one finding under *Added beside* that names both and reads `Scope: this PR`
-- [ ] The assignee runs the design reader in a repository whose `CLAUDE.md` has no `## Design rules` section, and its third header line reads `Design rules: none in CLAUDE.md`
 
 ## Decisions
 
@@ -135,6 +131,27 @@ one place only, and the runbook's first line is defined as the same number.
 adopting repository would have to re-run it. That does not hold in this plugin, where the
 three numbers are one. The re-run of 0.7.4 on a repository at 0.7.3 replaces the runbook
 copy's first line and the manifest's version and installs nothing else.
+
+### 2026-12-06 · Four of the seven runs are cut; three stay
+
+**Decision** — By the developer, 2026-12-06. Four acceptance boxes are removed from this
+task: the validator on a branch whose task and diff agree (`Recommendation: merge`); the
+validator on a branch whose record claims a change the diff does not make
+(`Recommendation: send back`); the design reader on a route that reads a body field with
+no run-time check (*Optimism*); and the design reader in a repository with no
+`## Design rules` (`Design rules: none in CLAUDE.md`). Three stay: `/agents` lists both
+agents; the validator on a test already failing at the merge base (`Scope: already
+there`); and the design reader on a method that is not exported and copies its neighbour
+(*Added beside*, `Scope: this PR`).
+**Rejected** — Running all seven: four of them exercise questions that ran daily on live
+pull requests before the agents were shipped here, with only the wording around them
+changed. Ticking those four from that daily use: it was of other copies, and a box is
+ticked by a check that was made, not one that was likely to pass. Leaving them open: a
+box nobody means to run keeps the task open for good.
+**Why** — The three that stay cover what is new: that the plugin delivers the agents at
+all, that the fifth question works, and that the scope rule the fifth question leans on
+holds. What is given up: if rewording the plugin's copies broke one of the four older
+behaviours, no check here finds it, and the first sign is a real pull request read wrongly.
 
 ## What was done
 

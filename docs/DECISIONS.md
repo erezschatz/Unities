@@ -1801,3 +1801,26 @@ three numbers are one. The re-run of 0.7.4 on a repository at 0.7.3 replaces the
 copy's first line and the manifest's version and installs nothing else.
 
 Source: [tasks/the-pull-request-readers.md](../tasks/the-pull-request-readers.md)
+
+## D119 · 2026-12-06 · Four of the seven runs are cut; three stay
+
+**Decision** — By the developer, 2026-12-06. Four acceptance boxes are removed from this
+task: the validator on a branch whose task and diff agree (`Recommendation: merge`); the
+validator on a branch whose record claims a change the diff does not make
+(`Recommendation: send back`); the design reader on a route that reads a body field with
+no run-time check (*Optimism*); and the design reader in a repository with no
+`## Design rules` (`Design rules: none in CLAUDE.md`). Three stay: `/agents` lists both
+agents; the validator on a test already failing at the merge base (`Scope: already
+there`); and the design reader on a method that is not exported and copies its neighbour
+(*Added beside*, `Scope: this PR`).
+**Rejected** — Running all seven: four of them exercise questions that ran daily on live
+pull requests before the agents were shipped here, with only the wording around them
+changed. Ticking those four from that daily use: it was of other copies, and a box is
+ticked by a check that was made, not one that was likely to pass. Leaving them open: a
+box nobody means to run keeps the task open for good.
+**Why** — The three that stay cover what is new: that the plugin delivers the agents at
+all, that the fifth question works, and that the scope rule the fifth question leans on
+holds. What is given up: if rewording the plugin's copies broke one of the four older
+behaviours, no check here finds it, and the first sign is a real pull request read wrongly.
+
+Source: [tasks/the-pull-request-readers.md](../tasks/the-pull-request-readers.md)
