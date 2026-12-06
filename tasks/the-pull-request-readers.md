@@ -51,8 +51,8 @@ the developer's account; and it gets both from the plugin.
 - [x] The assignee greps `agents/` for the name of the tool the agents came from, for its tracker's name, and for a default target branch named in backticks, and finds none
 - [x] a script: `node --test` at the root passes with the manifest at the new version
 - [ ] The assignee installs the plugin at this version, opens a scratch repository under the Unities staged adapted, and `/agents` lists `unities:validator` and `unities:design-reader`
-- [ ] The assignee runs the validator there on a branch that leaves untouched a test already failing at the merge base, and any finding about it reads `Scope: already there` and the recommendation is not changed by it
-- [ ] The assignee runs the design reader on a branch that adds a method that is not exported, differing from one beside it only by a value, and it reports one finding under *Added beside* that names both and reads `Scope: this PR`
+- [x] The assignee runs the validator there on a branch that leaves untouched a test already failing at the merge base, and any finding about it reads `Scope: already there` and the recommendation is not changed by it
+- [x] The assignee runs the design reader on a branch that adds a method that is not exported, differing from one beside it only by a value, and it reports one finding under *Added beside* that names both and reads `Scope: this PR`
 
 ## Decisions
 
@@ -224,7 +224,7 @@ for *Added beside*, which now asks for a method that is not exported.
 
 **Done when**
 
-- [ ] A branch adds a non-exported method that differs from a sibling only by a status → the reader asks *Added beside* of it, and nothing in the file says it should be skipped
+- [x] A branch adds a non-exported method that differs from a sibling only by a status → the reader asks *Added beside* of it, and nothing in the file says it should be skipped
 - [ ] A branch adds an exported function → questions 1-4 are asked of it as now
 
 **Not asked** — Changes to questions 1-4, to the scope rule, or to the header lines a tool
@@ -272,3 +272,81 @@ version did not move because 0.7.4 had not been pushed, and it had been (now 0.7
 list the Grep edit sits in was introduced by "not the working tree" (now reconciled, the
 sentence quoted above); and the record counted two edits where the diff made three, and
 called the **Found** sentence wording when it adds a rule.
+
+## What was done
+
+The two readers were run from the plugin, at 0.7.5, on 2026-12-06, by Claude at the
+developer's request, and three of the five open boxes are ticked from what they
+answered. No file of the plugin changed.
+
+The repository they read was a scratch one, built for the runs and kept outside this
+one: a small order library staged adapted, planted by hand from the plugin's files (the
+gate, its configuration with `"scene": "pr"`, the compilers, `tasks/README.md`,
+`docs/reviewer.md`) and not by the skill. Its `main` holds a class with a public
+`submit()` and one private method, `#draftToReview`, a test of it that passes, and a
+second test that fails. The gate passed both branches with
+`--pr main`. Each reader was started headless on its branch, checked out and clean:
+`claude -p --agent <name> --permission-mode dontAsk --permission-prompts none
+--allowedTools Read Grep Glob "Bash(git *)" "Bash(node --test *)"
+--no-session-persistence`, and given the branch, the target and the task id.
+
+**`unities:validator`**, on a branch that adds one method with its test, doc line and
+record, and leaves the failing test alone. Its header: `Recommendation: merge`,
+`Brief: docs/reviewer.md`, `Tests: failed (1)`, `Acceptance: 1/1 hold`. Its one finding,
+on the failing test, reads `Scope: already there`, and it says the failure "was already
+on `main` and does not affect this recommendation". That is the fourth acceptance box.
+
+**`unities:design-reader`**, on a branch that adds a second private method,
+`#reviewToDone`, differing from the first only in its two statuses, a public `finish()`
+that calls it, and an exported route that reads `request.body.id` unchecked, with their
+tests, doc line and task file. Its header: `Design findings: 2   Already
+there: 0`, `Design rules: none in CLAUDE.md`. Two findings, both `Scope: this PR`:
+
+- *Added beside*: "`#reviewToDone` copies `#draftToReview` with only the statuses
+  changed", with **Found** citing the new method first (`src/order.mjs:19-23`) and then
+  the old (`13-17`). That is the fifth acceptance box, and the first box of the review
+  item on the reader's opening line: the method is not exported, and the question was
+  asked of it.
+- *Optimism*, on the exported route: no check of the body, no branch for an order that
+  is not found or not under review. This is one question of the first four asked of
+  exported code. The second box of that review item says "questions 1-4 are asked", and
+  the answer does not show that: question 4 was skipped, rightly, for want of a
+  `## Design rules` section, and that questions 1 and 2 were asked rests on the reader's
+  own line that it "answered the other four". That box stays open.
+
+Those two answers also show what the four boxes cut earlier would have asked of the
+validator's merge and of the design reader's *Optimism* and missing design rules; the
+validator's send-back was not run.
+
+What the runs do not show:
+
+- The third acceptance box is left open. It asks that `/agents` list the two agents, and
+  `/agents` needs an interactive session. What was seen instead is that
+  `--agent unities:validator` and `--agent unities:design-reader` were each found and
+  run, in a repository that has no agents of its own.
+- Run by hand, the design reader was shown the developer's account, the one thing it is
+  built never to see. Its file tells it to read the task file once for its `## Context`
+  and stop at the next heading; reading the file gave it all of it, and on that branch
+  the next sections are `## What was done` and `Reviewed by:`. It said the output "also
+  showed the sections after it" and that it used none of them. A merging tool that puts
+  the `## Context` in the prompt does not have this; a run by hand, which is the only
+  kind the plugin offers, does. Nothing is changed for it here.
+- The validator's answer is not "exactly this shape": before its finding it has five
+  bullets of prose on why the three accounts agree, where its file allows one line, and
+  that only when there are no findings.
+- Two *Done when* lines offer two outcomes, which is not one state of the program: the
+  validator's "the totals test passes or is gone", and the design reader's "the same
+  refusal as above, or an idempotent 200 … whichever is chosen and written down".
+- One run of each, on cases made to be found. Whether the design reader finds a sibling
+  by name in a large repository is still not known.
+
+Reviewed by: a read-only Claude Code subagent (Explore) that had not seen the work, given
+`docs/reviewer.md`, the two saved answers and the scratch repository. It found every
+quotation, header value, commit and line number here to match them, the three ticked
+boxes to hold, and the open `/agents` box rightly open. It could not check from what it
+was given that the gate passed both branches or how the repository was planted. Its
+findings were answered in this section after its reading, with no reader since: the
+review item's second box had been ticked on one question of four, and is open again;
+the bullet on the task file understated that the reader saw `## What was done`; the
+validator's prose before its finding and its two-outcome line were left out; and the
+description of the scratch branches left out `submit()`, `finish()` and the passing test.
