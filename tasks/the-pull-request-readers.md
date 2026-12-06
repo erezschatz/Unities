@@ -153,6 +153,28 @@ all, that the fifth question works, and that the scope rule the fifth question l
 holds. What is given up: if rewording the plugin's copies broke one of the four older
 behaviours, no check here finds it, and the first sign is a real pull request read wrongly.
 
+### 2026-12-06 · The box on questions 1-4 asks for what a run can show
+
+**Decision** — By the developer, 2026-12-06. The second box of the review item on the
+design reader's opening line read "A branch adds an exported function → questions 1-4
+are asked of it as now". It now reads: a branch adds exported functions in a repository
+with a `## Design rules` section → questions 2, 3 and 4 each raise a finding on exported
+code, and the finding under question 4 quotes a rule.
+**Rejected** — Leaving the box as it was: the reader's answer names only the questions
+that found something, so no run can show that a question was asked and came back empty,
+and "as now" needs a run of the earlier opening line that was never made. A box no check
+can close keeps the task open for good. A third run made to raise a finding headed
+*Surface*: a case of question 1, entry points that are one entry point with a parameter,
+is also a case of question 5, and the reader files it there, as the second run showed of
+two handlers that differ only by the transition they call. Having the reader list the
+questions it asked: that changes the shape of the answer, which a tool parses, to close
+one box.
+**Why** — The item exists because the opening line told the reader two things; the box is
+there to see that making question 5 wider did not stop the others being asked of exported
+code. Three of the four showing, with the reader's own rules read and quoted, is what a
+run of this reader can give. What is given up: nothing here shows question 1 still being
+asked of exported code as a question of its own.
+
 ## What was done
 
 `agents/validator.md` and `agents/design-reader.md` are added at the plugin's root. They
@@ -220,12 +242,14 @@ said "what a pull request exposes to other code", while question 5 says "exporte
 not". The file told the reader two things. Fixed in the file: the opening line now says
 question 5 alone is asked of everything the diff adds. The two boxes are states of a
 reader's answer and are left open: they are checked by the same run as the acceptance box
-for *Added beside*, which now asks for a method that is not exported.
+for *Added beside*, which now asks for a method that is not exported. (Later: the first
+box was checked by that run. The second was reworded by the decision of 2026-12-06 and
+is checked by a second run, in a repository with design rules.)
 
 **Done when**
 
 - [x] A branch adds a non-exported method that differs from a sibling only by a status → the reader asks *Added beside* of it, and nothing in the file says it should be skipped
-- [ ] A branch adds an exported function → questions 1-4 are asked of it as now
+- [x] A branch adds exported functions in a repository with a `## Design rules` section → questions 2, 3 and 4 each raise a finding on exported code, and the finding under question 4 quotes a rule
 
 **Not asked** — Changes to questions 1-4, to the scope rule, or to the header lines a tool
 parses.
@@ -420,3 +444,24 @@ reader's file the run loaded. Its other findings were answered in this section a
 reading, with no reader since: "each named" overstated the fourth place; "the second"
 read as the second table; the second design rule's use, the commit and base, the
 branch's two commits and question 3 not being asked of `isOpen` were left out.
+
+## What was done
+
+The box on questions 1-4 was reworded by the decision of 2026-12-06 above, at the
+developer's word, to what a run of the reader can show. No file of the plugin changed and
+nothing was run: the reworded box is checked against the answer of the second run, saved
+from that run and described in the section before this one. Whether it holds on that
+answer is the reader's finding, on the line below.
+
+Reviewed by: a read-only Claude Code subagent (Explore) that had not seen the work, given
+`docs/reviewer.md`, the diff, the second run's saved answer and the scratch repository.
+It found the reworded box to hold, and it is ticked: a finding under each of questions
+2, 3 and 4, each citing lines inside exported functions, the one under question 4
+quoting the first line under `## Design rules` word for word. It noted that the finding
+under question 2 rests as much on two tables that are not exported as on the functions
+that read them. It could not check that the decision was the developer's, that the saved
+file is that run's own output, or how the reader was started. Three findings were
+answered after its reading, with no reader since: the review item still said one run
+checks both boxes, and now says which checks which; the decision said the item's *Not
+asked* rules out a list of questions asked, which it does not, and now gives the reason
+without it; and "differ only by a constant" misdescribed the two handlers.

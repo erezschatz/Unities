@@ -1824,3 +1824,27 @@ holds. What is given up: if rewording the plugin's copies broke one of the four 
 behaviours, no check here finds it, and the first sign is a real pull request read wrongly.
 
 Source: [tasks/the-pull-request-readers.md](../tasks/the-pull-request-readers.md)
+
+## D120 · 2026-12-06 · The box on questions 1-4 asks for what a run can show
+
+**Decision** — By the developer, 2026-12-06. The second box of the review item on the
+design reader's opening line read "A branch adds an exported function → questions 1-4
+are asked of it as now". It now reads: a branch adds exported functions in a repository
+with a `## Design rules` section → questions 2, 3 and 4 each raise a finding on exported
+code, and the finding under question 4 quotes a rule.
+**Rejected** — Leaving the box as it was: the reader's answer names only the questions
+that found something, so no run can show that a question was asked and came back empty,
+and "as now" needs a run of the earlier opening line that was never made. A box no check
+can close keeps the task open for good. A third run made to raise a finding headed
+*Surface*: a case of question 1, entry points that are one entry point with a parameter,
+is also a case of question 5, and the reader files it there, as the second run showed of
+two handlers that differ only by the transition they call. Having the reader list the
+questions it asked: that changes the shape of the answer, which a tool parses, to close
+one box.
+**Why** — The item exists because the opening line told the reader two things; the box is
+there to see that making question 5 wider did not stop the others being asked of exported
+code. Three of the four showing, with the reader's own rules read and quoted, is what a
+run of this reader can give. What is given up: nothing here shows question 1 still being
+asked of exported code as a question of its own.
+
+Source: [tasks/the-pull-request-readers.md](../tasks/the-pull-request-readers.md)
