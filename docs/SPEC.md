@@ -55,7 +55,9 @@ What it does:
   read-only Claude Code agents, addressed as `unities:validator` and
   `unities:design-reader`, that read a branch against its target before it merges. They
   are shipped as they are and planted nowhere; the runbook does not describe them, and
-  the gate asks for no trace of either (`tasks/the-pull-request-readers.md`).
+  the gate asks for no trace of either (`tasks/the-pull-request-readers.md`). What a
+  tool that parses their answers relies on, and the two pieces left with such a tool,
+  are in `docs/pull-request-readers.md`.
 - **The plugin manifest**, `.claude-plugin/plugin.json`, and beside it the marketplace
   file, `.claude-plugin/marketplace.json`: one marketplace, `erezschatz`, listing this
   plugin at the repository's root, so it is installed as `unities@erezschatz`. The
