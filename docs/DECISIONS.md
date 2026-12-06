@@ -1715,3 +1715,89 @@ is borrowed from it so that `docs/DECISIONS.md` lists the case among what is kno
 not handled.
 
 Source: [tasks/the-gate-finds-its-files-from-the-repository-root.md](../tasks/the-gate-finds-its-files-from-the-repository-root.md)
+
+## D114 · 2026-12-06 · A is taken: the two readers ship with the plugin as agents
+
+**Decision** — `agents/validator.md` and `agents/design-reader.md` at the plugin's root,
+found by Claude Code without an entry in `plugin.json` and addressed as
+`unities:validator` and `unities:design-reader`. The README says what they are and how to
+ask for one. The runbook's text is unchanged.
+**Rejected** — Leaving them in the developer's home folder: a repository under the
+Unities that does not have the merging tool has no way to get them. Shipping them inside
+the skill folder, to be planted in each repository's `.claude/agents/` by the runbook:
+that is a change to the procedure and a copy per repository to keep current, for files
+no repository needs to differ in.
+**Why** — They read the task-file shape this plugin defines and answer in its review-item
+shape, so they are the plugin's. That a plugin's `agents/` folder is scanned without a
+manifest entry, and that its agents are named `<plugin>:<name>`, is from Claude Code's
+plugin documentation as read on 2026-12-06, not from a run; the first open acceptance box
+is that run.
+
+Source: [tasks/the-pull-request-readers.md](../tasks/the-pull-request-readers.md)
+
+## D115 · 2026-12-06 · B and D belong in the plugin and are not this task
+
+**Decision** — Appendix G describing the two readers (B) and `## Design rules` named in
+the runbook (D) are changes to the procedure, which is the plugin's. Neither is made
+here. Each is its own task, opened once the agents have been run from the plugin.
+**Rejected** — Taking B and D with A: runbook text describing agents nobody has yet run
+from the plugin would be written from the proposal and not from use.
+**Why** — A costs two files and can be undone by deleting them. B and D are text every
+adopting repository then carries, so they are worth writing once.
+
+Source: [tasks/the-pull-request-readers.md](../tasks/the-pull-request-readers.md)
+
+## D116 · 2026-12-06 · C, E and F go back to the merging tool
+
+**Decision** — The `Scope:` line stays out of the review-item shape (C): whoever writes a
+finding into a task file takes the line out, as the tool does now. Running both agents
+and writing their findings into the task file (E) stays what the tool does; by hand, the
+agents are asked for by name. Whether the tool calls the plugin's copies (F) is the
+tool's to decide and to carry out.
+**Rejected** — C here: it changes what the gate reads in a review item, for a line the
+tool already handles, and no repository has been refused or wrongly passed over it. E
+here: it is the part of the tool that is code, and a second implementation of it in the
+plugin is a second thing to keep right. F here: it is a change in another repository.
+**Why** — The developer's rule: what the tool handles stays with the tool. Until F is
+settled there are two sets of these agents, and they will drift; the header lines and
+the `### `, **Found**, **Done when**, **Not asked** and `Scope:` parts of the answer are
+what a tool parses, so the plugin's copies keep them as they are.
+
+Source: [tasks/the-pull-request-readers.md](../tasks/the-pull-request-readers.md)
+
+## D117 · 2026-12-06 · A copy the diff adds is this pull request's, however many were there before
+
+**Decision** — The design reader asks a fifth question, *Added beside*: for each function,
+method, route or handler the diff adds, what the branch already has that does nearly
+this. One that differs from an old one only by a value is a copy. Its scope sentence says
+such a copy is `this PR` however many were there before, and that its *Done when* asks
+for the new case to be a value passed to one entry point the next case could also use;
+folding the old copies into it is already there.
+**Rejected** — Sharpening the first question (*Surface*) instead: it is asked only of
+what the diff exposes, and a method per pair of statuses inside one class is not exposed.
+Requiring the old copies to be folded in the same pull request: it makes a small change
+answerable for old debt, which the scope rule exists to prevent. Leaving the scope rule
+as it was: by "would I report this at the base commit?", the eleventh copy of ten is
+already there, so no pull request is ever the one that added them.
+**Why** — Asked for by the developer on 2026-12-06: developers and their tools add code
+beside what is there rather than extend it (eleven endpoints in one place, a method per
+pair of statuses in another), and each addition looks innocent alone. The question was
+written into the copy in use and into this one on the same day and has been run in
+neither; how well a reader finds a sibling by name in a large repository is not known.
+
+Source: [tasks/the-pull-request-readers.md](../tasks/the-pull-request-readers.md)
+
+## D118 · 2026-12-06 · The plugin's version moves for the agents, and the runbook's first line with it
+
+**Decision** — 0.7.4 in `.claude-plugin/plugin.json`, on the runbook's first line and in
+the manifest, though no line of the procedure and no script changed.
+**Rejected** — No new version: an installed plugin is updated by its version, so the
+agents would not arrive until some later change (not verified here). `plugin.json` alone:
+the manifest carries the plugin's version and is planted, so the number cannot move in
+one place only, and the runbook's first line is defined as the same number.
+**Why** — The proposal counted on A leaving the runbook's version alone, so that no
+adopting repository would have to re-run it. That does not hold in this plugin, where the
+three numbers are one. The re-run of 0.7.4 on a repository at 0.7.3 replaces the runbook
+copy's first line and the manifest's version and installs nothing else.
+
+Source: [tasks/the-pull-request-readers.md](../tasks/the-pull-request-readers.md)

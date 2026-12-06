@@ -51,6 +51,11 @@ What it does:
   scene's base, and still closed in it, is judged only on the boxes the scene adds, edits
   or copies.
   `make-manifest.mjs` rewrites the manifest and is not planted.
+- **The pull-request readers**, `agents/validator.md` and `agents/design-reader.md`: two
+  read-only Claude Code agents, addressed as `unities:validator` and
+  `unities:design-reader`, that read a branch against its target before it merges. They
+  are shipped as they are and planted nowhere; the runbook does not describe them, and
+  the gate asks for no trace of either (`tasks/the-pull-request-readers.md`).
 - **The plugin manifest**, `.claude-plugin/plugin.json`, and beside it the marketplace
   file, `.claude-plugin/marketplace.json`: one marketplace, `erezschatz`, listing this
   plugin at the repository's root, so it is installed as `unities@erezschatz`. The
@@ -58,8 +63,10 @@ What it does:
   Claude Code requires). The plugin's entry carries no version and no description; both
   are read from `plugin.json`.
 
-What it explicitly does not do, as of 0.7.3:
+What it explicitly does not do, as of 0.7.4:
 
+- The two pull-request readers have not been run from the plugin
+  (`tasks/the-pull-request-readers.md`).
 - The Codex binding has not been run under Codex (`tasks/verify-the-codex-binding.md`),
   and the gate has not been run on Windows outside WSL
   (`tasks/run-the-gate-under-cmd-exe.md`).

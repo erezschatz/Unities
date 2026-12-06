@@ -35,6 +35,7 @@ they cost something; the essay names the costs.
 | [`skills/unities-project/UNITIES.md`](skills/unities-project/UNITIES.md) | The runbook. The skill plants it in a repository as `docs/UNITIES.md` and carries it out: the task record, the gate script and its tests, the two compilers. This copy is the master. |
 | [`skills/unities-project/RUNNING-THE-GATE.md`](skills/unities-project/RUNNING-THE-GATE.md) | What runs the gate before a merge and the record compiler after it is the adopter's choice; this is read only when someone asks for one built. It holds what is known: making the gate binding, the merge man as a job, and an Azure DevOps listing. |
 | [`skills/unities-project/files/`](skills/unities-project/files/) | The scripts the runbook plants, as files: the gate, its tests, the two compilers, and a manifest of their hashes. They are copied as they are; each repository keeps its own values in one configuration file. |
+| [`agents/`](agents/) | Two read-only agents that read a pull request before it merges: [`validator`](agents/validator.md) and [`design-reader`](agents/design-reader.md). See *Reading a pull request*. |
 | `tasks/` | The record of this repository's own work, one file per task. |
 | [`CLAUDE.md`](CLAUDE.md), [`docs/SPEC.md`](docs/SPEC.md) | How to work in this repository, and what the plugin is and how a version is made. |
 | `docs/DECISIONS.md`, `docs/PLAN.md` | Compiled from `tasks/`; read, never written. |
@@ -85,6 +86,33 @@ Node; the tests are run with Node 22.
 
 The runbook also binds the same gate to Codex. That binding was written from Codex's
 documentation and has not yet been verified under Codex.
+
+## Reading a pull request
+
+The plugin also ships two read-only agents that read a branch before it merges. Neither
+changes anything, and neither is part of the runbook: they are for repositories that
+merge through pull requests (the adapted staging).
+
+- **`unities:validator`** compares what the task asked (its Promise and Acceptance), what
+  the diff does and what the task file says was done, and answers `Recommendation: merge`
+  or `send back`, with findings in the review-item shape of `tasks/README.md`.
+- **`unities:design-reader`** asks five fixed design questions of what the diff adds or
+  changes: how many entry points a concept has, how many places change for one more
+  case, where a value crossing a boundary is checked at run time, the repository's own
+  `## Design rules` in `CLAUDE.md` if it has that section, and what the branch already
+  has that a new function copies. It is not shown the developer's account of the change,
+  and it does not recommend.
+
+Ask for either by name, with a branch and a target: "validate `task/4711-offline-mode`
+against `main`". Both say of every finding whether it is this pull request's
+(`Scope: this PR`) or was there at the merge base (`Scope: already there`). Whoever asked
+writes this pull request's findings into the task file as a `## Review · <date>` section,
+without the `Scope:` line, which is not part of that shape; a finding already there is
+not the developer's to fix and is not written.
+
+Both were in daily use on pull requests before they were shipped here. They have not yet
+been run from the plugin, and the design reader's last question has not been run at all
+(`tasks/the-pull-request-readers.md`).
 
 ## Changing it
 

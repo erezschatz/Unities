@@ -1,7 +1,7 @@
 {
   "name": "unities",
-  "version": "0.7.3",
-  "description": "The Unities: kickoff, migration and the UNITIES.md runbook (master copy) for projects run under the dramatic unities of place, time and action.",
+  "version": "0.7.4",
+  "description": "The Unities: kickoff, migration and the UNITIES.md runbook (master copy) for projects run under the dramatic unities of place, time and action, and two read-only agents that read a pull request before it merges.",
   "author": {
     "name": "Erez Schatz"
   }
