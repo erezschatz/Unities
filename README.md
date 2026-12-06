@@ -110,9 +110,10 @@ writes this pull request's findings into the task file as a `## Review · <date>
 without the `Scope:` line, which is not part of that shape; a finding already there is
 not the developer's to fix and is not written.
 
-Both were in daily use on pull requests before they were shipped here. They have not yet
-been run from the plugin, and the design reader's last question has not been run at all
-(`tasks/the-pull-request-readers.md`).
+Both were in daily use on pull requests before they were shipped here. From the plugin
+they have been run only in a repository made for it, the validator once and the design
+reader twice, on cases made to be found; that is all the running the design reader's
+last question has had (`tasks/the-pull-request-readers.md`).
 
 ## Changing it
 

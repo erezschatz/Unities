@@ -1848,3 +1848,25 @@ run of this reader can give. What is given up: nothing here shows question 1 sti
 asked of exported code as a question of its own.
 
 Source: [tasks/the-pull-request-readers.md](../tasks/the-pull-request-readers.md)
+
+## D121 · 2026-12-06 · The box on the agents being offered asks that each is found by name
+
+**Decision** — By the developer, 2026-12-06. The third acceptance box read "The assignee
+installs the plugin at this version, opens a scratch repository under the Unities staged
+adapted, and `/agents` lists `unities:validator` and `unities:design-reader`". It now
+asks that Claude Code, started with `--agent unities:validator` and with
+`--agent unities:design-reader` in such a repository with no agents of its own, finds
+each and runs it. It is one of the three boxes that the decision *Four of the seven runs
+are cut; three stay* kept, and replaces what that decision says of `/agents`.
+**Rejected** — Leaving the box as it was: by the developer's report, they typed `/agents`
+in the scratch repository on 2026-12-06 and Claude Code (2.1.337) answered that the
+`/agents` wizard has been removed; the command lists nothing, so the box could never be
+ticked. Asking an
+interactive session which subagents it can start: it is the session's own account of
+itself, not a check with an outcome.
+**Why** — The box was written from an older picture of the command. What it was there to
+show is that the plugin delivers the two agents under their names, and a run started by
+name shows that. What is given up: nothing here shows an interactive session offering
+the two agents to delegate to; every run seen was headless.
+
+Source: [tasks/the-pull-request-readers.md](../tasks/the-pull-request-readers.md)

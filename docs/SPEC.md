@@ -67,8 +67,8 @@ What it does:
 
 What it explicitly does not do, as of 0.7.5:
 
-- The two pull-request readers have not been run from the plugin
-  (`tasks/the-pull-request-readers.md`).
+- The two pull-request readers have been run from the plugin only on cases made to be
+  found, not on a live pull request (`tasks/the-pull-request-readers.md`).
 - The Codex binding has not been run under Codex (`tasks/verify-the-codex-binding.md`),
   and the gate has not been run on Windows outside WSL
   (`tasks/run-the-gate-under-cmd-exe.md`).
