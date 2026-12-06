@@ -229,3 +229,46 @@ for *Added beside*, which now asks for a method that is not exported.
 
 **Not asked** — Changes to questions 1-4, to the scope rule, or to the header lines a tool
 parses.
+
+## What was done
+
+`agents/design-reader.md` is changed in four places, for two things asked on 2026-12-06
+by the merging tool the agents came from, through the developer, after it read the fifth
+question against how it runs the reader. The first is wording, in three places; the
+second adds a rule on the order of what **Found** cites.
+
+The reader was told to find callers, and in question 5 the copies, with `git grep`. That
+tool refuses `git grep` when it runs the reader, so the search for copies would have been
+refused, and the reader left to find another way or skip it. The file now says Grep, with
+`git grep <pattern> <branch>` for a run by hand, in both places: under *What you are
+given* ("found with Grep when a merging tool runs you, and with `git grep <pattern>
+<branch>` by hand") and in question 5 ("(Grep, or `git grep` by hand)"). That the tool
+refuses `git grep` is the tool's own report; nothing here can confirm it. The sentence
+that opens that list said "Work from git objects, not the working tree", which Grep
+reads; it now adds that the working tree may be on another branch by hand, and that when
+a merging tool runs the reader the working tree is the branch and may be read. Grep reads the working tree, which is the
+branch when a merging tool runs the reader in a worktree at the pull request's tip, as
+the file already says; by hand the working tree may be another branch, which is why
+`git grep` with the branch stays for that case.
+
+Question 5 now ends: "Under **Found**, cite the new one first, then the copies." A tool
+that takes the first `file:line` under **Found** for the finding's place, and compares it
+with the diff, was otherwise given the old copy's place whenever the reader named that
+first, and would say the diff does not touch the file.
+
+The plugin is 0.7.5, by the decision above that its version moves for the agents:
+`.claude-plugin/plugin.json`, the runbook's first line, the manifest (`make-manifest.mjs`)
+and its planted copy, and `docs/SPEC.md`'s "as of 0.7.5". No line of the runbook below
+the first changed and no script changed. 0.7.4 was pushed while this change was being
+written, so an installed plugin may hold the earlier wording, and gets this one by the
+new number. The same edits were made in the copy in use. Not run: the reader, with any
+of them.
+
+Reviewed by: a read-only Claude Code subagent (Explore) that had not seen the work, given
+`docs/reviewer.md` and the staged diff. It found the quotes to match the file and the
+added text to name no tool, repository or person, and three faults, all answered in this
+section and in the file after its reading, with no reader since: the record said the
+version did not move because 0.7.4 had not been pushed, and it had been (now 0.7.5); the
+list the Grep edit sits in was introduced by "not the working tree" (now reconciled, the
+sentence quoted above); and the record counted two edits where the diff made three, and
+called the **Found** sentence wording when it adds a rule.

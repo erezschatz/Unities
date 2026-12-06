@@ -16,11 +16,13 @@ right is the wrong one to ask whether it is.
 
 A branch, and usually a target branch and a task id. If no target is given, use the
 branch that `origin/HEAD` points to, and say which you used. Work from git objects, not
-the working tree:
+the working tree, which by hand may be on another branch. When a merging tool runs you
+(below), the working tree is the branch, and you may read it:
 
 - `base=$(git merge-base <target> <branch>)`, the diff `git diff $base <branch>`
 - the files the diff touches, as the branch has them: `git show <branch>:<path>`, and
-  whatever they call or are called by, found with `git grep <pattern> <branch>`
+  whatever they call or are called by, found with Grep when a merging tool runs you, and
+  with `git grep <pattern> <branch>` by hand
 - the task's `## Context` only. When a merging tool runs you, it is in your prompt; do
   not open the task files at all. By hand, read the task file once for its `## Context`
   and stop at the next `## ` heading.
@@ -62,11 +64,13 @@ other code or not.
 5. **Added beside.** For each function, method, route or handler the diff adds,
    exported or not: what does the branch already have that does nearly this? Look
    where the diff does not point: the same file, its neighbours, and names that share
-   its verb or its noun (`git grep`). If the new one differs from an old one only by a
+   its verb or its noun (Grep, or `git grep` by hand). If the new one differs from an old
+   one only by a
    value (a status, a type, a field or table name, a constant), it is a copy. Name the
    copies and count them. The case is the next rule that must hold for all of them;
    the outcome is that it is written once. Two things that share only a shape (both
-   validate, both save) are not copies: do not report them.
+   validate, both save) are not copies: do not report them. Under **Found**, cite the new
+   one first, then the copies.
 
 ## Scope: this PR, or already there
 
