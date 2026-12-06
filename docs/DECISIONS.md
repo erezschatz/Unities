@@ -1648,3 +1648,70 @@ no number. Two headings that differ only by delimiter now share a key and are re
 duplicate, which is correct because they are the same decision.
 
 Source: [tasks/a-decision-heading-may-use-another-delimiter.md](../tasks/a-decision-heading-may-use-another-delimiter.md)
+
+## D111 · 2026-12-06 · The record compiler finds the root by `.git` or the configuration, without git
+
+**Decision** — `compile-record.mjs` takes for the root the nearest folder, from the one
+it is started in upward, that holds `.git` (a folder, or the file a worktree or submodule
+has) or the gate's configuration, `.claude/hooks/unities.json`, and works from there.
+Where no folder holds either, it works in the folder it was started in, as before. The gate and `compile-changelog.mjs`, which start git already, ask
+`git rev-parse --show-toplevel`.
+**Rejected** — `git rev-parse` in the record compiler too: the runbook says it starts no
+program (Appendix H, Appendix K), and its Deno permissions there carry no `--allow-run`,
+so every Deno repository's invocation would have to change with the script. Taking the
+root from the script's own location (`scripts/..`): the master is not planted at
+`scripts/`, and a copy run from anywhere else would write beside itself.
+**Why** — One rule for all three would be simpler to state, but it would make a script
+that is a pure function of the work tree start a program to learn where the work tree
+is. The configuration counts as a mark of the root because a work tree whose git
+directory is named by `GIT_DIR` alone holds no `.git`, and a folder above it may: with
+`.git` as the only mark the compiler, started at such a root by the gate, climbed past it
+and compiled the outer folder (the reader's first finding, below). Such a work tree that
+also has no configuration is not found from a subfolder, and a start at its root climbs
+to a `.git` above if there is one; the compiler runs without a configuration, but the
+gate does not, so no repository the gate runs in is in that case.
+
+Source: [tasks/the-gate-finds-its-files-from-the-repository-root.md](../tasks/the-gate-finds-its-files-from-the-repository-root.md)
+
+## D112 · 2026-12-06 · The compilers move to the root; the gate joins it to each path
+
+**Decision** — Each compiler changes its working directory to the root once, before it
+reads anything, and only when it was started somewhere else. The gate keeps one `cwd`,
+now the root, which it already joined to every path and handed to every program.
+**Rejected** — Joining the root to each path in the compilers: `compile-record.mjs`
+prints its paths into the files it compiles (the `Source:` links, the plan's steps) and
+into its messages, so every one would need a root-relative twin. Refusing a start in a
+subfolder with a message naming the root: a `git commit` from an agent's shell in a
+subfolder would still be refused, which is the cost this task was opened for.
+**Why** — A start at the root runs exactly the code it ran before, with no change of
+folder, so the Deno permissions in Appendix H hold there as measured.
+
+Source: [tasks/the-gate-finds-its-files-from-the-repository-root.md](../tasks/the-gate-finds-its-files-from-the-repository-root.md)
+
+## D113 · 2026-12-06 · Left unchecked: a compiler under Deno, started in a subfolder
+
+**Decision** — Under Deno with Appendix H's permissions, a compiler started in a
+subfolder finds the root and, when it has something to write, is refused the write there
+(`NotCapable`, measured by both readers under Deno 2.9.8). With nothing to write (the
+record up to date, `--check`, the changelog's `--dry-run`) it exits 0 with the root's
+answer. The scripts are left as they are, and Appendix H says to start a compiler at the
+root under Deno.
+**Rejected** — Writing through absolute paths instead of changing folder: Deno resolves
+`--allow-write=docs` and `--allow-write=CHANGELOG.md` against the folder it was started
+in, so the root's files are outside what it allows whichever way the script names them.
+Wider permissions in Appendix H (a whole `--allow-write`): the appendix keeps the list
+narrow on purpose. Not moving to the root under Deno: the compiler would again write
+`docs/` beside itself in the subfolder, which is the fault this task removes.
+**Why** — No change to the scripts can make the case hold; only the invocation can, and
+the task runner already starts at the root. The case was constructed by the reader, not
+met in a repository. Before this task the record compiler, so started, wrote `docs/`
+into the subfolder and exited 0, and the changelog compiler found no records, wrote
+nothing and exited 0; each, when it has something to write, now stops and names the
+path, which is the better failure.
+The gate's own check is not affected: it starts the record compiler at the root and
+writes nothing. This is not a finding about the gate, so the rule in `CLAUDE.md` for
+those (*A check enters the gate because something happened*) does not bind it; the title
+is borrowed from it so that `docs/DECISIONS.md` lists the case among what is known and
+not handled.
+
+Source: [tasks/the-gate-finds-its-files-from-the-repository-root.md](../tasks/the-gate-finds-its-files-from-the-repository-root.md)
