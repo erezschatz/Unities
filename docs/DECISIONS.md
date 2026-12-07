@@ -1870,3 +1870,92 @@ name shows that. What is given up: nothing here shows an interactive session off
 the two agents to delegate to; every run seen was headless.
 
 Source: [tasks/the-pull-request-readers.md](../tasks/the-pull-request-readers.md)
+
+## D122 · 2026-12-07 · The design reader is the repository's choice, asked at adoption and at an upgrade
+
+**Decision** — Ruled by the developer on 2026-12-07, in chat: "at least the second
+reader should be optional at scaffolding/upgrade". The runbook does not prescribe the
+design reader for a repository staged strict. The adoption asks whether the repository
+wants it, and so does an upgrade of a repository that was not yet asked; only where the
+answer is yes does the standing paragraph carry the sentence on it. How the answer is
+kept, so that an upgrade does not ask again, is still to be settled in this task. So is
+whether the two new questions of the brief are a choice as well: of those the developer
+said "perhaps".
+**Rejected** — Prescribing it for every commit that changes source, as the draft in
+`## Context` has it. Leaving it unmentioned, to be asked for by name by whoever knows it
+is there: an adoption would then never offer it.
+**Why** — The developer's ruling, made before the runs below were read. The runs agree
+with it. They were made by Claude on 2026-12-07, with the agent as this repository has
+it (`claude -p --agent unities:design-reader --plugin-dir <this repository>
+--permission-mode dontAsk`, Claude Code 2.1.337), each in a clone holding one past
+commit of this repository staged on its parent, the staged-change paragraph of
+`## Context` and the task's `## Context` given in the prompt. None was timed, and no
+finding was checked beyond what is said here.
+
+- `e72ddb6` (0.7.2, one line of the record compiler): one finding of the change's, in
+  the test file (*Added beside*), one dropped.
+- `fde5e78` (0.7.3, the three scripts): one of the change's (*Added beside*: three ways
+  of finding the repository root), one already there, one dropped.
+- `7e45113` (0.7.0, the changelog compiler): two of the change's. Both report what that
+  task's own decision had already weighed and rejected, by name: a commit that removes
+  one record and adds another, and the gate's rule for corrections kept apart from the
+  compiler's. The reader is forbidden `## Decisions`, so it cannot know.
+
+So it is not loud on a staged change, one or two findings each. But a reader that may
+not see the decisions reports again what a decision settled, and each such finding costs
+the developer a reading; that is a price a repository should choose to pay. Three things
+in the answers were not as the agent file asks: one answer put a sentence before the
+header line; one wrote `Design rules: read` and said below it that there is no such
+section; and the item headings were numbered in two answers and not in the third. A tool
+that parses the header would trip on the first.
+
+Source: [tasks/the-readers-in-the-strict-staging.md](../tasks/the-readers-in-the-strict-staging.md)
+
+## D123 · 2026-12-07 · The two new questions of the brief are asked in every repository
+
+**Decision** — Ruled by the developer on 2026-12-07, in chat, on Claude's proposal. The
+two questions drafted in `## Context` (does what was asked hold; was it asked) are part
+of the brief in Appendix G for every repository, in both stagings. A repository gets
+them at its next upgrade. They are not a choice at adoption.
+**Rejected** — Making them a choice, as the design reader is: `docs/reviewer.md` would
+then have two texts to keep right, and the validator at the merge would have to work
+with either.
+**Why** — They need no second reader and no further step: the one reader of every scene
+answers two more questions. They are what the validator already asks at the merge, so a
+repository staged strict gets the reading one staged adapted has. This settles what the
+decision above left open with the developer's "perhaps".
+
+Source: [tasks/the-readers-in-the-strict-staging.md](../tasks/the-readers-in-the-strict-staging.md)
+
+## D124 · 2026-12-07 · The answer on the design reader is a value in `unities.json`
+
+**Decision** — Ruled by the developer on 2026-12-07, in chat, on Claude's proposal. The
+repository's answer is kept in `.claude/hooks/unities.json` as `"designReader": true` or
+`false`. A repository whose file has no such value has not been asked, and an upgrade
+asks it once. The runbook reads the value; the gate does not. The adoption also writes
+the choice as a decision in the repository's adoption task, so that a person can read
+why.
+**Rejected** — Taking the sentence in `CLAUDE.md` for the answer: where it is missing,
+"no" and "never asked" look the same, so an upgrade would ask every time or never. The
+decision in the adoption task alone: an upgrade would have to find it by reading prose.
+**Why** — A missing value is the one state that can mean "not asked yet". That the gate
+accepts a value it does not know is from a search of `check-unit.mjs` on 2026-12-07,
+which found nothing that refuses one, and not from a run; if a run shows otherwise, this
+becomes a change to the script, with its test, and is decided again.
+
+Source: [tasks/the-readers-in-the-strict-staging.md](../tasks/the-readers-in-the-strict-staging.md)
+
+## D125 · 2026-12-07 · A decision already in the task file answers a design finding
+
+**Decision** — Ruled by the developer on 2026-12-07, in chat, on Claude's proposal. A
+finding of the design reader's is answered by the change, by a new decision that says
+why it is left, or by pointing to a decision the task file already holds that weighed
+the same case. For the last, nothing new is written.
+**Rejected** — A new decision for every finding left as it is: it would have the
+developer write again what the record already says. Letting the design reader read
+`## Decisions`, so that it does not report such a case: a reader that has seen why the
+code is held to be right is the wrong one to ask whether it is.
+**Why** — In the run on `7e45113` both findings were of cases that task's own decision
+had named and rejected. The reader cannot know, by design, so the answer has to be cheap.
+
+Source: [tasks/the-readers-in-the-strict-staging.md](../tasks/the-readers-in-the-strict-staging.md)
