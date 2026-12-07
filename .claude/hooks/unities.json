@@ -22,5 +22,6 @@
   },
   "base": "origin/main",
   "releaseFiles": "^(CHANGELOG\\.md|\\.claude-plugin/plugin\\.json)$",
+  "designReader": true,
   "plugin": "skills/unities-project/files"
 }

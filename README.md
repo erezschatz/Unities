@@ -90,8 +90,9 @@ documentation and has not yet been verified under Codex.
 ## Reading a pull request
 
 The plugin also ships two read-only agents that read a branch before it merges. Neither
-changes anything, and neither is part of the runbook: they are for repositories that
-merge through pull requests (the adapted staging).
+changes anything. They are for repositories that merge through pull requests (the
+adapted staging); a repository in the strict staging has no pull request and gets what
+they ask another way (*Reading a commit in the strict staging*, below).
 
 - **`unities:validator`** compares what the task asked (its Promise and Acceptance), what
   the diff does and what the task file says was done, and answers `Recommendation: merge`
@@ -114,6 +115,28 @@ Both were in daily use on pull requests before they were shipped here. From the 
 they have been run only in a repository made for it, the validator once and the design
 reader twice, on cases made to be found; that is all the running the design reader's
 last question has had (`tasks/the-pull-request-readers.md`).
+
+## Reading a commit in the strict staging
+
+In the strict staging the scene is a commit, and it is read before it is made.
+
+- **What the validator asks is asked by the reader of every commit.** The brief every
+  adopting repository holds, `docs/reviewer.md`, asks five questions since 0.7.6. The
+  two new ones are whether each acceptance box the change ticks holds in the code, and
+  whether anything in the change was not asked. They are asked in both stagings; a
+  repository gets them when it next runs the skill.
+- **The design reader is the repository's choice.** The adoption asks a repository
+  staged strict whether `unities:design-reader` is to read each commit that changes
+  source, and keeps the answer in `.claude/hooks/unities.json` (`"designReader"`). On a
+  yes, the agent that does the work gives it the staged diff and the task's `## Context`
+  and nothing else. Ask for it by hand the same way: "run the design reader on the
+  staged change", with the Context in the request.
+
+The design reader may not read the task's decisions, so it will sometimes report a case
+a decision already settled; pointing to that decision is the whole answer (runbook,
+Appendix G). On three past commits of this repository, staged again, it gave one or two
+findings each. That run had the staged-change instructions in the request; the agent
+file now carries them, and has not been run since (`tasks/the-readers-in-the-strict-staging.md`).
 
 ## Changing it
 

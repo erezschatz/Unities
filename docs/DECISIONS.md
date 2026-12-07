@@ -1959,3 +1959,110 @@ code is held to be right is the wrong one to ask whether it is.
 had named and rejected. The reader cannot know, by design, so the answer has to be cheap.
 
 Source: [tasks/the-readers-in-the-strict-staging.md](../tasks/the-readers-in-the-strict-staging.md)
+
+## D126 · 2026-12-07 · The validator answers the brief's two new questions once, under its own
+
+**Decision** — `agents/validator.md` gains one sentence in its second question: where the
+repository's `docs/reviewer.md` also asks whether what was asked holds, or whether the
+work was asked, those are the validator's questions 1 and 3, asked there of one scene and
+here of the whole branch, and each is answered once, under 1 and 3. Its built-in three
+questions, for a repository with no brief, are unchanged, and so is its answer's shape.
+**Rejected** — Leaving the text as it was: told to "carry out its questions", it would
+answer the same thing twice, once for the boxes the branch ticks and once for all of
+them. Taking questions 1 and 3 out of the validator and leaving them to the brief: a
+repository whose brief still has three questions would then not be asked them at the
+merge.
+**Why** — The brief asks of a scene, the validator of a branch; at the merge the wider
+question contains the narrower.
+
+Source: [tasks/the-readers-in-the-strict-staging.md](../tasks/the-readers-in-the-strict-staging.md)
+
+## D127 · 2026-12-07 · The question on the design reader is asked in strict only, and the answer without a view is no
+
+**Decision** — The runbook asks in its report (3.4, item 6), and the skill with kickoff
+question 7, only where the staging is strict and the configuration does not hold
+`designReader`. It says what the reader costs. Where the person has no view the answer
+is `false`. In adapted the question is not asked, the value is not written and the
+adapted paragraph is unchanged. The sentence the strict paragraph gets on a yes says "a
+design reader where your agent has one": where a developer has not the plugin installed,
+or works with Codex, for which Appendix L defines no such reader, the commit's reader is
+the only one and nothing is owed.
+**Rejected** — Asking in adapted too, for the developer's side before the pull request:
+there the design reader is run at the merge by whoever merges, and no repository staged
+adapted has asked for it earlier. A default of yes: it is a second agent run before each
+commit that changes source, and the runs recorded above show it reporting what a
+decision had settled. Planting the agent in the repository, or a design reader for
+Codex, so that every developer has one: the first was rejected when the agents were
+shipped (`tasks/the-pull-request-readers.md`, the decision on A), and the second is a
+file nobody has asked for and nobody here can run.
+**Why** — The developer's ruling made it a choice; a choice nobody has a view on should
+cost nothing.
+
+Source: [tasks/the-readers-in-the-strict-staging.md](../tasks/the-readers-in-the-strict-staging.md)
+
+## D128 · 2026-12-07 · A design finding that is left is not written as a review item
+
+**Decision** — Appendix G: a finding of the change's that the change answers is written
+into the task file as a review item, without its `Scope:` line, and its boxes are ticked
+when they hold. One that is left has a decision for its record, new or already there,
+and is not written as an item.
+**Rejected** — Writing every finding as a review item, as the draft in `## Context` and
+the outline in `docs/pull-request-readers.md` have it for a pull request: the boxes of an
+item that is left never hold, so the task would carry open boxes for good, and
+`check-unit.mjs --pr` refuses a scene with one.
+**Why** — A review item says what must hold; a finding the developer decided against is
+a decision.
+
+Source: [tasks/the-readers-in-the-strict-staging.md](../tasks/the-readers-in-the-strict-staging.md)
+
+## D129 · 2026-12-07 · An existing brief gets the two questions added, and keeps what the repository changed
+
+**Decision** — Runbook 4.6: where `docs/reviewer.md` is there with three questions, the
+re-run adds the fourth and fifth and corrects the count in the two sentences that give
+one. Whatever else the repository changed in the file stays, and the report says so.
+**Rejected** — Replacing the file with Appendix G's text: the brief is the repository's
+to edit, and a replaced file loses its edits silently. Leaving an existing file alone, as
+every other step of the runbook does: no adopted repository would then get the questions.
+**Why** — The procedure writes only what is missing; here what is missing is two
+questions.
+
+Source: [tasks/the-readers-in-the-strict-staging.md](../tasks/the-readers-in-the-strict-staging.md)
+
+## D130 · 2026-12-07 · The design reader is told to begin its answer with the header
+
+**Decision** — `agents/design-reader.md` gains one sentence: the header's first line is
+the first line of the answer. This is beyond what the task asked.
+**Rejected** — Leaving it for a task of its own.
+**Why** — In the run on `e72ddb6` the answer began with a sentence of its own, and a
+tool that reads everything before the first `### ` as `Key: value` lines
+(`docs/pull-request-readers.md`) meets that sentence first. The header keys are
+unchanged. The other two things those runs showed, `Design rules: read` where there is
+no such section and item headings numbered in two answers of three, are not answered
+here.
+
+Source: [tasks/the-readers-in-the-strict-staging.md](../tasks/the-readers-in-the-strict-staging.md)
+
+## D131 · 2026-12-07 · 0.7.6
+
+**Decision** — The runbook's first line, `.claude-plugin/plugin.json` and the manifest
+carry 2026-12-07 and 0.7.6.
+**Rejected** — 0.8.0: the gate and the compilers are unchanged, and nothing an adopted
+repository does is refused that was not before.
+**Why** — The brief, the runbook and both agents changed, and a change to the procedure
+is a version.
+
+Source: [tasks/the-readers-in-the-strict-staging.md](../tasks/the-readers-in-the-strict-staging.md)
+
+## D132 · 2026-12-07 · This repository has the design reader read its commits
+
+**Decision** — Ruled by the developer on 2026-12-07, in chat, asked whether this
+repository itself should have it: "Yes, here too". `.claude/hooks/unities.json` holds
+`"designReader": true`, and the *Unities* section of `CLAUDE.md` carries the sentence of
+Appendix E. Source here is the scripts in `skills/unities-project/files/`; a commit that
+changes only the runbook, the skill or the docs is not given to the design reader.
+**Rejected** — No, the answer the runbook takes where the person has no view.
+**Why** — Claude's reason when asking, which the developer took: this is the cheapest
+place to learn how the reader behaves on a staged change, and what the plugin offers to
+others is best run where it is made.
+
+Source: [tasks/the-readers-in-the-strict-staging.md](../tasks/the-readers-in-the-strict-staging.md)

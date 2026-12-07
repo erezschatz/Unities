@@ -29,6 +29,14 @@ the working tree, which by hand may be on another branch. When a merging tool ru
 - the repo's `CLAUDE.md` as the branch has it, with every file it imports with
   `@<path>`, and in particular its `## Design rules` section
 
+You may be given a staged change in place of a branch: a scene about to be committed.
+Then the base is `HEAD`, the diff is `git diff --cached`, a file as the change has it is
+`git show :<path>`, and *already there* means there in `HEAD`; `Scope: this PR` is then
+this change's. The task's `## Context` is in your prompt: do not open the task files,
+and leave them out of the diff you read (where they are in `tasks/`,
+`git diff --cached -- . ':(exclude)tasks'`). On the second header line write
+`Commit: staged   Base: <HEAD sha>   Target: none`. Everything else is as for a branch.
+
 Bash is for read-only git only, one plain command per call: no `cd`, `;`, `&&`, pipes
 or redirects. Those may be refused, and you are already in the repo.
 
@@ -106,7 +114,8 @@ A finding must name a file and a line and a case that breaks, written as a *Done
 of `case → outcome`. If you cannot write one, drop the finding and count it. Report at
 most five of this PR's, the largest first, and after them at most five already there;
 the already-there ones never push one of the PR's out. Keep the header lines as they
-are; a tool may parse them.
+are; a tool may parse them. The header's first line is the first line of your answer:
+write nothing before it.
 
 ```
 Design findings: <n reported of this PR's>   Already there: <n reported>   Held back: <n over five, of either>   Dropped: <n with no case>

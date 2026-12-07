@@ -54,10 +54,16 @@ What it does:
 - **The pull-request readers**, `agents/validator.md` and `agents/design-reader.md`: two
   read-only Claude Code agents, addressed as `unities:validator` and
   `unities:design-reader`, that read a branch against its target before it merges. They
-  are shipped as they are and planted nowhere; the runbook does not describe them, and
-  the gate asks for no trace of either (`tasks/the-pull-request-readers.md`). What a
-  tool that parses their answers relies on, and the two pieces left with such a tool,
-  are in `docs/pull-request-readers.md`.
+  are shipped as they are and planted nowhere, and the gate asks for no trace of either
+  (`tasks/the-pull-request-readers.md`). What a tool that parses their answers relies
+  on, and the two pieces left with such a tool, are in `docs/pull-request-readers.md`.
+  The runbook does not describe the validator. What it asks beyond the commit's reader
+  is, since 0.7.6, the fourth and fifth question of the brief every repository holds
+  (`docs/reviewer.md`, runbook Appendix G), in both stagings. The design reader also
+  reads a staged change, and the runbook offers it to a repository staged strict as a
+  second reader of each commit that changes source: the adoption asks, the answer is
+  `designReader` in the repository's `unities.json`, which no script reads, and only on
+  a yes does the standing paragraph name it (`tasks/the-readers-in-the-strict-staging.md`).
 - **The plugin manifest**, `.claude-plugin/plugin.json`, and beside it the marketplace
   file, `.claude-plugin/marketplace.json`: one marketplace, `erezschatz`, listing this
   plugin at the repository's root, so it is installed as `unities@erezschatz`. The
@@ -65,7 +71,13 @@ What it does:
   Claude Code requires). The plugin's entry carries no version and no description; both
   are read from `plugin.json`.
 
-What it explicitly does not do, as of 0.7.5:
+What it explicitly does not do, as of 0.7.6:
+
+- The design reader has read a staged change only with the instructions for it given in
+  the request, on three past commits of this repository; not from the agent file as it
+  is now, and not in a repository that chose it at an adoption. No adoption has been run
+  that asks the question or writes `designReader`
+  (`tasks/the-readers-in-the-strict-staging.md`).
 
 - The two pull-request readers have been run from the plugin only on cases made to be
   found, not on a live pull request (`tasks/the-pull-request-readers.md`).

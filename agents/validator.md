@@ -56,7 +56,10 @@ does not have, it goes back. Check them in this order:
    text of a source file, or that a field is filled that nothing reads, does not show a
    box holds. Is anything asked left undone?
 2. **Reported against done.** Use the repo's `docs/reviewer.md` as it is on the branch,
-   if it has one: carry out its questions and answer in its shape. If it has none,
+   if it has one: carry out its questions and answer in its shape. Where it also asks
+   whether what was asked holds, or whether the work was asked, those are your
+   questions 1 and 3, asked there of one scene and here of the whole branch: answer each
+   once, under 1 and 3. If it has none,
    ask these three: does each `## What was done` describe the diff, with nothing claimed
    that the diff does not do and nothing significant left out? Does every *Done when*
    line of a review item the branch answers hold in the code? What else did the change
