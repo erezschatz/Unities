@@ -101,7 +101,7 @@ seen.
   came, not as a verdict on the plugin.
 - **The developer** judges the prose, runs the plugin in repositories (that
   is where it runs, and where it is verified; one set up for the check, since no task here
-  waits on another project's state: runbook 4.7, *Acceptance boxes*), decides versions, compiles and commits releases from their shell, and pushes.
+  waits on another project's state: runbook 4.7, *Acceptance boxes*), decides minor and major versions (a patch number is part of the work, and Claude gives it; where the work changes what an adoption is, Claude says so and asks: `docs/SPEC.md`, *Versions*), compiles and commits releases from their shell, and pushes.
   The essay is its author's (*Code rules*).
 - Tests here run on whatever Node is installed (26 on the developer's machine); the README's
   claim is Node 22.

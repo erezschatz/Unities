@@ -71,7 +71,7 @@ What it does:
   Claude Code requires). The plugin's entry carries no version and no description; both
   are read from `plugin.json`.
 
-What it explicitly does not do, as of 0.7.6:
+What it explicitly does not do, as of 0.8.0:
 
 - The design reader has read a staged change from the agent file once, on a case made
   to be found, in a scratch repository built by hand with the plugin loaded from this
@@ -102,7 +102,14 @@ scene that touches one (runbook Appendix A).
 **Versions.** A change to the procedure gets a new date and version on the runbook's
 first line, the same version in `.claude-plugin/plugin.json`, and a regenerated
 `manifest.json`, which carries it, in the same commit. The
-version changes with the work, not at a separate release step.
+version changes with the work, not at a separate release step. The minor number marks a
+change in what an adoption is: 0.6.0 shipped the scripts as files, 0.7.0 followed the
+adapted adoption building nothing to run its gate, and 0.8.0 follows 0.7.6, from which
+an adoption asks about a design reader and every brief asks five questions
+(`tasks/the-plugin-is-0-8-0.md`). A patch number is part of the work and is given by
+whoever does it, since a repository gets a change only through a new version; a minor
+or a major number is the developer's to choose, so whoever does work that changes an
+adoption says so and asks.
 
 **How the gate grows.** A check enters the gate because something happened: in a
 repository, or to something a task file or a test already promises. A case a reader

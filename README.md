@@ -150,7 +150,7 @@ with it.
 
 ## Status
 
-Version 0.7; the exact number is in `.claude-plugin/plugin.json`. In use in several repositories, solo and team. The tests run with
+Version 0.8; the exact number is in `.claude-plugin/plugin.json`. In use in several repositories, solo and team. The tests run with
 `node --test` at the root of this repository.
 
 ## Licence

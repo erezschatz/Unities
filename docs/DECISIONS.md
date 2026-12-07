@@ -2120,3 +2120,43 @@ the changed runbook out as written is seen only by running it, which is a piece 
 with its own promise.
 
 Source: [tasks/the-readers-in-the-strict-staging.md](../tasks/the-readers-in-the-strict-staging.md)
+
+## D135 · 2026-12-07 · 0.8.0
+
+**Decision** — Ruled by the developer on 2026-12-07, in chat: "Yes, make it 0.8.0". The
+plugin is 0.8.0, the first version after 0.7.6, which changed what an adoption is. The
+runbook's first line, `.claude-plugin/plugin.json` and the manifest carry it, with the
+date unchanged, 2026-12-07. Nothing else of the procedure changes, so a repository at
+0.7.6 that re-runs it gets the runbook copy's first line and the manifest's version, and
+nothing more. The text that says "since 0.7.6" or "before 0.7.6", in the runbook, the
+skill, the README and the spec, stays: that is the version the change came in. The form
+is unchanged at 1.0.
+**Rejected** — Leaving it at 0.7.6, with the change under a patch number. Renumbering
+0.7.6, which is pushed. A minor number for 0.7.4 after the fact, when the validator and
+the design reader were shipped: the developer raised it, and by D108 that version
+changed no adoption, the two agents being planted nowhere and the runbook's text
+untouched; it is also pushed.
+**Why** — The same as D108, and done the same way: the minor number follows the version
+that changed an adoption. Claude's reason for 0.7.6, that no script changed, is not what
+the number marks.
+Supersedes: D131
+
+Source: [tasks/the-plugin-is-0-8-0.md](../tasks/the-plugin-is-0-8-0.md)
+
+## D136 · 2026-12-07 · A patch number is part of the work; a minor or a major is the developer's
+
+**Decision** — Ruled by the developer on 2026-12-07, in chat (quoted in `## Context`).
+Whoever does a piece of work gives it its patch number, in the same commit, without
+asking. A minor or a major number is chosen by the developer. Where the work changes
+what an adoption is, which is what the minor number marks, whoever does it says so and
+asks before the commit. `CLAUDE.md` (*Division of labour*) and `docs/SPEC.md`
+(*Versions*) say so.
+**Rejected** — Every version being the developer's to choose, as `CLAUDE.md` read
+("decides versions") and as Claude took it: each change would then wait on a question,
+and a repository gets a change only through a new version. Every version being part of
+the work: the minor number says something to those who adopt, and what it says is the
+developer's.
+**Why** — The developer's words: without new versions the system does not work upon
+update.
+
+Source: [tasks/the-plugin-is-0-8-0.md](../tasks/the-plugin-is-0-8-0.md)

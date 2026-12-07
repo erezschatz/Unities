@@ -1,4 +1,4 @@
-<!-- UNITIES.md 2026-12-07 · 0.7.6. Master copy: the unities-project skill folder (plugin `unities`). -->
+<!-- UNITIES.md 2026-12-07 · 0.8.0. Master copy: the unities-project skill folder (plugin `unities`). -->
 
 # UNITIES.md — adopting the Unities in a repository
 
