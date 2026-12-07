@@ -2066,3 +2066,57 @@ place to learn how the reader behaves on a staged change, and what the plugin of
 others is best run where it is made.
 
 Source: [tasks/the-readers-in-the-strict-staging.md](../tasks/the-readers-in-the-strict-staging.md)
+
+## D133 · 2026-12-07 · The two scratch runs count, with the plugin loaded and not installed
+
+**Decision** — Ruled by the developer on 2026-12-07, in chat: "Yes, tick and record".
+The last two acceptance boxes are ticked on runs Claude made in a scratch repository.
+What the developer was told of them before ruling: that the repository was built by
+hand and not by the skill, with no hooks bound; that the plugin was loaded from this
+repository's folder (`--plugin-dir`) at 0.7.6 and not installed; and that the commit's
+reader reported the false box as a finding and under its list of boxes, without the
+words "question 4".
+
+The scene's reader then found more in which the boxes were not met to the letter, none
+of it told to the developer before the ruling:
+
+- The commit's reader (the first of the two boxes) was run with no plugin loaded at
+  all: its command had no `--plugin-dir`, and it needs none, the brief being a file in
+  the repository. No request to it was kept as a file; what it was told is known from
+  the command as it was given, and is quoted in the record below. The scratch
+  repository has no compiled record, and its manifest lists a test file that was not
+  copied in.
+- The design reader (the second) ran in a second copy of that repository, not "the
+  same repository"; the function it was given differs from the one beside it by two
+  values, the status it asks for and the status it sets, not "only by a value"; and
+  the one finding's heading is numbered, `### 5. Added beside: …`.
+**Rejected** — Leaving both to the developer, as `CLAUDE.md` has it for a box that can
+only be checked by running the plugin in a repository, and as Claude first did.
+Rewording the two boxes to say "loaded": the boxes stay as they were written, and this
+entry says in what they were not met to the letter.
+**Why** — The developer asked why the runs were theirs, was told that the rule and not
+any incapacity made them so, and that the installed plugin on this machine is 0.7.5,
+which Claude would not replace unasked; then asked for the runs, and ruled on them when
+they were reported. The brief's answer has no place for a question's number, so no
+reader would write one.
+
+Source: [tasks/the-readers-in-the-strict-staging.md](../tasks/the-readers-in-the-strict-staging.md)
+
+## D134 · 2026-12-07 · The task closes on the two runs; the adoption and the upgrade are a task of their own
+
+**Decision** — Ruled by the developer on 2026-12-07, in chat, after the reader's
+findings above were put to them: "Yes, close it". The ruling on the last two boxes
+stands with everything the entry above lists now known. The task closes with no
+adoption or upgrade run that asks the design-reader question, writes `designReader` or
+adds the two questions to an existing brief; those runs, and the fifth question raised
+against the required doc line, are carried by
+`tasks/run-an-adoption-and-an-upgrade-at-0-7-6.md`, opened in this scene.
+**Rejected** — Keeping this task open until such a run: its boxes never asked for one,
+and a new box here would be acceptance written after the work. Running the two boxes
+again to the letter, in one repository, with the plugin installed and a function
+differing by one value: what the runs were for, they showed.
+**Why** — What the plugin ships was changed and read here; whether the skill carries
+the changed runbook out as written is seen only by running it, which is a piece of work
+with its own promise.
+
+Source: [tasks/the-readers-in-the-strict-staging.md](../tasks/the-readers-in-the-strict-staging.md)

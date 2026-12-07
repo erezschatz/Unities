@@ -73,11 +73,14 @@ What it does:
 
 What it explicitly does not do, as of 0.7.6:
 
-- The design reader has read a staged change only with the instructions for it given in
-  the request, on three past commits of this repository; not from the agent file as it
-  is now, and not in a repository that chose it at an adoption. No adoption has been run
-  that asks the question or writes `designReader`
-  (`tasks/the-readers-in-the-strict-staging.md`).
+- The design reader has read a staged change from the agent file once, on a case made
+  to be found, in a scratch repository built by hand with the plugin loaded from this
+  folder; before that, three times with the instructions given in the request, on past
+  commits of this repository. It has not been run in a repository that chose it at an
+  adoption, and no adoption has been run that asks the question or writes
+  `designReader` (`tasks/the-readers-in-the-strict-staging.md`).
+- The brief's fifth question, as worded, is raised against the doc line the gate itself
+  requires; seen in one run and not answered (the same task's second record).
 
 - The two pull-request readers have been run from the plugin only on cases made to be
   found, not on a live pull request (`tasks/the-pull-request-readers.md`).

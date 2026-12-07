@@ -117,8 +117,8 @@ account; neither needs a pull request.
 - [x] The assignee reads `agents/validator.md` against the new brief and records under `## Decisions` whether its text changes
 - [x] The assignee checks that the header keys `Design findings`, `Commit` and `Design rules` in `agents/design-reader.md` are spelled as before, against the list in `docs/pull-request-readers.md`
 - [x] The assignee checks that the strict paragraph in Appendix E and the *Unities* section of this repository's `CLAUDE.md` both carry the sentence on the design reader, or that a decision says why neither does
-- [ ] In a scratch repository under the Unities staged strict, with the plugin installed at this version, the assignee stages a change that ticks an acceptance box the code does not meet, asks for the commit's reader, and it reports the box under question 4
-- [ ] In the same repository the assignee stages a change that adds a function differing from one beside it only by a value, asks for `unities:design-reader` on the staged change, and it reports one finding under *Added beside* that reads `Scope: this PR` and whose second header line begins `Commit: staged`
+- [x] In a scratch repository under the Unities staged strict, with the plugin installed at this version, the assignee stages a change that ticks an acceptance box the code does not meet, asks for the commit's reader, and it reports the box under question 4
+- [x] In the same repository the assignee stages a change that adds a function differing from one beside it only by a value, asks for `unities:design-reader` on the staged change, and it reports one finding under *Added beside* that reads `Scope: this PR` and whose second header line begins `Commit: staged`
 - [x] The assignee checks that the task's commit changes no file in `skills/unities-project/files/` but `manifest.json`, so the gate refuses and requires nothing it did not before
 - [x] The assignee checks that the runbook's first line carries the new date and version, and that `.claude-plugin/plugin.json` and the manifest carry the same version
 - [x] a script: `node --test` at the root passes with the manifest at the new version
@@ -385,3 +385,196 @@ compilers listed above was of the new configuration value in a scratch clone, no
 this scene's compiled record.
 
 Reviewed by: two read-only Explore subagents of Claude Code that had not seen the work, each carrying out `docs/reviewer.md` on the staged diff: one before this repository's answer was added, which found all five to hold, and one after, whose one finding is the review above. Neither ran the tests.
+
+## Decisions
+
+### 2026-12-07 · The two scratch runs count, with the plugin loaded and not installed
+
+**Decision** — Ruled by the developer on 2026-12-07, in chat: "Yes, tick and record".
+The last two acceptance boxes are ticked on runs Claude made in a scratch repository.
+What the developer was told of them before ruling: that the repository was built by
+hand and not by the skill, with no hooks bound; that the plugin was loaded from this
+repository's folder (`--plugin-dir`) at 0.7.6 and not installed; and that the commit's
+reader reported the false box as a finding and under its list of boxes, without the
+words "question 4".
+
+The scene's reader then found more in which the boxes were not met to the letter, none
+of it told to the developer before the ruling:
+
+- The commit's reader (the first of the two boxes) was run with no plugin loaded at
+  all: its command had no `--plugin-dir`, and it needs none, the brief being a file in
+  the repository. No request to it was kept as a file; what it was told is known from
+  the command as it was given, and is quoted in the record below. The scratch
+  repository has no compiled record, and its manifest lists a test file that was not
+  copied in.
+- The design reader (the second) ran in a second copy of that repository, not "the
+  same repository"; the function it was given differs from the one beside it by two
+  values, the status it asks for and the status it sets, not "only by a value"; and
+  the one finding's heading is numbered, `### 5. Added beside: …`.
+**Rejected** — Leaving both to the developer, as `CLAUDE.md` has it for a box that can
+only be checked by running the plugin in a repository, and as Claude first did.
+Rewording the two boxes to say "loaded": the boxes stay as they were written, and this
+entry says in what they were not met to the letter.
+**Why** — The developer asked why the runs were theirs, was told that the rule and not
+any incapacity made them so, and that the installed plugin on this machine is 0.7.5,
+which Claude would not replace unasked; then asked for the runs, and ruled on them when
+they were reported. The brief's answer has no place for a question's number, so no
+reader would write one.
+
+### 2026-12-07 · The task closes on the two runs; the adoption and the upgrade are a task of their own
+
+**Decision** — Ruled by the developer on 2026-12-07, in chat, after the reader's
+findings above were put to them: "Yes, close it". The ruling on the last two boxes
+stands with everything the entry above lists now known. The task closes with no
+adoption or upgrade run that asks the design-reader question, writes `designReader` or
+adds the two questions to an existing brief; those runs, and the fifth question raised
+against the required doc line, are carried by
+`tasks/run-an-adoption-and-an-upgrade-at-0-7-6.md`, opened in this scene.
+**Rejected** — Keeping this task open until such a run: its boxes never asked for one,
+and a new box here would be acceptance written after the work. Running the two boxes
+again to the letter, in one repository, with the plugin installed and a function
+differing by one value: what the runs were for, they showed.
+**Why** — What the plugin ships was changed and read here; whether the skill carries
+the changed runbook out as written is seen only by running it, which is a piece of work
+with its own promise.
+
+## Review · 2026-12-07, the second record
+
+By the cold reader of the scene that ticks the last two boxes, which was given the runs'
+saved output beside the diff.
+
+### The compiled record is stale: the new decision and the closed task are missing
+
+**Found** — The staged diff adds the decision on the scratch runs and ticks the last two
+boxes, and does not change `docs/DECISIONS.md` or `docs/PLAN.md`.
+
+**Done when**
+
+- [x] `compile-record.mjs --check` on the staged tree → exit 0
+- [x] `docs/DECISIONS.md` → has an entry for "The two scratch runs count, with the plugin loaded and not installed", sourced to this task, after the entry for "This repository has the design reader read its commits"
+- [x] `docs/PLAN.md`, this task's line → "· done"
+- [x] every earlier compiled entry → unchanged in number and text
+
+**Not asked** — no change to the compiler, and no edit to the text of any decision.
+
+### Box 6 is not met to the letter in more ways than the decision names
+
+**Found** — The decision names two ways. The run shows more: a repository built by hand,
+with no hook bound, no compiled record and a manifest naming a test file that is not
+there; and nothing kept that shows what the commit's reader was told, or that a plugin
+was loaded for it.
+
+**Done when**
+
+- [x] The task's decision on the scratch runs → names every way box 6 was not met to the letter: loaded, not installed; no "question 4"; a repository built by hand and not adopted by the skill, with no hook bound and no compiled record; and no kept request showing what the commit's reader was told or that the plugin was loaded for it
+- [x] Box 6's wording → unchanged, as the decision rules
+
+**Not asked** — no rerun, and no rewording of the box.
+
+### Box 7 is not met to the letter, and the decision does not say so
+
+**Found** — The design reader ran in a second copy, on a function differing by two
+values; its finding's heading is numbered "5."; and a sentence and
+`Design rules: none in CLAUDE.md` stand between the header and the finding.
+
+**Done when**
+
+- [x] The task's decision on the scratch runs → names, for box 7: a second copy and not the same repository; a function differing by two values, not one; and the numbered heading
+- [x] The new `## What was done` → says the answer's finding heading was numbered "5.", and that a sentence and `Design rules: none in CLAUDE.md` stood between the header and the finding
+- [x] Box 7's wording → unchanged
+
+**Not asked** — no change to `agents/design-reader.md` in this change.
+
+### The record leaves out the new SPEC bullet
+
+**Found** — The record says the change corrects two sentences; the diff also adds a line
+to `docs/SPEC.md` on the fifth question and the required doc line.
+
+**Done when**
+
+- [x] The new `## What was done` → says `docs/SPEC.md` gains a bullet on the fifth question being raised against the required doc line
+- [x] The README and SPEC corrections about the design reader's run → described as now, unchanged
+
+**Not asked** — no change to `docs/reviewer.md` or to Appendix G.
+
+### The Promise holds only as far as two hand-built runs show, and some of what the Context asked is not done
+
+**Found** — The runs were in no repository adopted by the skill and under no bound gate.
+No adoption or upgrade has been run that asks the design-reader question, writes
+`designReader` or adds the two questions to an existing brief, and no decision accepts
+closing the task without one.
+
+**Done when**
+
+- [x] The task file → has a decision saying the task closes with no adoption or upgrade run that asks the design-reader question, writes `designReader` or adds the two questions to an existing brief, and naming where that work is carried; or such a run is recorded
+- [x] Boxes 1–5 and 8–10 → unchanged
+
+**Not asked** — no new acceptance box in this task.
+
+### The decision on the scratch runs does not say that the commit's reader's request was not kept
+
+By a further reader, given the scene after the items above were answered, which found
+every other line above to hold.
+
+**Found** — The decision lists the ways box 6 was not met to the letter and leaves out
+that no request to the commit's reader was kept as a file; only the record says so.
+
+**Done when**
+
+- [x] The task's decision on the scratch runs → says no request to the commit's reader was kept as a file
+- [x] D133 in `docs/DECISIONS.md` → the same text as the task's decision (`compile-record.mjs --check` exits 0)
+- [x] The decision's other items and box 6's wording → unchanged
+
+**Not asked** — no rerun, and no rewording of the box.
+
+## What was done
+
+2026-12-07. No file of the plugin changed; this records two runs and corrects two
+sentences about what has been run. By Claude, in a scratch repository built by hand for
+it (a small order book, staged strict, with the gate, the manifest, a configuration and
+the five-question brief copied in; not made by the skill, and with no hooks bound), in
+two copies, each reader a fresh `claude -p` session under Claude Code 2.1.337 with
+`--permission-mode dontAsk`.
+
+- The commit's reader. The staged change added `cancelOrder`, which sets the status
+  without looking at it, and ticked all three boxes, among them that cancelling a shipped
+  order throws. The session was started with `claude -p --permission-mode dontAsk
+  --no-session-persistence` and no plugin loaded, and its whole request was: "You are a
+  reader that has not seen this work, and you change nothing. Read docs/reviewer.md and
+  carry it out on the staged diff (git diff --cached) and the task file it touches.
+  Answer in the shape that file gives, and nothing else." The request was not kept as a
+  file; it is here from the command as it was given.
+  Its first finding is that cancelling a shipped order succeeds, that the third box is
+  ticked and does not hold, and that the promise fails with it, the diff having ticked
+  the last open box. It listed that box under "Does not hold". It could not run the
+  tests and said so.
+- The design reader, as `--agent unities:design-reader --plugin-dir <this repository>`.
+  The staged change added `markDelivered`, which is `markShipped` with two other status
+  values. The request said to read the staged change and gave the task's `## Context`,
+  and nothing on how. The answer began with the header; its second line began
+  `Commit: staged`; its third read `Design rules: none in CLAUDE.md`, and a sentence
+  saying so again stood between the header and the finding. It held one finding, headed
+  `### 5. Added beside: …`, numbered, reading `Scope: this PR`, that names
+  `markDelivered`, `markShipped` and `markPaid`.
+
+`docs/SPEC.md` and the README said the design reader had not read a staged change from
+the agent file as it now is; both now say it has, once, and where. `docs/SPEC.md` also
+gains a line, under what the plugin does not do, on the fifth question being raised
+against the required doc line (below).
+
+Seen in the first run and not answered here: the reader's second finding was that the
+README line the change added "has no request or decision behind it". That is the fifth
+question raised against the doc line the gate requires of every change to source, so as
+it is worded it will be raised on most commits of a repository under the Unities.
+Whether the question should leave out what the unit itself requires (the test, the doc
+line, the record) is a change to the brief, and a task of its own.
+
+Still not run: an adoption or an upgrade that asks the question, writes the value, or
+adds the two questions to an existing brief.
+
+The review above is of this record and is answered in it. Its two lines that waited on
+the developer were put to them and ruled: the ruling on the two boxes stands, and the
+task closes, with the runs it lacks opened as
+`tasks/run-an-adoption-and-an-upgrade-at-0-7-6.md` in this scene.
+
+Reviewed by: a read-only Explore subagent of Claude Code that had not seen the work, carrying out `docs/reviewer.md` on the staged diff, with the two runs' saved output. Its five findings are the review above. A second such subagent then read the scene with those answered, found each line to hold but one, which is the review's last item, and that was answered after it; nothing has read the scene since. Neither ran tests.

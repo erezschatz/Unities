@@ -135,8 +135,9 @@ In the strict staging the scene is a commit, and it is read before it is made.
 The design reader may not read the task's decisions, so it will sometimes report a case
 a decision already settled; pointing to that decision is the whole answer (runbook,
 Appendix G). On three past commits of this repository, staged again, it gave one or two
-findings each. That run had the staged-change instructions in the request; the agent
-file now carries them, and has not been run since (`tasks/the-readers-in-the-strict-staging.md`).
+findings each. Those runs had the staged-change instructions in the request; the agent
+file now carries them, and has been run so once, on a case made to be found
+(`tasks/the-readers-in-the-strict-staging.md`).
 
 ## Changing it
 

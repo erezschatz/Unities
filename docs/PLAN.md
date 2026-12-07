@@ -26,6 +26,7 @@ what is not in scope are set by decisions. All of it is compiled from `tasks/` a
 - [left-unchecked-replaces-not-admitted](../tasks/left-unchecked-replaces-not-admitted.md) — A case the gate deliberately does not check is called "left unchecked" · done
 - [new-records-are-found-by-heading-text](../tasks/new-records-are-found-by-heading-text.md) — A second record in a task file makes the first one count as new · done
 - [pr-measures-from-the-fork-point](../tasks/pr-measures-from-the-fork-point.md) — `--pr` measures a pull request from where it forked · done
+- [run-an-adoption-and-an-upgrade-at-0-7-6](../tasks/run-an-adoption-and-an-upgrade-at-0-7-6.md) — Run an adoption and an upgrade at 0.7.6, and settle the fifth question
 - [run-the-gate-under-cmd-exe](../tasks/run-the-gate-under-cmd-exe.md) — Run the gate where the shell is `cmd.exe`
 - [the-adopter-chooses-what-runs-the-gate](../tasks/the-adopter-chooses-what-runs-the-gate.md) — The adopter chooses what runs the gate · recorded, 1 box open
 - [the-changelog-compiler-reads-a-long-history](../tasks/the-changelog-compiler-reads-a-long-history.md) — The changelog compiler reads a long history · done
@@ -39,7 +40,7 @@ what is not in scope are set by decisions. All of it is compiled from `tasks/` a
 - [the-plan-can-be-switched-off](../tasks/the-plan-can-be-switched-off.md) — A repository that compiles no plan can say so · recorded, 1 box open
 - [the-plan-says-when-boxes-are-open](../tasks/the-plan-says-when-boxes-are-open.md) — The plan says when a recorded task still has boxes open · done
 - [the-pull-request-readers](../tasks/the-pull-request-readers.md) — The pull-request readers: a validator and a design reader · done
-- [the-readers-in-the-strict-staging](../tasks/the-readers-in-the-strict-staging.md) — The strict staging gets the validator's question and the design reader · recorded, 2 boxes open
+- [the-readers-in-the-strict-staging](../tasks/the-readers-in-the-strict-staging.md) — The strict staging gets the validator's question and the design reader · done
 - [the-rules-name-a-role-not-a-person](../tasks/the-rules-name-a-role-not-a-person.md) — The rules name a role, not a person · done
 - [the-runbook-is-source](../tasks/the-runbook-is-source.md) — The runbook and the skill are source in this repository · done
 - [the-scripts-as-files](../tasks/the-scripts-as-files.md) — Ship the scripts as files, not as listings · done
