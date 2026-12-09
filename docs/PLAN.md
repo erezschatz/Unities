@@ -33,6 +33,7 @@ what is not in scope are set by decisions. All of it is compiled from `tasks/` a
 - [the-compilers-read-crlf-and-a-bom](../tasks/the-compilers-read-crlf-and-a-bom.md) — The compilers read a task file the same with CRLF, or with a BOM · done
 - [the-essay-says-whose-idea-this-is](../tasks/the-essay-says-whose-idea-this-is.md) — The essay says whose idea this is · recorded, 1 box open
 - [the-form-has-its-own-version](../tasks/the-form-has-its-own-version.md) — The form has its own version · done
+- [the-gate-answers-in-a-repository-with-no-commit](../tasks/the-gate-answers-in-a-repository-with-no-commit.md) — The gate answers in a repository with no commit · done
 - [the-gate-does-not-require-a-record](../tasks/the-gate-does-not-require-a-record.md) — The gate does not require a record · done
 - [the-gate-does-not-wait-on-an-open-stdin](../tasks/the-gate-does-not-wait-on-an-open-stdin.md) — The gate does not wait on an open stdin · done
 - [the-gate-finds-its-files-from-the-repository-root](../tasks/the-gate-finds-its-files-from-the-repository-root.md) — The gate finds its files from the repository root · done

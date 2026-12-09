@@ -2160,3 +2160,52 @@ developer's.
 update.
 
 Source: [tasks/the-plugin-is-0-8-0.md](../tasks/the-plugin-is-0-8-0.md)
+
+## D137 · 2026-12-09 · Before the first commit, the strict scene is measured from the empty tree
+
+**Decision** — In strict, `--branch` in a repository with no commit measures the scene
+from the empty tree, whose name is asked of git (`git hash-object -t tree --stdin`): the
+scene is the whole work tree, as the first commit will record it, and the gate names
+what it lacks as it does once a commit exists, at a `Stop` and by hand. Adapted is left
+as it was: in a new project its target does not resolve, and `--branch` says nothing,
+as it does for a target that has not adopted; where the target does resolve with no
+`HEAD`, it still stops with an error, left unchecked below. `--staged` and `--pr` are
+unchanged. The test is whether `HEAD` resolves, so an orphan branch
+(`git checkout --orphan`) in a repository with commits is measured from the empty tree
+too, in strict: its first commit records the whole work tree, which is what `--staged`
+says of it as well. Before, the gate stopped with an error there.
+**Rejected** — Exiting 0 in strict when there is no `HEAD`, as adapted does: the first
+scene of a new project would go unchecked at every turn until its commit, and section 6,
+step 1 would print nothing over an incomplete skeleton. Uniting `git diff --cached` and
+`git diff` with no base: two diffs where one does, and a third question about deletions.
+The empty tree's name written in as a constant: it differs in a SHA-256 repository.
+**Why** — The case happened in a repository (Atrium's kickoff, at 0.8.0) and was brought
+in by the developer, so it enters the gate (CLAUDE.md, *A check enters the gate because
+something happened*). The empty tree is what the first commit is measured against, so
+the strict answer before it is the answer the commit itself will get.
+
+Source: [tasks/the-gate-answers-in-a-repository-with-no-commit.md](../tasks/the-gate-answers-in-a-repository-with-no-commit.md)
+
+## D138 · 2026-12-09 · Left unchecked: adapted `--branch` with no `HEAD` and a target that resolves
+
+**Decision** — In adapted, `--branch` with no `HEAD` and a target that resolves and has
+adopted (a new repository that has fetched its remote's `main` before its first commit,
+or an orphan branch in an adopted repository) still stops with
+`git merge-base <target> HEAD exited 128` and exit 1. The gate is unchanged there.
+**Rejected** — Answering it in this scene, as the strict case is answered: it was found
+by the reader in a scratch repository, and has not happened in one.
+**Why** — A check enters the gate because something happened (CLAUDE.md). The case
+that happened, at Atrium's kickoff, was strict's; this one waits on the developer's
+ruling.
+
+Source: [tasks/the-gate-answers-in-a-repository-with-no-commit.md](../tasks/the-gate-answers-in-a-repository-with-no-commit.md)
+
+## D139 · 2026-12-09 · Left unchecked, by the developer: adapted `--branch` with no `HEAD` and a target that resolves
+
+**Decision** — Ruled by the developer on 2026-12-09, in chat: "Keep it unchecked". The
+case stays as the decision above leaves it, until it happens in a repository.
+**Rejected** — Answering it in this scene, as the strict case is answered.
+**Why** — It was found by a reader in a scratch repository, not in a repository's work,
+and the developer keeps the gate to what has happened.
+
+Source: [tasks/the-gate-answers-in-a-repository-with-no-commit.md](../tasks/the-gate-answers-in-a-repository-with-no-commit.md)

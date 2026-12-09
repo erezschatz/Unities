@@ -71,7 +71,7 @@ What it does:
   Claude Code requires). The plugin's entry carries no version and no description; both
   are read from `plugin.json`.
 
-What it explicitly does not do, as of 0.8.0:
+What it explicitly does not do, as of 0.8.1:
 
 - The design reader has read a staged change from the agent file once, on a case made
   to be found, in a scratch repository built by hand with the plugin loaded from this

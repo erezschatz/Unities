@@ -1,4 +1,4 @@
-<!-- UNITIES.md 2026-12-07 · 0.8.0. Master copy: the unities-project skill folder (plugin `unities`). -->
+<!-- UNITIES.md 2026-12-09 · 0.8.1. Master copy: the unities-project skill folder (plugin `unities`). -->
 
 # UNITIES.md — adopting the Unities in a repository
 
@@ -911,8 +911,14 @@ Convert them once, in this scene:
 Run, and include the output in the final report. Steps marked (S) apply to strict, (A)
 to adapted, unmarked to both.
 
-1. `check-unit.mjs --branch HEAD` → must print nothing (no change against itself; this
-   proves the script runs).
+1. `check-unit.mjs --branch HEAD` → proves the script runs. In a repository with a
+   commit it must print nothing (no change against itself). In a new project, before
+   its first commit, there is no `HEAD` yet, and the expected answer differs by staging:
+   (S) the scene is the whole work tree, and the step answers as `--staged` would of the
+   same files staged: nothing when the first commit would pass, or exit 2 naming what it
+   still lacks, which is to be completed before Phase 7, not a failed step. (A) it
+   prints nothing, since there is no target to measure from yet. In neither does it
+   stop with a stack trace; one that does is a fault in the gate, to report.
 2. Simulate a violation: `touch <source-dir>/_unities_probe`, `git add` it, run
    `--staged`. (S) must exit 2 naming the missing roles. (A) must exit 0 with a warning
    naming them. Unstage and remove the probe.
@@ -1567,9 +1573,9 @@ repository they run in, which is why nothing in the file is filled in. They pin 
 behaviour the practice depended on: the gate at the pull request, free commits in
 adapted, refused commits in strict, merges that do not re-check the other branch's
 scenes, a target that has not adopted yet, a target that moved on after the branch
-forked, tombstones that may be deleted but not edited, the release check, review rounds
-whose items must name their cases and be closed before merge, a touched task file that
-is not a record, and the compiled record:
+forked, a new project before its first commit, tombstones that may be deleted but not
+edited, the release check, review rounds whose items must name their cases and be closed
+before merge, a touched task file that is not a record, and the compiled record:
 numbers that never change, a pull request that may not touch `docs/DECISIONS.md` or
 `docs/PLAN.md`, the compile that may, and the strict commit that must carry them up to
 date; that the same script called from Codex's hooks (`--codex`, 4.10) checks the same
