@@ -52,10 +52,10 @@ it runs; the developer does. A box you checked by reading the code or by a comma
 output you report, or a review box the reader found to hold, you tick; do not ask the
 developer to tick it for you. A box that can only be checked by running the plugin in a
 repository you leave open and hand to them, those boxes alone, each with what to do and what should be
-seen. In a task file, a box, a comment or a commit message, say who someone is in the
-case (the developer, the reviewer, a user), not their name; if you cannot tell who
-someone is here, ask (runbook 4.7, *Who a record names*). Where 4.7 lets a name
-attribute, this repository still writes the developer (D96).
+seen. In a task file, a box, a comment or a commit message, refer to a person by the
+role they hold in the case (the developer, the reviewer, a user); if you cannot tell
+which role someone holds here, ask (runbook 4.7, *A record states roles*). Where 4.7 lets
+an attribution name someone, this repository still writes the developer (D96).
 
 ## Code rules
 

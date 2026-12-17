@@ -229,3 +229,124 @@ check whom a record names, and the case is not waiting on a later ruling.
 **Why** — That a case happened lets the developer admit a check; it does not oblige
 them. Whom a record names is a matter of how a project speaks, and the gate refuses
 incomplete scenes, not wording.
+
+### 2026-12-17 · A record states roles; what a role is called is the repository's choice
+
+**Decision** — The rule in 4.7 is stated as what a record does, not as what it must
+avoid: it refers to a person by the role they hold in the case. The roles people hold in
+a repository are the ones its standing paragraph and guide use, and what each is
+called is the repository's choice; it may call one by a person's name where it means to.
+Where it made no such choice a role is called by its common word, and the maintainer is
+the word where no role says more. An agent that cannot tell the role asks. An attribution
+may name who did a thing. The paragraph is titled *A record states roles*, and the
+standing paragraphs, Appendix E's first paragraph, 4.8, the template and `CLAUDE.md` here
+say the same, with no sentence that forbids a name. As before, 4.7 states the rule once
+and the standing paragraphs carry it as an instruction, since that paragraph is what an
+agent in a deployment reads; and no task file or compiled decision written before today
+is edited, here or in a deployment.
+**Rejected** — Keeping the wording of 0.8.2, "not their name" and "never with a name":
+it ships one person's preference to every adoption as a prohibition. Taking the rule out
+of the plugin and leaving it to each person's own instructions: stating roles is useful
+to any repository, whatever it calls them. A list of roles in the configuration: nothing
+reads it, and the standing paragraph already says who does what.
+**Why** — The developer, the same day, in chat: "we're not saying 'don't use names',
+we're saying 'state roles'", and "explicit roles (which can be 'Erez' if someone really
+wants to)", so that it does "not come up as a 'my way or the highway'". A role is what
+makes a box or a ruling someone's; a name is one thing a repository may call a role, and
+whether it does is its own business. The task's promise is met in the developer's own
+repositories by what they call their roles, not by a rule about names.
+Supersedes: D140, D141
+
+### 2026-12-17 · A re-run adds the sentences an installed paragraph lacks and replaces the ones reworded
+
+**Decision** — 4.6: where a standing paragraph is there from an earlier version, the
+re-run adds the sentences of this version's paragraph that it lacks, each where Appendix
+E has it, puts this version's wording in place of a sentence it reworded, keeps whatever
+else the repository changed, and reports what it added and what it replaced. Appendix
+E's first paragraph says `<who>` is the role 3.2 found, as the repository calls it.
+**Rejected** — Only adding what is lacking, as 0.8.2 said: a deployment at 0.8.2 would
+then carry both sentences, one forbidding a name and one not. Replacing an installed
+paragraph whole: it would drop what the repository changed in it.
+**Why** — 0.8.3 rewords a sentence that 0.8.2 added, and a deployment may hold it. The
+rest is D145 as it was, restated because that decision also said `<who>` is never a
+name.
+Supersedes: D145
+
+### 2026-12-17 · 0.8.3
+
+**Decision** — The plugin is 0.8.3: the runbook's first line,
+`.claude-plugin/plugin.json` and both manifests.
+**Rejected** — Changing 0.8.2 in place.
+**Why** — 0.8.2 is pushed, and a change to the procedure is a version.
+
+## What was done
+
+Runbook 4.7's paragraph is rewritten and retitled *A record states roles*: a record
+refers to a person by the role they hold in the case; the roles people hold are those the
+standing paragraph and guide use, and are not the roles of files; what a role is called is the
+repository's choice, a person's name included; without that choice the common word is
+used, and the maintainer where no role says more; an agent that cannot tell the role
+asks; an attribution may name who did a thing and a quote keeps its words; earlier
+records stay as written; the gate checks none of it. The sentence in both standing
+paragraphs of Appendix E now says to refer to a person by the role they hold, as the
+repository calls it, and to ask when the role cannot be told; "not their name" and "a
+name only attributes" are gone from it. Appendix E's first paragraph says `<who>` is the
+role 3.2 found, as the repository calls it. 4.8, item 3, and the template's Context line
+(Appendix D and `tasks/_template.md`) follow. 4.6 has a re-run put a reworded sentence in
+place of the earlier one and report what it replaced. `CLAUDE.md` here says the same and points to the new title; it
+still writes the developer in an attribution (D96).
+
+The plugin is 0.8.3: the runbook's first line, `.claude-plugin/plugin.json`, both
+manifests and SPEC's "as of 0.8.3". No script changed and the form is unchanged at 1.0.
+
+`node --test` at the root, Node 22.23.5, with the manifest at 0.8.3: 125 tests, 124 pass,
+1 skipped, 0 fail.
+
+Reviewed by: a read-only Claude Code subagent (Explore) that had not seen the work, given
+`docs/reviewer.md`; it read the staged diff cold and did not run the tests. It found
+nothing shipped that still forbids a name or points to the old title, and three things,
+which are the review below. They were answered before the commit, in the text this
+record describes; the answers were checked by the agent that did the work and not read
+again by the reader.
+
+## Review · 2026-12-17
+
+The reader's findings on 0.8.3, condensed by the agent that did the work.
+
+### Two decisions in force still said what the new one replaces
+
+**Found** — The new decision superseded only D140. D141 still gave the paragraph's old
+title, and D145 still said `<who>` is "never a name".
+
+**Done when**
+
+- [x] the title of the 4.7 paragraph, in the decisions in force → *A record states roles*; D141 is superseded and what still held of it is restated
+- [x] what fills `<who>`, in the decisions in force → the role 3.2 found, as the repository calls it; D145 is superseded
+- [x] a re-run adds the sentences an installed paragraph lacks and replaces the ones reworded → one decision in force says both
+- [x] D96, D144, D146 → unchanged and in force
+
+**Not asked** — editing D141 or D145 in place; editing any record written before this change.
+
+### "A repository's roles" could be read as the roles of files
+
+**Found** — 4.7 said a repository's roles are "the ones the discovery found (3.2)". 3.2
+finds only who says the program works, 3.1 is titled "Roles" and finds the roles of
+files, and the next paragraph of 4.7 uses "role" in that sense.
+
+**Done when**
+
+- [x] the 4.7 sentence, read on its own → says these are roles people hold, names them (who does the work, who reviews it, who says it works, whom it is for), points to 3.2 only for who says it works, and says they are not the roles of files
+- [x] 3.1, Appendix A and *The record* → unchanged
+
+**Not asked** — renaming the roles of files; a configuration key that lists people's roles.
+
+### The re-run's report did not say what it replaced
+
+**Found** — 4.6 had the report say "what was added" while a re-run could now also replace a sentence.
+
+**Done when**
+
+- [x] a re-run that replaces a reworded sentence → the report says what was replaced
+- [x] a re-run that only adds sentences → the report says what was added, as before
+
+**Not asked** — a script that compares the paragraphs.

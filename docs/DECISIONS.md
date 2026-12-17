@@ -2312,3 +2312,58 @@ them. Whom a record names is a matter of how a project speaks, and the gate refu
 incomplete scenes, not wording.
 
 Source: [tasks/a-record-names-a-role-not-a-person.md](../tasks/a-record-names-a-role-not-a-person.md)
+
+## D147 · 2026-12-17 · A record states roles; what a role is called is the repository's choice
+
+**Decision** — The rule in 4.7 is stated as what a record does, not as what it must
+avoid: it refers to a person by the role they hold in the case. The roles people hold in
+a repository are the ones its standing paragraph and guide use, and what each is
+called is the repository's choice; it may call one by a person's name where it means to.
+Where it made no such choice a role is called by its common word, and the maintainer is
+the word where no role says more. An agent that cannot tell the role asks. An attribution
+may name who did a thing. The paragraph is titled *A record states roles*, and the
+standing paragraphs, Appendix E's first paragraph, 4.8, the template and `CLAUDE.md` here
+say the same, with no sentence that forbids a name. As before, 4.7 states the rule once
+and the standing paragraphs carry it as an instruction, since that paragraph is what an
+agent in a deployment reads; and no task file or compiled decision written before today
+is edited, here or in a deployment.
+**Rejected** — Keeping the wording of 0.8.2, "not their name" and "never with a name":
+it ships one person's preference to every adoption as a prohibition. Taking the rule out
+of the plugin and leaving it to each person's own instructions: stating roles is useful
+to any repository, whatever it calls them. A list of roles in the configuration: nothing
+reads it, and the standing paragraph already says who does what.
+**Why** — The developer, the same day, in chat: "we're not saying 'don't use names',
+we're saying 'state roles'", and "explicit roles (which can be 'Erez' if someone really
+wants to)", so that it does "not come up as a 'my way or the highway'". A role is what
+makes a box or a ruling someone's; a name is one thing a repository may call a role, and
+whether it does is its own business. The task's promise is met in the developer's own
+repositories by what they call their roles, not by a rule about names.
+Supersedes: D140, D141
+
+Source: [tasks/a-record-names-a-role-not-a-person.md](../tasks/a-record-names-a-role-not-a-person.md)
+
+## D148 · 2026-12-17 · A re-run adds the sentences an installed paragraph lacks and replaces the ones reworded
+
+**Decision** — 4.6: where a standing paragraph is there from an earlier version, the
+re-run adds the sentences of this version's paragraph that it lacks, each where Appendix
+E has it, puts this version's wording in place of a sentence it reworded, keeps whatever
+else the repository changed, and reports what it added and what it replaced. Appendix
+E's first paragraph says `<who>` is the role 3.2 found, as the repository calls it.
+**Rejected** — Only adding what is lacking, as 0.8.2 said: a deployment at 0.8.2 would
+then carry both sentences, one forbidding a name and one not. Replacing an installed
+paragraph whole: it would drop what the repository changed in it.
+**Why** — 0.8.3 rewords a sentence that 0.8.2 added, and a deployment may hold it. The
+rest is D145 as it was, restated because that decision also said `<who>` is never a
+name.
+Supersedes: D145
+
+Source: [tasks/a-record-names-a-role-not-a-person.md](../tasks/a-record-names-a-role-not-a-person.md)
+
+## D149 · 2026-12-17 · 0.8.3
+
+**Decision** — The plugin is 0.8.3: the runbook's first line,
+`.claude-plugin/plugin.json` and both manifests.
+**Rejected** — Changing 0.8.2 in place.
+**Why** — 0.8.2 is pushed, and a change to the procedure is a version.
+
+Source: [tasks/a-record-names-a-role-not-a-person.md](../tasks/a-record-names-a-role-not-a-person.md)

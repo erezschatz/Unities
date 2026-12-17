@@ -1,4 +1,4 @@
-<!-- UNITIES.md 2026-12-17 · 0.8.2. Master copy: the unities-project skill folder (plugin `unities`). -->
+<!-- UNITIES.md 2026-12-17 · 0.8.3. Master copy: the unities-project skill folder (plugin `unities`). -->
 
 # UNITIES.md — adopting the Unities in a repository
 
@@ -406,8 +406,9 @@ what is committed.
 Append Appendix E (the version for the chosen staging) to CLAUDE.md as its own section,
 unless an equivalent paragraph is already there. Where one is there from an earlier
 version, add the sentences of this version's paragraph that it lacks, each where Appendix
-E has it; whatever else the repository changed in the paragraph stays, and the report
-says what was added. If CLAUDE.md contains a
+E has it, and where this version reworded a sentence, put its wording in place of the
+earlier one; whatever else the repository changed in the paragraph stays, and the report
+says what was added and what was replaced. If CLAUDE.md contains a
 Definition-of-Done checklist that the gates now enforce, replace that checklist with one
 line pointing at the Unities section; keep any items the gates do not cover.
 
@@ -525,19 +526,23 @@ running the program where it runs belongs to the person who says it works (3.2):
 agent leaves it open and hands over those boxes alone, each with what to do and what
 should be seen.
 
-**Who a record names.** A task file, a box, a review item, a decision, a comment in the
-code and a commit message say who someone is in the case, not what they are called: the
-developer, the assignee, the reviewer, the project owner, the client, a user; and of a
-thing that is someone's, a development machine, not that person's machine. A box that is
-a person's check is written as that role's ("the developer draws each shape in the
-browser"), never as a named person's, and a heading or a finding never puts a name in the
-possessive. A name is written only where it attributes: who raised a thing, who validated
-it, who reviewed it, a commit's author, a copyright line. A quote keeps its words, a name
-among them if the speaker used it. An agent that cannot tell who someone is in the case
-asks ("who are they here?") and does not write the name in place of asking. Where no
-role says more, the person who keeps the project is the maintainer. Records written
-before this rule keep their names: a record is not rewritten. The gate does not check
-any of this; the rule is this paragraph.
+**A record states roles.** A task file, a box, a review item, a decision, a comment in
+the code and a commit message refer to a person by the role they hold in the case: the
+developer, the assignee, the reviewer, the project owner, the client, a user. A thing is
+referred to the same way: a development machine, the client's server. The role is what
+makes a check, a ruling or a request someone's, so a box written as the developer's is
+read as theirs by whoever holds that role when it is read. The roles people hold in a
+repository are the ones its standing paragraph and its guide (4.8) use: who does the
+work, who reviews it, who says it works (3.2), whom it is for. These are not the roles of
+files (3.1). What each is called is the repository's choice, and it may call one by a
+person's name where it means to. Where it made no such choice, a role is called by its
+common word, and where no role says more, the person who keeps the project is the
+maintainer. An agent that cannot tell
+which role someone holds in the case asks ("who are they here?"); what it happens to know
+a person is called is not their role. An attribution says who did a thing (raised by,
+validated by, reviewed by, a commit's author, a copyright line) and may name them, and a
+quote keeps its words. Records written before this rule stay as written. The gate does
+not check any of this; the rule is this paragraph.
 
 **The record.** A change in a role that the configuration holds to a task change
 (source, by default; Appendix A) must add a `## What was done` section to a task file. A
@@ -601,8 +606,8 @@ equivalent) for them, and link it from the README's setup path and from
    file: the developer never opens `docs/DECISIONS.md` or `docs/PLAN.md` to write, only
    to read; both are compiled from the task files after the merge. And who ticks a box
    (4.7): whoever performed its check, the developer's agent included, so the developer
-   is handed only the boxes that can only be checked by running the program. And who a
-   record names (4.7): a role, with a name only where it attributes.
+   is handed only the boxes that can only be checked by running the program. And how a
+   record refers to people (4.7): by the role they hold, as the repository calls it.
 4. What happens at merge (adapted) or at commit (strict): the gate, how to run it
    locally, and who sets the work item's state.
 5. A review round: where it appears (a `## Review` section in the task's own file, on
@@ -1247,7 +1252,7 @@ Outside input enters here and nowhere else. If it is not a task file, it did not
 
 ## Context
 
-<what was asked, by whom (their role here, not their name), from where; date of arrival>
+<what was asked, by whom (their role here), from where; date of arrival>
 
 **Promise** — <what the user gets, in the user's words; never implementation>
 
@@ -1269,8 +1274,8 @@ Outside input enters here and nowhere else. If it is not a task file, it did not
 
 Where another agent works here (4.10) the paragraph goes in `AGENTS.md`, unchanged. It
 names no agent: "a Stop hook" and "a reader" are whichever the developer's agent has.
-It names no person either: `<who>` is filled with the role 3.2 found (the developer, the
-project owner), never with a name (4.7, *Who a record names*).
+It states roles: `<who>` is filled with the role 3.2 found (the developer, the project
+owner), as the repository calls it (4.7, *A record states roles*).
 
 Strict:
 
@@ -1303,9 +1308,9 @@ reading the code or by a command whose output you report, or a review box the re
 found to hold, you tick; do not ask anyone to tick it for you. A box that can only be
 checked by running the program you leave open and hand to <who>, those boxes alone, each
 with what to do and what should be seen. In a task file, a box, a comment or a commit
-message, say who someone is in the case (the developer, the reviewer, the project owner,
-the client, a user), not their name; a name only attributes ("raised by", "validated
-by"); if you cannot tell who someone is here, ask. The developer's side of all this is
+message, refer to a person by the role they hold in the case (the developer, the
+reviewer, the project owner, the client, a user), as this repository calls that role; if
+you cannot tell which role someone holds here, ask. The developer's side of all this is
 `docs/working-on-a-task.md`.
 ```
 
@@ -1356,10 +1361,10 @@ does. A box you checked by reading the code or by a command whose output you rep
 a review box the reader found to hold, you tick; do not ask anyone to tick it for you. A
 box that can only be checked by running the program you leave open and hand to <who>,
 those boxes alone, each with what to do and what should be seen. In a task file, a box,
-a comment or a commit message, say who someone is in the case (the developer, the
-reviewer, the project owner, the client, a user), not their name; a name only attributes
-("raised by", "validated by"); if you cannot tell who someone is here, ask. The
-developer's side of all this is `docs/working-on-a-task.md`.
+a comment or a commit message, refer to a person by the role they hold in the case (the
+developer, the reviewer, the project owner, the client, a user), as this repository calls
+that role; if you cannot tell which role someone holds here, ask. The developer's side of
+all this is `docs/working-on-a-task.md`.
 ```
 
 ## Appendix F — `scripts/compile-changelog.mjs`
