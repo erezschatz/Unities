@@ -217,3 +217,15 @@ No script changed, so the tests were not run again.
 Reviewed by: a second read-only Claude Code subagent (Explore) that had not seen the
 work, given `docs/reviewer.md`; it read the staged diff cold, found every *Done when*
 line of the review above to hold in the changed text, and did not run the tests.
+
+## Decisions
+
+### 2026-12-17 · Left unchecked, by the developer: a person's name in a record's prose
+
+**Decision** — Ruled by the developer on 2026-12-17, in chat: "I don't want this
+personal preference to be included as a gated practice in Unities." The gate does not
+check whom a record names, and the case is not waiting on a later ruling.
+**Rejected** — Letting the check in because the case happened in a repository.
+**Why** — That a case happened lets the developer admit a check; it does not oblige
+them. Whom a record names is a matter of how a project speaks, and the gate refuses
+incomplete scenes, not wording.
