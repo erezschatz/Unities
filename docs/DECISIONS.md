@@ -2209,3 +2209,94 @@ case stays as the decision above leaves it, until it happens in a repository.
 and the developer keeps the gate to what has happened.
 
 Source: [tasks/the-gate-answers-in-a-repository-with-no-commit.md](../tasks/the-gate-answers-in-a-repository-with-no-commit.md)
+
+## D140 · 2026-12-17 · A record says who someone is in the case; a name only attributes
+
+**Decision** — A task file, a box, a review item, a decision, a comment in the code and
+a commit message name a person by their role in the case: the developer, the assignee,
+the reviewer, the project owner, the client, a user. A thing that is someone's is named
+the same way: a development machine. A name is written only where it attributes: who
+raised, validated or reviewed a thing, a commit's author, a copyright line. A quote
+keeps its words. An agent that cannot tell who someone is in the case asks. Where no
+role says more, the word is the maintainer.
+**Rejected** — One fixed word for every case, "the developer" or "the maintainer": the
+person is a developer in one scene, the project owner in the next and the client in a
+third, and one word would be wrong in two of them. Forbidding the name everywhere,
+attribution included: who raised or validated a thing is a fact about a person, and the
+developer said those lines are fine. Leaving it to each deployment's `CLAUDE.md`: that
+is what was tried, and the name came back.
+**Why** — A name in a box or a heading makes the work read as one person's habit, and
+makes a check look like it belongs to whoever is named and not to whoever holds the
+role. D96 rejected "the maintainer" as the word for the person in a scene, and that
+stands: in a scene the word is still the developer. The maintainer is only the word for
+the case no role covers.
+
+Source: [tasks/a-record-names-a-role-not-a-person.md](../tasks/a-record-names-a-role-not-a-person.md)
+
+## D141 · 2026-12-17 · The rule is prose in 4.7 and the standing paragraphs; records already written keep their names
+
+**Decision** — 4.7 states the rule once, as *Who a record names*. Both standing
+paragraphs of Appendix E carry it as an instruction, since that paragraph is what an
+agent in a deployment reads. 4.8 tells the guide to say it, and the template's Context
+line asks for a role. No task file or compiled decision written before today is edited,
+here or in a deployment.
+**Rejected** — Rewriting the names out of earlier records: a record is not rewritten,
+as D96 already ruled for this repository. Putting the rule only in the runbook: a
+deployed runbook is read at adoption, not at each task.
+**Why** — What went wrong was a silence an agent filled with the name it knew. The fix
+belongs in what the agent reads every session.
+
+Source: [tasks/a-record-names-a-role-not-a-person.md](../tasks/a-record-names-a-role-not-a-person.md)
+
+## D142 · 2026-12-17 · Left unchecked: a person's name in a record's prose
+
+**Decision** — The gate does not refuse a box, a heading or a record that names a
+person. The item's case is `a name in a box or a review heading → the gate is
+unchanged`.
+**Rejected** — A check in this scene that reads a list of names from the configuration
+and refuses them outside an attribution.
+**Why** — The case happened in a repository, so the developer may let it into the gate;
+that ruling is theirs and has not been given. A check would need the names kept in each
+repository's configuration and a rule for what counts as an attribution, which is a
+script, a test and a scene of its own.
+
+Source: [tasks/a-record-names-a-role-not-a-person.md](../tasks/a-record-names-a-role-not-a-person.md)
+
+## D143 · 2026-12-17 · 0.8.2
+
+**Decision** — The plugin is 0.8.2: the runbook's first line,
+`.claude-plugin/plugin.json` and both manifests.
+**Rejected** — Holding the change for the next version that changes a script.
+**Why** — A change to the procedure is a version (`CLAUDE.md`, *Code rules*). It adds a
+sentence to what a deployment's agent reads and changes nothing in what an adoption is.
+
+Source: [tasks/a-record-names-a-role-not-a-person.md](../tasks/a-record-names-a-role-not-a-person.md)
+
+## D144 · 2026-12-17 · In this repository an attribution still says the developer
+
+**Decision** — 4.7 lets a name attribute, in any repository. This repository does not
+use that: its records go on saying the developer in an attribution, as D96 ruled, and
+`CLAUDE.md` says so.
+**Rejected** — Superseding D96 so that records here name who raised a thing: the
+developer said such a line is fine, not that it is wanted, and nothing here needs it
+while one person holds every role.
+**Why** — A deployment with several people needs to say which of them raised or
+validated a thing. Here there is one, and D96 is not reopened for a permission nobody
+asked to use.
+
+Source: [tasks/a-record-names-a-role-not-a-person.md](../tasks/a-record-names-a-role-not-a-person.md)
+
+## D145 · 2026-12-17 · A re-run adds the sentences an installed standing paragraph lacks
+
+**Decision** — 4.6: where a standing paragraph is there from an earlier version, the
+re-run adds the sentences of this version's paragraph that it lacks, each where Appendix
+E has it, keeps whatever else the repository changed, and reports what it added.
+Appendix E's first paragraph says `<who>` is a role, never a name.
+**Rejected** — Leaving 4.6 as it was, with the rule reaching only new adoptions: the
+promise is about repositories that are already adopted. Replacing an installed
+paragraph whole: it would drop what the repository changed in it.
+**Why** — The reader's third finding was not this change's fault, and this change's
+promise does not hold without it. It follows what 4.6 already does for
+`docs/reviewer.md`.
+
+Source: [tasks/a-record-names-a-role-not-a-person.md](../tasks/a-record-names-a-role-not-a-person.md)

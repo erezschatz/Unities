@@ -1,5 +1,5 @@
 {
-  "version": "0.8.1",
+  "version": "0.8.2",
   "files": {
     ".claude/hooks/check-unit.mjs": "94fcab6c92ca17ba05b97ca094ff231fd56c6de595611fb6fa024527ac9de2ef",
     ".claude/hooks/check-unit.test.mjs": "da489412cc135f2ecdf8a4e726a3604ac0fa9570037238535be573f429a32973",
