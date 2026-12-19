@@ -131,6 +131,12 @@ In the strict staging the scene is a commit, and it is read before it is made.
   yes, the agent that does the work gives it the staged diff and the task's `## Context`
   and nothing else. Ask for it by hand the same way: "run the design reader on the
   staged change", with the Context in the request.
+- **A fix is read too.** Since 0.8.4 the agent gives the scene to a new reader after
+  each round of fixes, ticks a review box only on a reader's finding, and does not
+  commit before a reading comes back clean. When the third reading of fixes, the scene's fourth, is
+  still not clean it stops and asks you whether what is left is a fault, a case that will not
+  happen or a matter of wording. Nothing checks this; it is an instruction in the
+  standing paragraph (runbook, Appendix G).
 
 The design reader may not read the task's decisions, so it will sometimes report a case
 a decision already settled; pointing to that decision is the whole answer (runbook,

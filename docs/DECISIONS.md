@@ -2367,3 +2367,112 @@ Source: [tasks/a-record-names-a-role-not-a-person.md](../tasks/a-record-names-a-
 **Why** — 0.8.2 is pushed, and a change to the procedure is a version.
 
 Source: [tasks/a-record-names-a-role-not-a-person.md](../tasks/a-record-names-a-role-not-a-person.md)
+
+## D150 · 2026-12-19 · In strict a fix is read by a new reader, and a review box is ticked only on a reader's finding
+
+**Decision** — Ruled by the developer on 2026-12-19, in the words quoted in
+`## Context`. After a reading that found something, the fixes are staged and the scene
+is read again, by a reader that has seen neither the work nor the fix, and by the design
+reader too where the fixes changed source and the repository chose one. A review box is
+ticked when a reader that read the fix found it to hold. A reading is clean when the
+reader says all five hold and the design reader, where run, reports nothing but what a
+decision in the task file answers or what was already there in `HEAD`. After a clean reading the
+scene gets only the ticks that reading gives, the `Reviewed by:` line and the compiled
+record. Runbook 4.7 said the agent ticks a review box "the reader found to hold"; it now
+says that in strict this is the only way one is ticked.
+**Rejected** — What happened: the agent ticks the boxes from its own reading of its fix
+and the record says no reader saw it. That is a true record of an unread commit. Asking
+the developer whether to read the fixes: the readers are part of the unit, not an
+option. Counting a design finding that a decision already answers against a clean
+reading: that reader may not read the decisions and reports such a case every time, so
+no reading would ever be clean.
+**Why** — A fix is a change, and a change nobody else read is what the reader is there
+to prevent. `tasks/the-readers-in-the-strict-staging.md` closed on a record that ends
+"nothing has read the scene since"; that was within the rule as it stood, and is not
+after this.
+
+Source: [tasks/a-fix-is-read-before-the-commit.md](../tasks/a-fix-is-read-before-the-commit.md)
+
+## D151 · 2026-12-19 · An unread scene is committed only on the developer's order, given after they were told
+
+**Decision** — Ruled by the developer on 2026-12-19, as quoted. A scene with a review
+box open, or one ticked that no reader found to hold, is not committed and nothing of it
+is pushed, unless the person orders it after being told what has not been read or does
+not hold. The order is a decision in the task file, and `Reviewed by:` says what no
+reader saw. Two readings of the developer's words here are Claude's. "Push" is taken as
+commit and push: in strict the scene ends at the commit. "Unticked boxes" is taken as
+review boxes, and boxes ticked unread with them: an acceptance box that can only be
+checked by running the program is left open and handed over by rule (4.7), and a strict
+commit carries such boxes as before.
+**Rejected** — No exception: the developer keeps the say. Taking the disclosure for the
+order, as the agent in the case did when it said the commit was ready and mentioned the
+unread fixes beside it.
+**Why** — The developer's ruling. The order must come after the telling, or it is not an
+order about this.
+
+Source: [tasks/a-fix-is-read-before-the-commit.md](../tasks/a-fix-is-read-before-the-commit.md)
+
+## D152 · 2026-12-19 · The third reading of fixes that still finds something stops the fixing
+
+**Decision** — The count is the developer's, from the sequence quoted in `## Context`:
+the reading of the work, then two readings of fixes, each answered; the next reading
+that is not clean is not answered. That is the scene's fourth reading and the third
+of fixes. The agent tells the person what each round found and what was changed for it,
+what the last found, and its own view of each of those: a fault, a case that will not
+happen, or a matter of wording. The person rules on each. One ruled left gets a decision
+with their reason and no review item, as a design finding that is left
+(`tasks/the-readers-in-the-strict-staging.md`); one ruled fixed is fixed and read, and
+any later reading that is not clean is theirs too. Claude's choice within the ruling:
+the count is of readings that were not clean, not of one finding that comes back.
+**Rejected** — Counting only a finding that returns, which is how the developer put it
+("something is being ping-ponged"): each reader is new and words a thing its own way, so
+whether two findings are one is a judgment the agent would make in its own favour, and a
+reader that finds something new every round holds the commit just the same. No bound, as
+the first decision alone would leave it. Stopping at the first finding the agent
+disagrees with: the reader's finding is answered or decided, as before; the stop is for
+when that has not ended.
+**Why** — The developer: the readers "may find something that will keep popping up, ad
+infinitum". Whether a finding is worth a fourth fix is theirs to say, and they can only
+say it if the agent stops.
+
+Source: [tasks/a-fix-is-read-before-the-commit.md](../tasks/a-fix-is-read-before-the-commit.md)
+
+## D153 · 2026-12-19 · Strict only; the adapted paragraph and the brief are unchanged
+
+**Decision** — Both rules are in the strict paragraph of Appendix E and are headed
+*(strict)* in Appendix G. The adapted paragraph is unchanged. So is the brief: a reader
+is not told which round it is.
+**Rejected** — The same sentences in adapted, for the developer's side before the pull
+request. Telling a reader what earlier rounds found, so it does not repeat them: it sees
+the earlier review sections in the task file it is given, and question 2 already asks it
+whether each holds.
+**Why** — The developer asked for strict. In adapted the scene is read again at the
+merge and the gate there refuses a review item with an open box, so an unread fix does
+not merge unread. If the same fault shows on a developer's side there, it is a task.
+
+Source: [tasks/a-fix-is-read-before-the-commit.md](../tasks/a-fix-is-read-before-the-commit.md)
+
+## D154 · 2026-12-19 · Left unchecked: a strict commit with an open review box, or with fixes no reader read
+
+**Decision** — The gate is unchanged. At a strict commit it lets through a review item
+with an open box, as before, and it cannot see who ticked a box or which reading
+`Reviewed by:` names. The rule is an instruction of the standing paragraph, and runbook
+4.11 lists it among what the gate cannot tell.
+**Rejected** — Refusing a strict commit that holds an open review box, as the gate does
+at a pull request.
+**Why** — What happened in the repository was boxes ticked unread, which no script can
+see. An open review box at a strict commit did not happen, and a refusal would have no
+way to let through the commit the developer orders. This is Claude's ruling to propose;
+the developer has not ruled on it.
+
+Source: [tasks/a-fix-is-read-before-the-commit.md](../tasks/a-fix-is-read-before-the-commit.md)
+
+## D155 · 2026-12-19 · 0.8.4
+
+**Decision** — The runbook's first line, `.claude-plugin/plugin.json` and both manifests
+carry 2026-12-19 and 0.8.4.
+**Rejected** — 0.9.0.
+**Why** — A re-run adds sentences to an installed strict paragraph (4.6), as 0.8.2 and
+0.8.3 did. No script changed and an adoption asks nothing new.
+
+Source: [tasks/a-fix-is-read-before-the-commit.md](../tasks/a-fix-is-read-before-the-commit.md)

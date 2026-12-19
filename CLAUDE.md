@@ -47,7 +47,18 @@ that has not seen the work — a read-only subagent, never yourself — to carry
 task's `## Context`, and nothing else of the task file, to a design reader where your
 agent has one; each of its findings that is this change's is answered before the commit:
 by the change, by a decision that says why it is left, or by a decision the task file
-already holds. The agent does not claim a build is green or a feature works where
+already holds. A fix is a change and is read like one: after answering what a reader
+found, give the staged diff to a new reader, and tick a review box only when a reader
+that read the fix found it to hold, never on your own reading. Do not commit, or offer
+to, before a reading of the scene as it stands comes back clean, and never with a review
+box open or ticked unread, unless the developer orders it after you said what no reader
+has seen. If the third reading of fixes, the scene's fourth, is still not clean, stop fixing: tell the
+developer what each round found and whether you take what is left for a fault, a case
+that will not happen or a matter of wording, and let them rule (runbook Appendix G, *A
+fix is read too*). Where a round of fixes changed source, give the design reader the
+staged diff and the `## Context` again and wait for it as for the other reader; what it
+reports that a decision in the task file answers, or that was already there, does not
+keep a reading from being clean. The agent does not claim a build is green or a feature works where
 it runs; the developer does. A box you checked by reading the code or by a command whose
 output you report, or a review box the reader found to hold, you tick; do not ask the
 developer to tick it for you. A box that can only be checked by running the plugin in a

@@ -1,4 +1,4 @@
-<!-- UNITIES.md 2026-12-17 · 0.8.3. Master copy: the unities-project skill folder (plugin `unities`). -->
+<!-- UNITIES.md 2026-12-19 · 0.8.4. Master copy: the unities-project skill folder (plugin `unities`). -->
 
 # UNITIES.md — adopting the Unities in a repository
 
@@ -518,7 +518,9 @@ task file renamed is read as a new one.
 A box, here or in a review round, is ticked by whoever performed its check, and that
 includes the agent: a scene's developer is one person with the agents that act for them
 (Appendix D). The agent ticks a box it checked by reading the code or by a command whose
-output it reports, and a review box the reader found to hold (Appendix G). It does not
+output it reports, and a review box the reader found to hold (Appendix G); in strict a
+review box is ticked only so, by a reading made after the fix (Appendix G, *A fix is
+read too*). It does not
 ask a person to tick what it has checked. A *Done when* line describes the running
 program and is still checked by reading the code path, as the reader checks it; that it
 is about the program does not make it a person's. A box that can only be checked by
@@ -818,6 +820,9 @@ decision whose title begins `Left unchecked` (before 0.6.18, `Not admitted`), in
 - Claude Code can also start the reader of Appendix G from a hook (an agent-type `Stop`
   hook), but that feature was marked experimental; an explicitly invoked subagent is the
   stable form.
+- The gate cannot tell a reading of the work from a reading of its fixes. `Reviewed by:`
+  says a reader was named; that the fixes were read, and that the fixing stopped at the
+  third reading of fixes, the scene's fourth, is the standing paragraph's (Appendix G, *A fix is read too*).
 - A planted script edited together with its manifest passes. The manifest makes a local
   edit visible and deliberate, not impossible; the diff shows both.
 
@@ -1012,7 +1017,9 @@ sentences as the adoption task's record. Then tell the person:
   before the commit; (A) whatever the person said will compile after each merge (3.4, item 7), or a
   person through a pull request of only the compiled files where nothing does yet;
 - what remains manual: the reviewer before the record is committed (Appendix G), and
-  (S) the design reader beside it where the repository chose one (4.6); (A)
+  (S) the design reader beside it where the repository chose one (4.6), both again after
+  each round of fixes that changed what they read, and the person's ruling when the third
+  reading of fixes is still not clean; (A)
   whatever makes the 4.7 gate required; (S) the decision to abandon and revert a scene
   the `Stop` hook reports as incomplete;
 - if 4.10 was installed: that each developer on Codex trusts the project's hooks once,
@@ -1302,7 +1309,15 @@ program, not when its wording is satisfied; whatever a fix needs beyond its item
 recorded as a decision before it is built. Before committing, give the staged diff and
 the task file to a reader that has not seen the work — a read-only subagent, never
 yourself — to carry out `docs/reviewer.md`; write what it finds into the task file and
-its name on the record's `Reviewed by:` line. The agent does not
+its name on the record's `Reviewed by:` line. A fix is a change and is read like one:
+after answering what a reader found, give the staged diff to a new reader, and tick a
+review box only when a reader that read the fix found it to hold, never on your own
+reading. Do not commit, or offer to, before a reading of the scene as it stands comes
+back clean, and never with a review box open or ticked unread, unless <who> orders it
+after you said what no reader has seen. If the third reading of fixes, the scene's
+fourth, is still not clean, stop fixing: tell <who> what each round found and whether you take what is
+left for a fault, a case that will not happen or a matter of wording, and let them rule
+(`docs/UNITIES.md`, Appendix G, *A fix is read too*). The agent does not
 claim a build is green or a feature works where it runs; <who> does. A box you checked by
 reading the code or by a command whose output you report, or a review box the reader
 found to hold, you tick; do not ask anyone to tick it for you. A box that can only be
@@ -1315,13 +1330,23 @@ you cannot tell which role someone holds here, ask. The developer's side of all 
 ```
 
 Where the repository chose a design reader (`"designReader": true`, 4.6), the strict
-paragraph carries one more sentence, after the one that ends "`Reviewed by:` line":
+paragraph carries two more. The first goes directly after the sentence that ends
+"`Reviewed by:` line" and before "A fix is a change":
 
 ```md
 Where the commit changes source, also give the staged diff and the task's `## Context`,
 and nothing else of the task file, to a design reader where your agent has one; each of
 its findings that is this change's is answered before the commit: by the change, by a
 decision that says why it is left, or by a decision the task file already holds.
+```
+
+The second goes after the sentence that ends "*A fix is read too*)":
+
+```md
+Where a round of fixes changed source, give the design reader the staged diff and the
+`## Context` again and wait for it as for the other reader; what it reports that a
+decision in the task file answers, or that was already there, does not keep a reading
+from being clean.
 ```
 
 Adapted:
@@ -1493,6 +1518,40 @@ Stop hook says the record has no `Reviewed by:` line yet. That is correct and ex
 that moment the change *is* unreviewed, and the scene is not over (§1). Write the line
 when the report arrives. Neither case is a reason to commit ahead of the review; the
 commit waits for the report in both.
+
+**A fix is read too (strict).** A fix is a change like any other, and what is committed
+is the scene a reader read, not the one before its fixes. After a reading that is not
+clean, answer each finding, compile the record, and give the staged scene to a
+reader again: a new one, that has not seen the work or the fix, and the design reader as
+well where the fixes changed source and the repository chose one. A box of a review item
+is ticked on a reader's finding that it holds, made after the fix, and never on the
+reading of whoever wrote the fix. A reading is clean when the reader says all five hold
+and the design reader, where it was run, reports nothing but what a decision in the
+task file answers or what was already there in `HEAD`; a reading that is clean starts
+no further one, whatever else it reports. After a clean reading the scene gets only
+what that reading gives it: the ticks of the boxes it found to hold, the `Reviewed by:`
+line, and the record compiled again. Anything more is a change, and is read.
+
+A scene is not committed before a clean reading, and nothing of it is pushed: not with a
+review box open, and not with one ticked that no reader found to hold. The one exception
+is the person's order, given after they were told what has not been read or does not
+hold. Their order is a decision in the task file, and the `Reviewed by:` line says what
+no reader has seen. Offering the commit while saying that the fixes are unread is not
+that: the readers are run first, unasked.
+
+**When the readings do not end.** Every fix is a change and a new reader finds something
+in most changes, so a scene can be read for ever. The rounds are therefore counted. The
+reading of the work is not counted; each reading of fixes is. What the first three
+readings of a scene find is answered and read again. When the third reading of fixes,
+the scene's fourth, is still not clean, do not answer it. Stop, and tell the person:
+what each round found and what was changed for it, what the last one found, and of each
+of those your own view, whether it is a fault, a case that will not happen, or a matter
+of wording. They rule on each. One they rule left has a decision that says so, with
+their reason, and its item is not written, as for a design finding that is left (below).
+One they rule fixed is fixed and read, and a reading after their ruling that is still not
+clean is theirs to rule on as well. The count is of readings that were not clean,
+not of one finding that returns: a reader that finds a new thing each time holds the
+commit as surely as one that repeats itself. The gate counts none of this (4.11).
 
 **The design reader at the commit (strict; the repository's choice, 4.6).** The reader
 above is shown the developer's account, because its questions are about that account. A
