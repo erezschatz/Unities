@@ -1,4 +1,4 @@
-<!-- UNITIES.md 2026-12-19 · 0.8.4. Master copy: the unities-project skill folder (plugin `unities`). -->
+<!-- UNITIES.md 2026-12-21 · 0.8.5. Master copy: the unities-project skill folder (plugin `unities`). -->
 
 # UNITIES.md — adopting the Unities in a repository
 
@@ -621,7 +621,9 @@ equivalent) for them, and link it from the README's setup path and from
    written under `## Decisions` before it is built, and what *Not asked* names is not
    built at all without asking. After the last item, one pass over the whole diff of the
    round for what the fixes themselves added or broke. The answer to a round is a
-   further `## What was done` section.
+   further `## What was done` section. And what is done with a finding that should be
+   left as it is: whoever merges rules, and a developer who does not merge does not
+   (Appendix G, *A finding ruled left*).
 6. Adapted only: what happens to a PR that fails the gate and stays open. Name the
    repo's answer, even if it is "nothing"; the form's answer was revert, and that rule
    was traded away here.
@@ -823,6 +825,10 @@ decision whose title begins `Left unchecked` (before 0.6.18, `Not admitted`), in
 - The gate cannot tell a reading of the work from a reading of its fixes. `Reviewed by:`
   says a reader was named; that the fixes were read, and that the fixing stopped at the
   third reading of fixes, the scene's fourth, is the standing paragraph's (Appendix G, *A fix is read too*).
+- The gate cannot tell who ruled. A decision that records a ruling by whoever merges, and
+  one the developer wrote that claims it, are the same to it; the reader at the merge
+  names the entry, and whoever merges knows whether it is theirs (Appendix G, *A finding
+  ruled left*).
 - A planted script edited together with its manifest passes. The manifest makes a local
   edit visible and deliberate, not impossible; the diff shows both.
 
@@ -1375,7 +1381,11 @@ compiled from the task files on the target branch after each merge, so a decisio
 this branch is in its task file and not yet in `docs/DECISIONS.md`. A review item
 (`## Review` in the task file) is done when every *Done when* line holds for the running
 program, not when its wording is satisfied; whatever a fix needs beyond its item is
-recorded as a decision before it is built. Before
+recorded as a decision before it is built. A finding that should be left as it is, such
+as a fault a reader finds in a script the plugin planted, which is never edited here, is
+not yours to rule on: put it to whoever merges, record their ruling as a decision that
+names them by role, and take its item out of the `## Review`
+(`docs/UNITIES.md`, Appendix G, *A finding ruled left*). Before
 committing a record, and in any case before the pull request is opened, give the diff
 and the task file to a reader that has not seen the work — a read-only subagent, never
 yourself — to carry out `docs/reviewer.md`; write what it finds into the task file and
@@ -1552,6 +1562,32 @@ One they rule fixed is fixed and read, and a reading after their ruling that is 
 clean is theirs to rule on as well. The count is of readings that were not clean,
 not of one finding that returns: a reader that finds a new thing each time holds the
 commit as surely as one that repeats itself. The gate counts none of this (4.11).
+
+**A finding ruled left (adapted).** At a pull request a finding is answered by the
+change, or it is ruled left by whoever merges: the person who decides that this pull
+request merges, by the role the repository gives them (the lead, the reviewer, the
+maintainer). A developer who does not merge does not rule on their own review, and no
+agent rules. Where one person is both the developer and whoever merges, they rule, as
+whoever merges, and the decision names them by that role. Put the finding to whoever merges, with your own view of it, as in strict. Their
+ruling is an entry under `## Decisions` in the task file that says who ruled, names the
+case and gives their reason. The item, where the finding was written as one, is then
+taken out of the `## Review` section: the gate refuses a pull request with an open box,
+and a box is never ticked for a line the program does not hold. A reader at the merge
+that reads the decisions, as the plugin's `unities:validator` does, names what such an
+entry answers and does not send the pull request back for it; an entry that records no
+ruling by whoever merges is the developer's account, and answers nothing. The gate
+cannot tell the two apart (4.11).
+
+An upgrade is where this is met first. Its pull request carries what the plugin planted:
+the scripts, which the gate holds to the manifest's hashes, the copy of this runbook, and
+whatever the re-run changed in `docs/reviewer.md`. A reader reads them as it reads any
+diff, and may find a fault in one. That fault is the plugin's. It is not fixed here: a
+planted script is never edited in the repository it was planted in, whatever a reader
+found in it, and a hash is never written into the manifest by hand. Put the finding to
+whoever merges; once ruled left it has its decision, and it is sent to the plugin as the
+reader wrote it (the address is on the first lines of every planted script), where it
+becomes a task. A reader that reports the upgrade's change to the brief itself is
+answered the same way, once.
 
 **The design reader at the commit (strict; the repository's choice, 4.6).** The reader
 above is shown the developer's account, because its questions are about that account. A

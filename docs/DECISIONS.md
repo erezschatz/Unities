@@ -2476,3 +2476,128 @@ carry 2026-12-19 and 0.8.4.
 0.8.3 did. No script changed and an adoption asks nothing new.
 
 Source: [tasks/a-fix-is-read-before-the-commit.md](../tasks/a-fix-is-read-before-the-commit.md)
+
+## D156 · 2026-12-21 · At a pull request a finding is answered by the change or ruled left by whoever merges
+
+**Decision** — Ruled by the developer on 2026-12-21, in chat, in the words quoted in
+`## Context`. A finding of the validator is answered by the change, or whoever merges
+rules that it is left. Their ruling is an entry under `## Decisions` in the task file,
+which says who ruled, by role, names the case and gives their reason. The validator reads
+the decisions before it writes a finding; one such an entry answers is counted and named
+in the header, is not written as an item, and does not decide the recommendation. An
+entry that records no ruling by whoever merges answers nothing. Design findings at a pull
+request are unchanged: whoever merges already chooses which of them are kept.
+**Rejected** — Any decision in the task file answering a finding, whoever wrote it: the
+developer would answer their own review, and a tool that reads only the recommendation
+would merge on it. Having the readers pass over a planted file that matches the manifest,
+which Claude proposed first: the manifest's hashes are written in the same pull request,
+so a gate edited by hand with its hash retyped would be passed over as the plugin's.
+**Why** — A reader's finding that no change to the code can answer came back every
+round, and the pull request could not merge on anything but the lead giving up. The
+validator cannot check who wrote an entry; it names the entry in its answer, and whoever
+merges reads that answer and knows whether the ruling is theirs.
+
+Source: [tasks/a-finding-ruled-left-does-not-send-a-pull-request-back.md](../tasks/a-finding-ruled-left-does-not-send-a-pull-request-back.md)
+
+## D157 · 2026-12-21 · The item of a finding ruled left is taken out of the review
+
+**Decision** — Ruled by the developer on 2026-12-21, in chat. When a finding already
+written as a review item is ruled left, the item is taken out of the `## Review` section
+and the decision is its record, as in strict a finding ruled left has a decision and no
+item.
+**Rejected** — Keeping the item and having the validator report its boxes as holding
+because a decision answers them: a box would be ticked for a line the program does not
+hold, which the rule for review items forbids, and the gate at the pull request cannot
+tell such a tick from any other.
+**Why** — The gate refuses a pull request with an open review box, so an item that
+stays open holds the merge whatever was ruled.
+
+Source: [tasks/a-finding-ruled-left-does-not-send-a-pull-request-back.md](../tasks/a-finding-ruled-left-does-not-send-a-pull-request-back.md)
+
+## D158 · 2026-12-21 · A fault a reader finds in a planted file at an upgrade is ruled on and sent to the plugin
+
+**Decision** — Runbook Appendix G says that at an upgrade a reader may find a fault in
+what the plugin planted; that such a fault is put to whoever merges and, ruled left, is
+sent to the plugin as the reader wrote it; and that the planted copy is not edited to
+answer it. The same answers a reader that reports the upgrade's change to
+`docs/reviewer.md`. The developer agreed to the general rule; that the upgrade is named
+in the runbook as a case of it is Claude's choice within the ruling.
+**Rejected** — Leaving the upgrade unnamed, as one more case of the general rule: the
+agent in the case did have the general idea, recorded the findings as the plugin's, and
+still ended by editing a planted script. Saying which copy of the brief a tool gives a
+reader: `agents/validator.md` already says the brief is read as the branch has it, and
+what a tool hands a reader in its own prompt is the tool's.
+**Why** — It is the case that happened, and what was done there, a planted script
+changed in place with its hash rewritten, is what the manifest exists to prevent.
+
+Source: [tasks/a-finding-ruled-left-does-not-send-a-pull-request-back.md](../tasks/a-finding-ruled-left-does-not-send-a-pull-request-back.md)
+
+## D159 · 2026-12-21 · The ruled-left findings go on header lines, not under a new `Scope:` value
+
+**Decision** — The validator's answer gains two kinds of header line, written only when
+there is such a finding: `Ruled left: <n>`, and one `Left: <the finding> — <the
+decision's title>` for each. The header keys that were there, the item shape and the two
+`Scope:` values are as they were.
+**Rejected** — A third value, `Scope: ruled left`, on an item: `docs/pull-request-readers.md`
+records that a merging tool reads the `Scope:` line and writes this pull request's items
+into the task file, and what it does with a value it does not know is not known here.
+Reporting such a finding as `Scope: already there`, which a tool already shows and does
+not send back: it is not true of the finding.
+**Why** — A tool reads everything before the first `### ` as `Key: value` lines, and one
+is known to add keys of its own there, so a new key is the change least likely to break
+a parser. No tool has been run on the new lines.
+
+Source: [tasks/a-finding-ruled-left-does-not-send-a-pull-request-back.md](../tasks/a-finding-ruled-left-does-not-send-a-pull-request-back.md)
+
+## D160 · 2026-12-21 · The adapted standing paragraph gets one sentence; the strict paragraph and the brief are unchanged
+
+**Decision** — The adapted paragraph of Appendix E gains one sentence, after the one on
+review items, which a re-run adds to an installed paragraph (4.6). The strict paragraph,
+this repository's `CLAUDE.md`, the brief in Appendix G and `docs/reviewer.md` are
+unchanged.
+**Rejected** — Leaving the rule in Appendix G alone: the agent that answers a review
+round reads the standing paragraph, and the agent in the case had only that. The same
+sentence in strict: a strict repository has no pull request and no one who merges, and a
+finding left there is already the person's to rule on.
+**Why** — The rule is an instruction to the developer's agent, and the paragraph is
+where such instructions reach it.
+
+Source: [tasks/a-finding-ruled-left-does-not-send-a-pull-request-back.md](../tasks/a-finding-ruled-left-does-not-send-a-pull-request-back.md)
+
+## D161 · 2026-12-21 · Left unchecked: who wrote the decision that records a ruling
+
+**Decision** — The gate is unchanged. It cannot tell a ruling by whoever merges from an
+entry the developer wrote that claims one, and neither can the validator.
+**Rejected** — A check of the entry's author against the commit's, or a form for a
+ruling that the gate parses.
+**Why** — It has not happened in a repository. The validator names each such entry in
+its answer, which is read by the person whose ruling it claims to be. This is Claude's
+ruling to propose; the developer has not ruled on it.
+
+Source: [tasks/a-finding-ruled-left-does-not-send-a-pull-request-back.md](../tasks/a-finding-ruled-left-does-not-send-a-pull-request-back.md)
+
+## D162 · 2026-12-21 · 0.8.5
+
+**Decision** — The runbook's first line, `.claude-plugin/plugin.json` and both manifests
+carry 2026-12-21 and 0.8.5.
+**Rejected** — 0.9.0.
+**Why** — A re-run adds one sentence to an installed adapted paragraph, as 0.8.2 to
+0.8.4 added to the strict one. No script changed and an adoption asks nothing new.
+
+Source: [tasks/a-finding-ruled-left-does-not-send-a-pull-request-back.md](../tasks/a-finding-ruled-left-does-not-send-a-pull-request-back.md)
+
+## D163 · 2026-12-21 · One person who is both the developer and whoever merges rules, as whoever merges
+
+**Decision** — Appendix G says that a developer who does not merge does not rule on
+their own review, that no agent rules, and that where one person holds both roles they
+rule and the decision names them as whoever merges. The README and 4.8 say the same.
+This is Claude's reading of the developer's "whoever merges", made to answer the first
+cold reader's finding; the developer has not ruled on this case.
+**Rejected** — Barring a person who holds both roles, which the first wording did by
+saying the developer does not rule: such a repository would have no one to rule, and the
+case in `## Context` ended with the person who merges having to rule. Leaving it unsaid.
+**Why** — The ruling belongs to the role that decides the merge. What the rule keeps
+out is an agent answering its own review, and a developer answering a review that
+someone else must still accept.
+
+Source: [tasks/a-finding-ruled-left-does-not-send-a-pull-request-back.md](../tasks/a-finding-ruled-left-does-not-send-a-pull-request-back.md)

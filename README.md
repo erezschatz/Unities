@@ -111,6 +111,17 @@ writes this pull request's findings into the task file as a `## Review · <date>
 without the `Scope:` line, which is not part of that shape; a finding already there is
 not the developer's to fix and is not written.
 
+Since 0.8.5 a finding can also be ruled left. Whoever merges rules that a finding stays
+as it is: never an agent, and not a developer who does not merge, though one person who
+is both rules as whoever merges. The ruling is a decision in the task file that names them
+by role, and the finding's review item is taken out. The validator then counts the
+finding on a `Ruled left:` line in its header, names it and the decision on a `Left:`
+line, and does not send the pull request back for it. A decision that records no such
+ruling answers nothing. This is what an upgrade needs when a reader finds a fault in a
+script the plugin planted: the fault is ruled left and sent to the plugin, and the
+planted copy is not edited (runbook, Appendix G, *A finding ruled left*). The validator
+has not been run on such a decision.
+
 Both were in daily use on pull requests before they were shipped here. From the plugin
 they have been run only in a repository made for it, the validator once and the design
 reader twice, on cases made to be found; that is all the running the design reader's

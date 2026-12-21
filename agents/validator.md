@@ -101,6 +101,29 @@ definition: a box that does not hold, a claim the diff does not make. Already th
 for what you met on the way that no acceptance box and no claim depends on, such as a
 test that fails at the base commit too. Do not go looking for it.
 
+## A finding ruled left
+
+Whoever merges may rule that a finding is left as it is: the fault is another project's
+to fix, the case will not happen, the change is kept as it stands. Their ruling is an
+entry under `## Decisions` in the task file, as the branch has it. It says who ruled, by
+the role the repository gives whoever merges (the lead, the reviewer, the maintainer),
+names the case, and gives their reason. Read the task file's decisions before you write
+a finding.
+
+- A finding such an entry answers is not written as an item and does not decide the
+  recommendation. Count it and name it in the header (below).
+- An entry that records no ruling by whoever merges answers nothing. The developer's own
+  reason for leaving a thing is part of the account you are checking: report the finding
+  as you would without it.
+- A ruling answers the case it names and no other. Where the finding has a case the
+  ruling did not weigh, report that case.
+- A ruling does not change what holds. The `Acceptance:` line and the `Round:` boxes say
+  what the program does. The item of a finding ruled left has been taken out of the task
+  file's `## Review`; one that still stands there with an open box is open.
+
+You cannot check who wrote an entry. Whoever merges reads the lines that name it, and
+knows whether the ruling is theirs.
+
 ## The answer
 
 Exactly this shape. A tool may parse it, so keep the header lines as they are.
@@ -119,8 +142,13 @@ header, then one line per open box, its text copied exactly from the file: `- [x
 when it holds, `- [ ] <text>` when it does not. Whoever asked you ticks the boxes from
 these lines, so copy them exactly. Any `- [ ]` here means send back.
 
+If a ruling answers any finding (*A finding ruled left*), add to the header, after the
+`Acceptance:` line and before any `Round:`, a line `Ruled left: <n>`, and under it one
+line for each: `Left: <the finding, in a few words> — <the title of the decision>`.
+With no such finding, write neither.
+
 Then, if the recommendation is merge with no findings, one line saying the three
-accounts agree. Otherwise one item per finding, the largest first, in the brief's shape
+accounts agree, but for what was ruled left where something was. Otherwise one item per finding, the largest first, in the brief's shape
 (the repo's `docs/reviewer.md` if it has one, otherwise this one):
 
 ```
@@ -145,7 +173,7 @@ A *Done when* line is a state of the running program, never an instruction. Name
 case of the thing the finding touches.
 
 Only this PR's findings decide the recommendation; an already-there finding never
-sends a PR back. Send back when any finding is about asked against done (a box that
+sends a PR back, and neither does one ruled left. Send back when any finding is about asked against done (a box that
 does not hold, something asked that is not done) or reported against done (a claim the
 diff does not make, or a change the record hides). A finding that is only missing
 wording in the record, where the code is right, is **mechanical**. Say so; whoever

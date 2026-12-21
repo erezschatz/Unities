@@ -71,7 +71,14 @@ What it does:
   Claude Code requires). The plugin's entry carries no version and no description; both
   are read from `plugin.json`.
 
-What it explicitly does not do, as of 0.8.4:
+What it explicitly does not do, as of 0.8.5:
+
+- Nothing checks who ruled a finding left. Since 0.8.5 the validator does not send a
+  pull request back for a finding that a decision in the task file records as ruled left
+  by whoever merges, and the adapted standing paragraph sends such a finding to them; a
+  decision that only claims the ruling reads the same to the gate and to the validator.
+  The validator has not been run on such a decision, and no tool has been run on the two
+  header lines it adds (`tasks/a-finding-ruled-left-does-not-send-a-pull-request-back.md`).
 
 - Nothing checks that a scene's fixes were read, or that the readings were stopped at
   the third reading of fixes: both are instructions of the strict standing paragraph

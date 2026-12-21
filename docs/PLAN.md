@@ -11,6 +11,7 @@ what is not in scope are set by decisions. All of it is compiled from `tasks/` a
 - [a-broken-configuration-is-refused-not-crashed](../tasks/a-broken-configuration-is-refused-not-crashed.md) — A broken configuration is refused, not crashed on · done
 - [a-check-is-admitted-from-what-happened](../tasks/a-check-is-admitted-from-what-happened.md) — A check enters the gate because something happened · done
 - [a-decision-heading-may-use-another-delimiter](../tasks/a-decision-heading-may-use-another-delimiter.md) — A decision heading may separate its date and title with another delimiter · done
+- [a-finding-ruled-left-does-not-send-a-pull-request-back](../tasks/a-finding-ruled-left-does-not-send-a-pull-request-back.md) — A finding ruled left does not send a pull request back · recorded, 2 boxes open
 - [a-fix-is-read-before-the-commit](../tasks/a-fix-is-read-before-the-commit.md) — A fix is read before the commit, and readings that do not end go to the developer · done
 - [a-marketplace-file](../tasks/a-marketplace-file.md) — Let the plugin be installed from this repository by name · recorded, 1 box open
 - [a-record-inserted-above-another-compiles-empty](../tasks/a-record-inserted-above-another-compiles-empty.md) — A record inserted above another compiles as an empty entry · done

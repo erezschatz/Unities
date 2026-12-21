@@ -36,6 +36,12 @@ before changing either agent's answer, not as a specification.
 - **Not the whole contract.** A tool may ask for more in the prompt it writes itself
   (one asks for `Box <n>: <text>` lines in the header). The agent files are then only
   part of what its parser expects.
+- **`Ruled left:` and `Left:`.** Since 0.8.5 the validator adds these two kinds of line
+  to the header, after `Acceptance:`, when a decision records that whoever merges ruled a
+  finding left. They were put in the header, and not under a third `Scope:` value,
+  because a tool is known to take keys it does not read there. No tool has been run on
+  them: check how a parser takes a key it does not know, and a key that repeats, before
+  relying on either.
 - **Commands it may refuse.** `cd`, `;`, `&&`, pipes and redirects, and `git grep`; the
   agent files are written so that a reader run that way still has a way to do each thing.
 
