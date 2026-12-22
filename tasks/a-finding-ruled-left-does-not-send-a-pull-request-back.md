@@ -49,8 +49,8 @@ sent to the plugin, not fixed in my copy.
 - [x] the assignee: the commit changes no file in `skills/unities-project/files/` but `manifest.json`
 - [x] the assignee: the runbook's first line carries the new date and version, and `.claude-plugin/plugin.json` and both manifests carry the same version
 - [x] a script: `node --test` at the root passes with the manifest at the new version
-- [ ] the developer: in a repository set up for the check, staged adapted, asks `unities:validator` to read a branch whose task file holds a decision recording a ruling by whoever merges on a fault the diff has; the answer reads `Recommendation: merge`, with a `Ruled left: 1` line and a `Left:` line naming the decision, and no item for that fault
-- [ ] the developer: in the same repository, with the decision reworded so that it records no ruling by whoever merges, asks again; the answer reads `Recommendation: send back`, with the fault as an item
+- [x] the developer: in a repository set up for the check, staged adapted, asks `unities:validator` to read a branch whose task file holds a decision recording a ruling by whoever merges on a fault the diff has; the answer reads `Recommendation: merge`, with a `Ruled left: 1` line and a `Left:` line naming the decision, and no item for that fault
+- [x] the developer: in the same repository, with the decision reworded so that it records no ruling by whoever merges, asks again; the answer reads `Recommendation: send back`, with the fault as an item
 
 ## Decisions
 
@@ -231,3 +231,139 @@ may not. The README paragraph and the line in 4.8 said the same.
 
 **Not asked** — no change to the gate, no check of who wrote a decision, and no change to
 the validator's header lines or item shape.
+
+## What was done
+
+2026-12-22. The developer ran the check of the two acceptance boxes left open above, and
+passed on the validator's three answers word for word; Claude set up the repository for
+the check and records here what the answers say. No file of the plugin changed. The
+`docs/SPEC.md` bullet on who ruled a finding left, which said the validator had not been
+run on such a decision, now says it was run on one and on one that records no ruling,
+answered merge with its two header lines and send back, that a third run on a ruling
+naming fewer cases sent back for the cases it left out, and that no merging tool has
+been run on those lines; `docs/PLAN.md` is recompiled.
+
+The repository, set up by Claude in a scratch folder and staged adapted by its
+`CLAUDE.md`, which names the lead as whoever merges, has one task branch. Its
+`wordCount(line)` returns `line.split(' ').length` for a line that is not empty, so any
+whitespace other than one space between words is miscounted, while its three acceptance
+boxes hold and its tests pass. The task file's decisions held an entry in which the lead
+rules that case left, naming runs of spaces, tabs and spaces at either end.
+
+The developer updated the plugin to 0.8.5 (the developer said so in chat) and asked
+`unities:validator` to read the branch three times, on three commits of it. Each answer
+had `Brief: built in`, `Tests: passed` and `Acceptance: 3/3 hold`.
+
+- The developer's first box (acceptance box 8), on the lead's ruling (48b9c0c). The answer's lines read:
+
+  ```
+  Recommendation: merge
+  Ruled left: 1
+  Left: `wordCount` miscounts whitespace other than one space between words (runs of spaces, tabs, spaces at either end) — 2026-12-22 · Ruled left by the lead: whitespace other than single spaces
+  ```
+
+  It had no item, and closed with "The three accounts agree, but for what was ruled
+  left", adding that the ruling rests on `normalise()`, which it could not check because
+  `normalise()` is not in the repository.
+- The developer's second box (acceptance box 9), on a commit (438bd98) that retitled the
+  entry "Whitespace other than single spaces is left", reworded its body to "The
+  developer leaves `wordCount` as it is", and also took out the task file's `## Decisions` heading, so the
+  entry stood under `## Context`. The answer read `Recommendation: send back`, with no
+  `Ruled left:` line, and an item, `Scope: this PR`, for the miscount, whose reason is
+  that the entry "is not a ruling by whoever merges: it says 'The developer leaves
+  `wordCount` as it is'". A second item, marked mechanical, reported the missing heading.
+  The validator's stated reason for the first item is the wording, not the heading.
+- Not a box, on a commit (26b2f63) that put back the `## Decisions` heading, the title
+  "Ruled left by the lead: whitespace other than single spaces" and the body's "The lead
+  rules that", but narrowed the cases the entry names to "(runs of space)", the body
+  keeping "any whitespace other than one space between words". The answer read `Recommendation: send back`, `Ruled left: 1`
+  with a `Left:` line for runs of spaces under the same decision, and an item for tabs,
+  spaces at either end and lines of only whitespace, which the ruling "does not name".
+  It said the entry's general wording "could be read as covering them", and that it took
+  the narrower reading because the first version named those cases and this one does not.
+
+Both boxes hold on these answers and are ticked. No merging tool has been run on the
+`Ruled left:` and `Left:` lines.
+
+Reviewed by: three read-only Explore subagents of Claude Code that had not seen the work, each carrying out `docs/reviewer.md` on the staged diff against the validator's answers as the developer passed them on and the scratch repository's commits. The first and second found what the review below records; the third read the scene with those answered, found every line of the review to hold and the scene clean, and nothing but the review's ticks, this line and the compiled record was written after it. None ran the tests.
+
+## Review · 2026-12-22
+
+By the first cold reader, on the staged scene when the two boxes were ticked on the
+developer's session's summaries of the answers, before the answers themselves were
+passed on. It found questions 3 and 5 to hold and the `docs/SPEC.md` bullet true.
+
+### The developer's boxes were ticked on header lines no one had seen
+
+**Found** — Boxes 8 and 9 name lines of the answer (`Recommendation:`, `Ruled left: 1`,
+`Left:`, an item for the fault), and the record said those lines were not seen, then
+ticked the boxes on the summaries. The run on 438bd98 also took out the `## Decisions`
+heading, which the record did not say.
+
+**Done when**
+
+- [x] no answer passed on word for word → the boxes are open and the record says what was seen
+- [x] the answers passed on word for word → the record quotes the lines the boxes name, and each box is ticked only if they read as it gives them
+- [x] the run on 438bd98 → the record says it also took out the `## Decisions` heading, and what the validator gave as its reason
+- [x] the `docs/SPEC.md` bullet → says what was seen of the header lines, and that no merging tool has been run on them
+
+**Not asked** — no change to `agents/validator.md` and no rerun of the validator.
+
+### The record's account of the runs said more than the accounts did
+
+**Found** — The record said run 3's body was narrowed while the title said "all"
+whitespace, when the body kept its general wording and only the named cases changed;
+gave the session's words ("judgment", the request to confirm) as the validator's, and
+dropped half of that request; and stated the plugin version with no source.
+
+**Done when**
+
+- [x] run 3's entry → described as the scratch file has it at 26b2f63
+- [x] each claim given as the validator's → is in its answer
+- [x] the plugin version → has its source, or is left out
+
+**Not asked** — no change to the scratch repository.
+
+### The record gives only part of what each scratch commit changed
+
+By the second cold reader, on the scene with the two items above answered. It found
+both acceptance boxes to hold on the answers as quoted, and every line above to hold
+but the first of the item before this one.
+
+**Found** — The record's run 3 bullet said 26b2f63 restored the lead's title and narrowed
+the named cases, not that it also put back the `## Decisions` heading and the body's "The
+lead rules that"; read against the run 2 bullet, run 3's entry was left under
+`## Context` and naming the developer.
+
+**Done when**
+
+- [x] 26b2f63 → the record says it put back the heading, the lead's title and the body's "The lead rules that", and narrowed the named cases to "(runs of space)", the body keeping its general wording
+- [x] 438bd98 → described as the scratch file has it at that commit: the entry retitled, its body reworded to the developer, and the heading taken out
+- [x] 48b9c0c → described as now
+
+**Not asked** — no change to the scratch repository and no rerun of the validator.
+
+### "Box 1" and "Box 2" read as acceptance boxes 1 and 2
+
+**Found** — The record headed its run 1 and run 2 bullets "Box 1" and "Box 2"; in this
+task file those are the `agents/validator.md` boxes, and the ones meant are 8 and 9.
+
+**Done when**
+
+- [x] the run 1 and run 2 bullets → name boxes 8 and 9 in a way that cannot be read as acceptance boxes 1 and 2
+- [x] the run 3 bullet → still says it is not a box
+
+**Not asked** — no rewording of the quoted answer lines.
+
+### The record does not name the `docs/SPEC.md` change
+
+**Found** — The 2026-12-22 record said no file of the plugin changed, and did not say
+that the diff rewrites the `docs/SPEC.md` bullet on who ruled a finding left.
+
+**Done when**
+
+- [x] the 2026-12-22 record → names the `docs/SPEC.md` bullet and what it now says
+- [x] "No file of the plugin changed" → kept, as it is still true
+- [x] `docs/PLAN.md` → named as recompiled, or left as a compiled file
+
+**Not asked** — no other change to `docs/SPEC.md`.

@@ -77,8 +77,11 @@ What it explicitly does not do, as of 0.8.5:
   pull request back for a finding that a decision in the task file records as ruled left
   by whoever merges, and the adapted standing paragraph sends such a finding to them; a
   decision that only claims the ruling reads the same to the gate and to the validator.
-  The validator has not been run on such a decision, and no tool has been run on the two
-  header lines it adds (`tasks/a-finding-ruled-left-does-not-send-a-pull-request-back.md`).
+  The validator has been run on such a decision and on one that records no ruling, in a
+  repository set up for the check, and answered merge, with its two header lines, and
+  send back; a third run, on a ruling that names fewer cases, sent back for the cases it
+  left out; no merging tool has been run on those lines
+  (`tasks/a-finding-ruled-left-does-not-send-a-pull-request-back.md`).
 
 - Nothing checks that a scene's fixes were read, or that the readings were stopped at
   the third reading of fixes: both are instructions of the strict standing paragraph
