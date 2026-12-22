@@ -10,6 +10,7 @@ what is not in scope are set by decisions. All of it is compiled from `tasks/` a
 - [a-box-never-waits-on-another-project](../tasks/a-box-never-waits-on-another-project.md) — An acceptance box never waits on another project · recorded, 1 box open
 - [a-broken-configuration-is-refused-not-crashed](../tasks/a-broken-configuration-is-refused-not-crashed.md) — A broken configuration is refused, not crashed on · done
 - [a-check-is-admitted-from-what-happened](../tasks/a-check-is-admitted-from-what-happened.md) — A check enters the gate because something happened · done
+- [a-closed-task-is-defined-twice](../tasks/a-closed-task-is-defined-twice.md) — A closed task is defined twice, in the gate and in the record compiler
 - [a-decision-heading-may-use-another-delimiter](../tasks/a-decision-heading-may-use-another-delimiter.md) — A decision heading may separate its date and title with another delimiter · done
 - [a-finding-ruled-left-does-not-send-a-pull-request-back](../tasks/a-finding-ruled-left-does-not-send-a-pull-request-back.md) — A finding ruled left does not send a pull request back · recorded, 2 boxes open
 - [a-fix-is-read-before-the-commit](../tasks/a-fix-is-read-before-the-commit.md) — A fix is read before the commit, and readings that do not end go to the developer · done
@@ -32,6 +33,7 @@ what is not in scope are set by decisions. All of it is compiled from `tasks/` a
 - [run-an-adoption-and-an-upgrade-at-0-7-6](../tasks/run-an-adoption-and-an-upgrade-at-0-7-6.md) — Run an adoption and an upgrade at 0.7.6, and settle the fifth question
 - [run-the-gate-under-cmd-exe](../tasks/run-the-gate-under-cmd-exe.md) — Run the gate where the shell is `cmd.exe`
 - [the-adopter-chooses-what-runs-the-gate](../tasks/the-adopter-chooses-what-runs-the-gate.md) — The adopter chooses what runs the gate · recorded, 1 box open
+- [the-changelog-and-the-gate-tell-a-correction-by-one-rule](../tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md) — The changelog compiler and the gate tell a correction from a new record by one rule
 - [the-changelog-compiler-reads-a-long-history](../tasks/the-changelog-compiler-reads-a-long-history.md) — The changelog compiler reads a long history · done
 - [the-compilers-read-crlf-and-a-bom](../tasks/the-compilers-read-crlf-and-a-bom.md) — The compilers read a task file the same with CRLF, or with a BOM · done
 - [the-essay-says-whose-idea-this-is](../tasks/the-essay-says-whose-idea-this-is.md) — The essay says whose idea this is · recorded, 1 box open
@@ -51,6 +53,7 @@ what is not in scope are set by decisions. All of it is compiled from `tasks/` a
 - [the-scripts-as-files](../tasks/the-scripts-as-files.md) — Ship the scripts as files, not as listings · done
 - [the-test-builds-no-regexp-from-a-name](../tasks/the-test-builds-no-regexp-from-a-name.md) — The test builds no RegExp from a file name · done
 - [verify-the-codex-binding](../tasks/verify-the-codex-binding.md) — Verify the Codex binding under Codex
+- [what-tells-the-gate-that-a-scene-is-an-upgrade](../tasks/what-tells-the-gate-that-a-scene-is-an-upgrade.md) — What tells the gate that a scene is an upgrade
 - [whoever-checks-a-box-ticks-it](../tasks/whoever-checks-a-box-ticks-it.md) — Whoever checks a box ticks it · done
 
 ## Not in scope
