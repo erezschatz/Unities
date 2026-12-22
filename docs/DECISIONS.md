@@ -2601,3 +2601,212 @@ out is an agent answering its own review, and a developer answering a review tha
 someone else must still accept.
 
 Source: [tasks/a-finding-ruled-left-does-not-send-a-pull-request-back.md](../tasks/a-finding-ruled-left-does-not-send-a-pull-request-back.md)
+
+## D164 · 2026-12-22 · The changelog compiler compares the last release with `HEAD`, by the gate's rule
+
+**Decision** — Ruled by the developer on 2026-12-22, in chat. The compiler reads every
+`## What was done` in the task files (which files is a decision below) at the last
+release (the last tag, or `--since`, or the root commit, as now) and at `HEAD`, and
+applies to the two the gate's own rule: a record `HEAD` holds word for word that the
+release held is old; one paired, at least half alike by the gate's measure, one to one
+and across all task files, with a release record `HEAD` no longer holds is a correction;
+every other `HEAD` record is new and is printed once. The commits between the two are
+not compared. This replaces Claude's first and second proposals in `## Context`.
+**Rejected** — Applying the gate's rule to each commit, and following each published
+entry through later commits (Claude's first and second proposals): it keeps the walk of
+commits, which is what makes a record corrected or removed in a later commit, or written
+in a merge commit, come out other than it stands. Keeping the count of records per file
+with a least share added to the compiler's pairing: two measures would remain.
+**Why** — The promise is about two states, the last release and the one being released,
+and the gate already answers the same question of a scene against its base. One
+comparison of the two states gives the answer the promise asks to these cases of several
+commits in `## Context`: a record added and corrected later, a record added and removed
+later, a record removed and added back, whatever way the history was made (squash,
+rebase, merge). It does not answer the record corrected in steps, and it does not make
+the compiler agree with the gate where a scene's base is not the last release; those
+cases are left unchecked below.
+
+Source: [tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md](../tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md)
+
+## D165 · 2026-12-22 · The `Recorded in` line names the commit that wrote the printed text
+
+**Decision** — Ruled by the developer on 2026-12-22. An entry's `{hash}` is the earliest
+commit since the last release whose tree holds the record as it is printed. The commits
+are walked only to find that commit, never to decide what is printed. Earliest is first
+in the order `git rev-list --reverse --topo-order` gives the commits since the release,
+merge commits included, so a record whose text first reached `HEAD`'s history in a merge
+is named by that merge, and where two branches each hold the text, the one git lists
+first is named; that order is Claude's choice within the ruling. The text compared is
+the record as the gate's rule reads it (below), trailing spaces taken off each line, and
+without its `Reviewed by:` line, which is not printed: so a record committed before its
+`Reviewed by:` line was written, or whose line or trailing spaces changed later, is named
+by the commit that first held the rest of it as it stands; that too is Claude's.
+**Rejected** — The first commit that held any version of the record: finding it means
+following the record back through its corrections, the chain a record corrected in
+steps breaks. The commit being released: it names no work.
+**Why** — The line points a reader at where the words they read were written.
+
+Source: [tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md](../tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md)
+
+## D166 · 2026-12-22 · A new record held word for word in two task files is printed once
+
+**Decision** — A record `HEAD` holds word for word in more than one task file, and the
+pairing leaves new in each, is printed once, under the first of those files in path
+order, as the promise says once. Where one copy is paired with a gone record, the block
+gives the correction to the copies in path order, and a copy left new is printed under
+its own file. Claude's, answering the second and third cold readers.
+**Rejected** — Printing it under each file: the same words twice in one release.
+**Why** — The changelog says what was done, and one piece of work is one entry.
+
+Source: [tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md](../tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md)
+
+## D167 · 2026-12-22 · The promise reaches the last release, not every earlier one
+
+**Decision** — Ruled by the developer on 2026-12-22. The promise reads "was not in the
+last release" where it read "was in no earlier release". A record that was in an earlier
+release, was gone at the last one and is back is printed again.
+**Rejected** — Comparing `HEAD` with every release tag: one more comparison per release,
+for a record taken out of a release and put back after it.
+**Why** — The compiler compares two states, and the last release is the one it is given.
+
+Source: [tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md](../tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md)
+
+## D168 · 2026-12-22 · The rule is written in both scripts, and a test holds them to one answer
+
+**Decision** — Ruled by the developer on 2026-12-22. `compile-changelog.mjs` carries its
+own copy of the gate's rule, and its own `words()` and `likeness()` go. A
+test in `node --test` holds the two copies to the same text, and tests of the compiler
+show what that text answers (the decision below says which functions and how). That
+`tasks/a-closed-task-is-defined-twice.md` follows this decision is Claude's reading.
+**Rejected** — A module both scripts import: one more planted file, which the manifest,
+an upgrade and the gate's check of planted copies would each have to know, a change in
+what an adoption is. Importing the rule from `check-unit.mjs`: it runs when it is loaded.
+**Why** — The set of files an adoption plants stays as it is, and the test, not the
+reader, keeps the two copies one rule.
+
+Source: [tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md](../tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md)
+
+## D169 · 2026-12-22 · The gate's rule is one block of functions, the same text in both scripts
+
+**Decision** — In `check-unit.mjs`, everything the gate does from a task file's text to
+which of the scene's records are new is moved into one block of functions that read no
+git and no file: `lf()`, `isRecord()`, `sectionsOf()`, `likeness()`, and a function
+that is given the base's and the scene's sections and the scene's changed records, each
+with its file, in path order, and returns which changed records are new. It finds the
+gone records (a base record counted gone as many times as the base held it more often
+than the scene), pairs them with the changed ones, and gives each correction to the
+changed records in path order, as the gate's main loop does now. The caller says which
+records are changed, so neither script's set is the other's: the gate passes the
+records of its `taskFiles` that the base does not hold, as `scenesSections()` gives them
+now, so a merge's files taken unchanged from the other branch and a file outside
+`tasks/` that `rules.task` matches are treated as at 0.8.5; the compiler passes
+`HEAD`'s records that the release does not hold word for word. The gate gathers its
+sections as now and calls it, and what the gate refuses does not change. The block is
+written in `compile-changelog.mjs` with the same text, between the same two comment
+lines, and the compiler calls it with the release's sections and `HEAD`'s. The
+compiler's own `lf` is replaced by the block's. Its `records()` stays, to keep each
+record's raw text for printing; a record the block returns as new is printed from the
+raw text of the record in the same file whose block form it is. The test of the two copies (Acceptance) requires the
+block's text to be the same in both files, tests of the compiler show what it answers,
+and the gate's existing tests still pass. What the compiler prints of a new record is
+its text as `HEAD` holds it, trailing spaces kept, as now: the block's form is what is
+compared, not what is printed. Claude's, to make the ruling above testable: the first
+reader found that the gate's answer for a record cannot be read from outside it, and the
+second and third that the rule is more than the pairing.
+**Rejected** — A flag that makes the gate print its pairing: a new mode of the gate for a
+test. Reading the gate's answer through its refusals: it shows only records with no
+`Reviewed by:` line, so a case that differs in that line cannot be seen.
+**Why** — Two copies with the same text are one rule, and the gate's own tests show the
+text it runs is the one it ran.
+
+Source: [tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md](../tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md)
+
+## D170 · 2026-12-22 · The compiler reads the task files the gate reads
+
+**Decision** — The compiler reads as task files those under `tasks/` that the gate's
+`rules.task` in `.claude/hooks/unities.json` matches, the files the gate gathers its base
+and scene sections from; a file outside `tasks/` is not read, whatever `rules.task`
+matches. Where there is no such file or key, it keeps what it reads now, every file
+under `tasks/` but `tasks/_*`. A `rules.task` that is not a valid pattern stops the
+compiler with a message naming it and exit 1, as `changelog.recorded` that is not a
+string does now. Claude's, answering the first and third readers.
+**Rejected** — Keeping `tasks/` but `tasks/_*` everywhere: pairing across all task files
+gives other answers on another set of files.
+**Why** — One rule over two sets of files is two rules.
+
+Source: [tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md](../tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md)
+
+## D171 · 2026-12-22 · Left unchecked: where a scene's base is not the last release
+
+**Decision** — What the gate refuses, and the base it judges a scene against, are
+unchanged; that its rule moves into functions of its own is the decision above. The
+gate judges each scene against that scene's base, the compiler judges `HEAD` against the last release, and where scenes since the
+release touched the same release record the two can part. Three such cases are known:
+- a record corrected over several scenes, each at least half like the one before and the
+  last less than half like the release's: the compiler prints it as new, and the gate at
+  each scene took it for a correction and asked no reader;
+- a release record A removed in one scene and, in a later one, a record B at least half
+  like A written: the gate took B for new and asked a reader, and the compiler pairs B
+  with A and does not print it;
+- A corrected into A′ in one scene, and in a later one a record B added that is more like
+  A than A′ is: the gate asked a reader for B, and the compiler pairs B with A and prints
+  A′ as a record of its own.
+The promise does not reach these three cases: the compiler answers them by its own
+comparison against the last release, which is not what the gate judged at each scene.
+The first prints a record no reader was asked for as new, the second can leave a
+reviewed record out of the changelog, and the third prints a correction the gate read as
+one. No test shows them. All three are Claude's: the first was in a table Claude showed
+the developer with the five points they ruled on, which do not name it, and the second
+and third were found by the first cold reader. The developer has not ruled on any of
+them.
+**Rejected** — Having the gate compare each scene with the last release as well: a
+second base for every scene, for cases that have not happened in a repository. Walking
+the commits to carry each record's pairing forward: it brings back the walk the ruling
+above replaced, and with it the cases of `## Context` it got wrong.
+**Why** — Each needs a later scene to reach back to a release record an earlier scene
+changed. The second and third have not happened in a repository; the first is among the
+cases the adopting repository's readers sent, and nothing in `## Context` says it was met
+in a release.
+
+Source: [tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md](../tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md)
+
+## D172 · 2026-12-22 · A record moved word for word into another task file is the release's own
+
+**Decision** — The compiler pairs records across all task files, so a record of the last
+release that `HEAD` holds word for word in another file is old and is not printed, and
+the gate takes it for the base's own. The two agree, and a test shows it (Acceptance).
+This is Claude's reading of the rule the developer ruled on.
+**Rejected** — Leaving the case unchecked: the rule answers it, and it agrees with the
+gate.
+**Why** — A move is not new work, and both scripts read it as none.
+
+Source: [tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md](../tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md)
+
+## D173 · 2026-12-22 · Acceptance recast for one rule
+
+**Decision** — The box on the two measures ranking A′ and B differently is replaced by
+tests holding the two copies of the rule to one text and the compiler's copy to the
+gate's answers, since the compiler keeps no measure of its own. The box on several
+commits names its outcomes. Boxes are added for a record moved word for word into
+another file, a record that reaches `HEAD` only through a merge commit, the commit the
+`Recorded in` line names, a record removed and added back since the release, a record of
+an earlier release back, the files the compiler reads, a release record held twice, a
+new record held in two files, a `Reviewed by:` line written or changed later, trailing
+spaces, an invalid `rules.task`, the version, and the tests. Claude's, following the
+rulings above and the first three cold readers.
+**Rejected** — Keeping the old box: its case cannot arise with one measure.
+**Why** — A box asks for what the running program does, and these are what the rulings
+make it do.
+
+Source: [tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md](../tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md)
+
+## D174 · 2026-12-22 · 0.9.0
+
+**Decision** — Ruled by the developer on 2026-12-22: "make it a 0.9.0". The runbook's
+first line, `.claude-plugin/plugin.json` and both manifests will carry 0.9.0.
+**Rejected** — 0.8.6.
+**Why** — On the same history, an adopting repository's next changelog can come out
+other than 0.8.5 would print it, though what the gate refuses and the set of files an
+adoption plants do not change.
+
+Source: [tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md](../tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md)
