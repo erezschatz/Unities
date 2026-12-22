@@ -2810,3 +2810,52 @@ other than 0.8.5 would print it, though what the gate refuses and the set of fil
 adoption plants do not change.
 
 Source: [tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md](../tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md)
+
+## D175 · 2026-12-22 · The task is built in two scenes, the gate's first
+
+**Decision** — Asked by the developer on 2026-12-22, in chat, to be written down so that
+the next session picks it up; the split is Claude's. The task is built in two scenes,
+each its own commit with its own reading:
+
+1. **The gate's rule moves into the block.** Two planted files change: `check-unit.mjs`,
+   with the block of D169, its two comment lines, `corrections()` calling it, and the code
+   that uses what it returns (the call before the loop over `taskFiles`, and the loop's
+   use of `corrected`), with nothing the gate refuses changed; and `check-unit.test.mjs`,
+   which carries its tests. Its acceptance boxes are four: three tests of the gate (its
+   tests of corrections at 0.8.5 passing unchanged, the `--staged` merge, and a scene
+   touching a file outside `tasks/` that `rules.task` matches), and box 1, which it ticks
+   if its reader finds it to hold and otherwise leaves open for the second scene. It
+   carries its own `## What was done`, read by its own reader, and the planted copies
+   here and the manifest are refreshed as `CLAUDE.md` has it. Its commit leaves review
+   boxes open: the lines on the compiler's `lf` and the raw text it prints, in the item
+   on what the block is given, and the three items left for the build. The developer's
+   order to commit with review items open, given on 2026-12-22, was for the commit that
+   recorded the rulings and does not carry over: the session that builds the first scene
+   says which boxes are open and commits only on the developer's order then. Of the open review item on what
+   the block is given, it answers the lines on the `--staged` merge, the file outside
+   `tasks/` and every other scene. Its doc line is in `docs/SPEC.md`: that the gate's
+   rule of corrections is one block of functions that read no git and no file. It changes
+   a planted script and nothing an adoption does, so it carries a patch version, 0.8.6, on
+   the runbook's first line, `.claude-plugin/plugin.json` and both manifests; that number
+   is Claude's to give. It is the version of that commit only: D174's 0.9.0 is the task's,
+   the version it is released at, and D174's rejection of 0.8.6 for the task is not
+   reopened.
+2. **The compiler compares the last release with `HEAD`.** `compile-changelog.mjs`, the
+   block copied in with the same text, and every other box, box 2 among them, since the
+   test D172 names for a record moved into another file is the compiler's: the test of
+   the two copies' text, the compiler's tests (the compiler's box on an invalid
+   `rules.task` and a file outside `tasks/` included, whole), Appendix F and `docs/SPEC.md`'s
+   account of what the compiler takes for a new record, and 0.9.0 as D174 has it. Of the
+   review item on what the block is given, it answers the lines on the compiler's `lf`
+   and the raw text it prints; and the three review items left open for the build
+   (D171's order of scenes, D166's `Reviewed by:` line, D170's missing key and non-string
+   `rules.task`). Its commit leaves no review box open.
+**Rejected** — One scene for the whole task: about thirty boxes in one reading, with the
+change to the gate, where a fault refuses or passes other repositories' commits, read
+beside a rewrite of the compiler. The compiler first: its copy of the block would have
+no gate text to be held to.
+**Why** — The first scene changes the gate's code and must leave its answers as they are,
+which its own tests show apart from anything else; the second then copies a block that
+already stands.
+
+Source: [tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md](../tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md)

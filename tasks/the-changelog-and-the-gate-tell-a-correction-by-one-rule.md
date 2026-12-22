@@ -303,6 +303,53 @@ first line, `.claude-plugin/plugin.json` and both manifests will carry 0.9.0.
 other than 0.8.5 would print it, though what the gate refuses and the set of files an
 adoption plants do not change.
 
+### 2026-12-22 · The task is built in two scenes, the gate's first
+
+**Decision** — Asked by the developer on 2026-12-22, in chat, to be written down so that
+the next session picks it up; the split is Claude's. The task is built in two scenes,
+each its own commit with its own reading:
+
+1. **The gate's rule moves into the block.** Two planted files change: `check-unit.mjs`,
+   with the block of D169, its two comment lines, `corrections()` calling it, and the code
+   that uses what it returns (the call before the loop over `taskFiles`, and the loop's
+   use of `corrected`), with nothing the gate refuses changed; and `check-unit.test.mjs`,
+   which carries its tests. Its acceptance boxes are four: three tests of the gate (its
+   tests of corrections at 0.8.5 passing unchanged, the `--staged` merge, and a scene
+   touching a file outside `tasks/` that `rules.task` matches), and box 1, which it ticks
+   if its reader finds it to hold and otherwise leaves open for the second scene. It
+   carries its own `## What was done`, read by its own reader, and the planted copies
+   here and the manifest are refreshed as `CLAUDE.md` has it. Its commit leaves review
+   boxes open: the lines on the compiler's `lf` and the raw text it prints, in the item
+   on what the block is given, and the three items left for the build. The developer's
+   order to commit with review items open, given on 2026-12-22, was for the commit that
+   recorded the rulings and does not carry over: the session that builds the first scene
+   says which boxes are open and commits only on the developer's order then. Of the open review item on what
+   the block is given, it answers the lines on the `--staged` merge, the file outside
+   `tasks/` and every other scene. Its doc line is in `docs/SPEC.md`: that the gate's
+   rule of corrections is one block of functions that read no git and no file. It changes
+   a planted script and nothing an adoption does, so it carries a patch version, 0.8.6, on
+   the runbook's first line, `.claude-plugin/plugin.json` and both manifests; that number
+   is Claude's to give. It is the version of that commit only: D174's 0.9.0 is the task's,
+   the version it is released at, and D174's rejection of 0.8.6 for the task is not
+   reopened.
+2. **The compiler compares the last release with `HEAD`.** `compile-changelog.mjs`, the
+   block copied in with the same text, and every other box, box 2 among them, since the
+   test D172 names for a record moved into another file is the compiler's: the test of
+   the two copies' text, the compiler's tests (the compiler's box on an invalid
+   `rules.task` and a file outside `tasks/` included, whole), Appendix F and `docs/SPEC.md`'s
+   account of what the compiler takes for a new record, and 0.9.0 as D174 has it. Of the
+   review item on what the block is given, it answers the lines on the compiler's `lf`
+   and the raw text it prints; and the three review items left open for the build
+   (D171's order of scenes, D166's `Reviewed by:` line, D170's missing key and non-string
+   `rules.task`). Its commit leaves no review box open.
+**Rejected** — One scene for the whole task: about thirty boxes in one reading, with the
+change to the gate, where a fault refuses or passes other repositories' commits, read
+beside a rewrite of the compiler. The compiler first: its copy of the block would have
+no gate text to be held to.
+**Why** — The first scene changes the gate's code and must leave its answers as they are,
+which its own tests show apart from anything else; the second then copies a block that
+already stands.
+
 ## Review · 2026-12-22
 
 By the first cold reader, on the staged scene that recorded the developer's rulings. It
@@ -585,3 +632,98 @@ a string. Open, to be answered by the scene that builds this task.
 - [ ] no `unities.json`, and an invalid pattern → as their boxes have it
 
 **Not asked** — a new configuration key.
+
+## Review · 2026-12-22 · the split
+
+By the cold reader of the decision on building in two scenes, before it was committed.
+It found every box and open review line given to exactly one scene, and 0.8.6 to agree
+with `CLAUDE.md` and `docs/SPEC.md` on versions.
+
+### The split gave box 2 to the wrong scene and left four things unsaid
+
+**Found** — Box 2 was to be ticked in the first scene, but the test D172 names for it is
+the compiler's, built in the second. The first scene's doc line was not named. 0.8.6 came
+back beside D174's rejection of it without a word. "The file outside `tasks/` that
+`rules.task` matches" fits a gate box and a compiler box, and which lines of the review
+item on what the block is given are each scene's was not said. And the decision put the
+call to `corrections()` in the main loop, where it is made before the loop.
+
+**Done when**
+
+- [x] box 2 → given to the second scene, with its reason; box 1 → still the first scene's
+- [x] the first scene → its doc line is named, and the compiler's account in Appendix F and `docs/SPEC.md` stays in the second
+- [x] 0.8.6 → said to be the first commit's version only, with D174 not reopened and unchanged
+- [x] the first scene's boxes and its lines of the review item → named so that each reads as one scene's, and the compiler's box on `rules.task` reads as the second's
+- [x] the code the first scene changes → the call before the loop and the loop's use of its result
+- [x] every other box → in the scene the decision gave it
+
+**Not asked** — any change to the boxes' wording, to D172, or to D174.
+
+### Three things a session reading the split would still not know
+
+By the second cold reader, on the decision with the item above answered; it found every
+line above to hold.
+
+**Found** — The decision called the compiler's box on `rules.task` "half" of a box, which
+is the compiler's whole; gave box 1 to the first scene only if its reader holds it, with
+no scene if not, and counted the first scene's boxes as three, then a fourth; and did not
+say that the first scene's tests go in `check-unit.test.mjs`, a planted file too, that it
+carries its own record and reader, or that the planted copies here are refreshed.
+
+**Done when**
+
+- [x] the compiler's box on `rules.task` and a file outside `tasks/` → named as the second scene's, whole; the gate's box on that file → still the first scene's
+- [x] box 1 not held by the first scene's reader → the decision gives it to the second scene; held → ticked in the first
+- [x] the first scene → named as changing `check-unit.mjs` and `check-unit.test.mjs`, carrying its own record and reader, with the planted copies and manifest refreshed
+- [x] the second scene's contents, D169, D172 and D174 → unchanged
+
+**Not asked** — any change to the 0.8.6 or 0.9.0 versions or to the boxes' wording.
+
+### The first scene's commit leaves review boxes open, and the split did not say on whose word
+
+By the third cold reader, on the decision with the two items above answered; it found
+every line above to hold.
+
+**Found** — The first scene ticks some lines of the item on what the block is given and
+leaves the others, and the three items left for the build, open; `CLAUDE.md` says no
+commit is made with a review box open unless the developer orders it, and the gate does
+not refuse it in this repository. The decision did not say whether the developer's
+earlier order covers that commit.
+
+**Done when**
+
+- [x] the first scene's commit → the decision names the review boxes open at it, and says it commits with them open only on the developer's order
+- [x] the second scene's commit → leaves no review box open
+- [x] the split of boxes and review lines between the scenes, 0.8.6, D174 and D169 → unchanged
+
+**Not asked** — a change to `CLAUDE.md`, or to how the gate treats open review boxes.
+
+### This commit carries open review boxes too
+
+By the fourth cold reader, on the decision with the three items above answered; it found
+every line above to hold and the record clean. This item and the next were written after
+it read, and no reader has read them.
+
+**Found** — The four review items left open at the commit that recorded the rulings are
+still open at this one, and the developer's order for that commit does not carry over.
+
+**Done when**
+
+- [x] this commit → made only after the developer was told which review boxes are open at it and ordered the commit: they were told, and ordered it on 2026-12-22 ("Commit it")
+- [x] the first and second scenes' commits → as D175 has them
+
+**Not asked** — a change to D175, to `CLAUDE.md`, or to how the gate treats open review boxes.
+
+### The second scene does not name the planted test file it changes
+
+**Found** — The compiler's tests are in `check-unit.test.mjs`, so the second scene changes
+that planted file too and refreshes the planted copies and manifest again; D175 says so
+of the first scene only. Left as it is: `CLAUDE.md` requires both of any change to a
+planted script, which the reader gave as an answer.
+
+**Done when**
+
+- [x] the second scene → left as it is, on the ground that `CLAUDE.md` says it
+- [x] the first scene's contents and the split of boxes → unchanged
+
+**Not asked** — any change to the boxes' wording, to 0.8.6 or 0.9.0, or to D169, D172 or D174.
