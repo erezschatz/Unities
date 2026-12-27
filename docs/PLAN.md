@@ -37,6 +37,7 @@ what is not in scope are set by decisions. All of it is compiled from `tasks/` a
 - [the-changelog-compiler-reads-a-long-history](../tasks/the-changelog-compiler-reads-a-long-history.md) — The changelog compiler reads a long history · done
 - [the-compilers-read-crlf-and-a-bom](../tasks/the-compilers-read-crlf-and-a-bom.md) — The compilers read a task file the same with CRLF, or with a BOM · done
 - [the-essay-says-whose-idea-this-is](../tasks/the-essay-says-whose-idea-this-is.md) — The essay says whose idea this is · recorded, 1 box open
+- [the-form-and-the-reading-discipline-are-told-apart](../tasks/the-form-and-the-reading-discipline-are-told-apart.md) — The form and the reading discipline are told apart
 - [the-form-has-its-own-version](../tasks/the-form-has-its-own-version.md) — The form has its own version · done
 - [the-gate-answers-in-a-repository-with-no-commit](../tasks/the-gate-answers-in-a-repository-with-no-commit.md) — The gate answers in a repository with no commit · done
 - [the-gate-does-not-require-a-record](../tasks/the-gate-does-not-require-a-record.md) — The gate does not require a record · done
