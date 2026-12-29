@@ -118,7 +118,124 @@ the second.
 
 **Acceptance**
 
-- [ ] the assignee: a decision in this file records the developer's ruling on each of the four proposals, taken, changed or rejected by name
+- [x] the assignee: a decision in this file records the developer's ruling on each of the four proposals, taken, changed or rejected by name
 - [ ] the assignee: `docs/SPEC.md` says which of what the plugin ships is the form, which the record's staging, which the gate and which the reading discipline, as ruled, and its lines on where the readers, the reading of fixes and the stop at the third have been run agree with the task records
 - [ ] the assignee: if the ruling changes what an adoption installs, the runbook and the skill carry it, and the developer was asked for the version it arrives in
 - [ ] a script: `node --test` at the root passes, with the gate's tests as they were
+
+## Decisions
+
+### 2026-12-27 · The layers of what the plugin ships are named, and the one cold reading is in the core
+
+**Decision** — Ruled by the developer on 2026-12-27, in chat, on the first proposal as
+Claude put it that day ("the rest as you suggested"): it is taken. `docs/SPEC.md`, the README and
+runbook §0 say which of what the plugin ships is the form, which the record's staging,
+which the presence gate, which the one cold reading of the record, and which the reading
+discipline. The first four are the core. The names are these until the build finds
+better ones, by a decision.
+**Rejected** — Leaving all but the form under the one word "tooling". Counting the cold
+reading with the reading discipline.
+**Why** — Within what §0 calls tooling nothing tells the four apart, so a repository
+that adopts cannot tell what the essay says the unities force from the way of reviewing
+work that came with it. The cold reading is in the core because §0 quotes "the check belongs in the same
+gesture as the writing" in the form's statement on action.
+
+### 2026-12-27 · The reading discipline is not made a choice; D123 stands
+
+**Decision** — Ruled by the developer on 2026-12-27, in chat ("Keep the rounds"). The
+second proposal is rejected as written, and so is the narrower one Claude put that day.
+The brief keeps its five questions in every repository, as D123 has it, and the rounds
+of Appendix G (*A fix is read too*, *When the readings do not end*) stay the rule of
+every repository staged strict, unchanged (this file's decision *A reading of fixes
+reads the whole scene, as at 0.8.5*). The design reader stays the one chosen part
+(D122).
+**Rejected** — The second proposal: the rounds, the rulings and the brief's questions 2
+to 5 installed on a yes. The narrower one: the brief whole, the rounds installed on a
+yes, and by default one reading, after which the agent says what no reader has seen and
+the developer decides.
+**Why** — D123's reason holds: one reader answering five questions is no further step,
+and two texts of the brief are worse than one. The rounds were made at 0.8.4 because an
+agent ticked its own boxes on fixes no reader had read; a default without them brings
+that back.
+
+### 2026-12-27 · The third proposal is withdrawn
+
+**Decision** — Withdrawn by Claude on 2026-12-27, in chat, and the developer agreed
+("the rest as you suggested"). No rule is made for what enters a standing paragraph.
+**Rejected** — The third proposal: a sentence enters a standing paragraph because
+something happened, as a check enters the gate.
+**Why** — It would have kept out little. The sentences of 0.8.4 on reading a fix came
+from a case in a repository staged strict, and those of 0.8.5 from a pull request in one
+staged adapted; only the stop at the third reading was foreseen by the developer and not
+seen. The gate grew by half again under the same rule. What a standing paragraph
+suffers from is that each case adds sentences to it and none leaves; where a sentence
+goes answers that, which is the decision on sorting what arrives.
+
+### 2026-12-27 · What arrives is sorted as it arrives, in this repository only
+
+**Decision** — Ruled by the developer on 2026-12-27, in chat, on the fourth proposal as
+Claude put it that day, which changed it: it is this repository's only; its last
+sentence, "Into the core it comes by the third proposal's rule", falls with that
+proposal; the places it sorts by gain the reading discipline and a part one staging
+has; and it says where what a task adds is written. A task opened here says in its `## Context` which it would change: the
+form, the core, the reading discipline that every repository carries, or a part a
+repository chooses or one staging has. What it adds to the procedure goes into that
+part's text. The rule is a line in this repository's `CLAUDE.md` and `tasks/README.md`.
+**Rejected** — Writing it into the planted `tasks/README.md` and template (runbook
+Appendix D), for every repository.
+**Why** — Only the plugin's repository has a form, a core and chosen parts to sort by. A
+repository that adopts has its own work, and the line would say nothing there.
+
+### 2026-12-29 · The rulings are recorded now and built in a later scene
+
+**Decision** — This commit carries this task's six other decisions and ticks the first
+acceptance box. The spec, the README, §0, `CLAUDE.md` and `tasks/README.md` are changed
+in a scene after it. Appendix G, the standing paragraphs and the scripts are not
+changed, and an adoption asks nothing new. §0 is the runbook's, which every adoption
+plants whole, so the planted file does change: the third acceptance box applies, that
+scene carries a version, and the developer is asked for it. Claude would call it a
+patch. No number is given here: 0.8.6 is the first scene of the changelog task's (D175),
+and that task is built first (this file's decision *The changelog task is built first*).
+The Promise's second half, "I can take
+the first without the second", is not kept by these rulings, since the brief's five
+questions are in every repository, the rounds in every one staged strict, and only the
+design reader is chosen; whether the Promise is recast is asked of the developer before
+the last box is ticked.
+**Rejected** — Building the rulings in the scene that records them.
+**Why** — What a change needs is a decision before it is built, and the version this
+build carries depends on another task's, which is built before it.
+
+### 2026-12-29 · A reading of fixes reads the whole scene, as at 0.8.5
+
+**Decision** — Ruled by the developer on 2026-12-29, in chat ("Drop it"). On 2026-12-27
+the developer had ruled, on an alternative Claude put that day, that a reading of fixes
+be held to the fix; that ruling was written into this file and not committed, and it is
+dropped. Appendix G's *A fix is read too* and *When the readings do not end* stay word
+for word as they are at 0.8.5, and D150 and D153 stand whole: a reading of fixes is
+given the staged scene, a reading is clean as D150 has it, and a reader is not told
+which round it is.
+**Rejected** — Holding a reading of fixes to the fix: it answers whether each finding of
+the reading before is answered, asks the brief's questions of what the fixes changed,
+and what it reports of text an earlier reading read does not keep it from being clean.
+**Why** — It would reverse part of D150 and part of D153, which rejected telling a
+reader what earlier rounds found. The ground for it is one task: only the changelog
+task is known to have reached the stop, and some of what its later readers found was in
+text the fixes had written, which the rule would not have kept out; at 0.8.4 and 0.8.5
+the readings came back clean at the second or the third. Its cost showed twice in this
+task's opening: the second reader found the form misdescribed in text the first had
+read, and the third found the pull-request readers' runs misstated in text the second
+had read. Those were in a check of facts Claude added to the brief. The stop at the
+third reading of fixes already bounds what the rounds cost.
+
+### 2026-12-29 · The changelog task is built first
+
+**Decision** — Ruled by the developer on 2026-12-29, in chat ("The changelog task"), on
+Claude's recommendation. Both scenes of
+`tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md` are built before
+this task's build. Their versions stay as D174 and D175 give them, 0.8.6 and 0.9.0, and
+this task's build takes a number after them, for which the developer is asked then.
+**Rejected** — Building this task first, with a decision in the changelog task that
+gives its scenes other numbers.
+**Why** — Two decisions already give those numbers, and this task's build needs nothing
+the changelog task waits on. Both builds change `docs/SPEC.md` and the runbook, in
+different places, so they are built one after the other and not side by side.
