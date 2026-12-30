@@ -35,6 +35,7 @@ what is not in scope are set by decisions. All of it is compiled from `tasks/` a
 - [the-adopter-chooses-what-runs-the-gate](../tasks/the-adopter-chooses-what-runs-the-gate.md) — The adopter chooses what runs the gate · recorded, 1 box open
 - [the-changelog-and-the-gate-tell-a-correction-by-one-rule](../tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md) — The changelog compiler and the gate tell a correction from a new record by one rule
 - [the-changelog-compiler-reads-a-long-history](../tasks/the-changelog-compiler-reads-a-long-history.md) — The changelog compiler reads a long history · done
+- [the-check-leaves-the-form](../tasks/the-check-leaves-the-form.md) — The check leaves the form
 - [the-compilers-read-crlf-and-a-bom](../tasks/the-compilers-read-crlf-and-a-bom.md) — The compilers read a task file the same with CRLF, or with a BOM · done
 - [the-essay-says-whose-idea-this-is](../tasks/the-essay-says-whose-idea-this-is.md) — The essay says whose idea this is · recorded, 1 box open
 - [the-form-and-the-reading-discipline-are-told-apart](../tasks/the-form-and-the-reading-discipline-are-told-apart.md) — The form and the reading discipline are told apart

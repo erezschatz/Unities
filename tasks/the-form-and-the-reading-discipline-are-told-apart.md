@@ -239,3 +239,102 @@ gives its scenes other numbers.
 **Why** — Two decisions already give those numbers, and this task's build needs nothing
 the changelog task waits on. Both builds change `docs/SPEC.md` and the runbook, in
 different places, so they are built one after the other and not side by side.
+
+### 2026-12-30 · The reader, the validator and the design reader are tools a repository chooses
+
+**Decision** — Ruled by the developer on 2026-12-30, in chat: "all three are tools", and
+"the Unities don't dictate a tool". What the Unities hold a repository to is code, test,
+doc line and record in one scene, in either staging, and the gate checks that they are
+there. The cold reader of the record, with its brief and the rounds of Appendix G, the
+validator and the design reader are tools the plugin offers. A repository takes all of
+them, some or none, and is asked at adoption and at an upgrade. In which staging each is
+asked, and what the answer is where no one has a view, is settled in the build; until
+then D127 stands, and the design reader is asked about in strict only. The procedure says what
+the tools assume: a small scene, one bug, feature or fix in one task, with its test and
+its doc line, which is what the Unities already ask.
+
+By proposal. The first is changed: the layers are named, as D176 had it, in
+`docs/SPEC.md`, the README and §0, and they are the form, the record's staging and the
+presence gate, which are the core, and the tools; the one cold reading is a tool and not
+in the core. The second is taken and carried further than it was written: not only the
+rounds and the brief's questions 2 to 5 are a choice but the reader whole, and the
+validator. The third stays withdrawn (D178). The fourth is in the next decision.
+
+Of D123 this stands: where the reader is taken, its brief is one text with five
+questions, and the two newer ones are not a further choice. This falls: that they are
+asked in every repository, in both stagings. D122 and D124, the design reader chosen and
+its answer kept in `unities.json`, stand. D181 stands: where the reader is taken, a
+reading of fixes is as it has it, and the stop at the third reading of fixes is what
+bounds the rounds. D150's rule stands there too: in strict a fix is read by a new
+reader, a review box is ticked only on a reader's finding, and the developer is not
+asked each time whether the fixes are read. Its ground, that the readers are "part of
+the unit, not an option", no longer holds for whether a repository has a reader. The Promise stands as written, both halves, and is not recast. That
+the form itself no longer asks for a check is the decision of
+`tasks/the-check-leaves-the-form.md`.
+**Rejected** — One cold reading in the core and the rest chosen, which Claude
+recommended that day. D177: the reading in every repository and the design reader the
+one chosen part.
+**Why** — In the developer's words of 2026-12-30: review was first meant as part of the
+unit, but "review begat validator, begat design reader, begat the whole idea of the
+Unities becoming less united"; the three are the tools that make the work better, and
+they work only where the scene is small, which the Unities see to. A concept that
+prescribes a reader is "like saying you cannot commit until your boss code reviews it".
+On 2026-12-27 the developer had ruled "Keep the rounds" (D177). On 2026-12-30 they asked
+Claude what the Promise's two halves mean, and then said what they had meant by these rulings: a
+repository may take the Unities alone, or any of the tools, and for one that takes the
+reader the rounds with their stop are the way to keep a commit from becoming "a
+whirlwind of reading". The rounds are kept, then, where the reader is; what falls is
+that every repository has it.
+Supersedes: D123, D176, D177
+
+### 2026-12-30 · What arrives is sorted by the form, the core, a tool or a staging's part
+
+**Decision** — D179 as it was, with the places changed to those that exist after the
+decision above. A task opened here says in its `## Context` which it would change: the
+form, the core, a tool a repository chooses, or a part one staging has. What it adds to
+the procedure goes into that part's text. The rule is this repository's only, a line in
+its `CLAUDE.md` and `tasks/README.md`.
+**Rejected** — Leaving D179's list, which names "the reading discipline that every
+repository carries". Writing the rule into the planted `tasks/README.md` and template
+(runbook Appendix D), as D179 rejected.
+**Why** — No repository has to carry the reading any more, so the place D179 named is
+gone. Its reason for keeping the rule here holds: only the plugin's repository has a
+form, a core and tools to sort by.
+Supersedes: D179
+
+### 2026-12-30 · What the build after these rulings changes
+
+**Decision** — The build changes what an adoption is, and is no patch. It changes §0,
+the spec, the README, the skill (its account of the unit and the questions it asks at
+adoption and at an upgrade), the standing paragraphs of Appendix E, and this
+repository's `CLAUDE.md` and `tasks/README.md`. In the runbook it changes every place
+that asks a repository about a reader or prescribes one: among them §1, which defines
+strict by the cold reading, 3.4 and 4.6, which ask about the design reader only and
+write the brief in every repository, 4.7 (*The reader*), Appendix D's planted
+`tasks/README.md` and template, and in Appendix G the text that makes the reader a
+member of the unit. *A fix is read too* and *When the readings do not end* stay word for
+word, as D181 has it. It carries the form's new text as well
+(`tasks/the-check-leaves-the-form.md`): the Context's "Not asked: a change to any of the
+form's four statements" stands for this task, since that change is asked and ruled in
+the other task and only built in the same scene. "Or to the essay, which is its
+author's" and "removing the readers from the plugin" stand as written. The developer names its version. Four things
+are settled in the build, each by a decision before it is built: what the gate asks of
+the `Reviewed by:` line where no reader is taken; how a repository's answers are kept,
+as D124 keeps the one on the design reader; in which staging each tool is asked about
+and what the answer is where no one has a view, which D127 has for the design reader;
+and which of the tools this repository takes. Whether the scripts change is open until the first of these is ruled. Should that
+ruling change the gate, it changes that one rule and its tests: the Context's "Not
+asked: a change to what the gate refuses" gives way for that rule alone, and the last
+acceptance box is then read as "with the gate's tests as they were but for that rule".
+Should it not, both stand as written. The first acceptance box stays ticked: the
+decision on the tools gives the ruling on the first and the second proposal and names
+D178 for the third, and the decision on sorting, which supersedes D179, gives it on the
+fourth. The changelog
+task is still built first (D182).
+**Rejected** — Building it in this scene. Calling it a patch, as D180 did.
+**Why** — D180 said that the standing paragraphs do not change, that an adoption asks
+nothing new and that the Promise's second half is not kept, and none of the three holds
+after the ruling on the tools. It also said Appendix G and the scripts do not change,
+which now holds for the two sections D181 names only, and for the scripts is not yet
+known.
+Supersedes: D180
