@@ -3368,3 +3368,84 @@ hash in the closing line is wrong. The fourth is the likeliest, in a migration s
 several commits.
 
 Source: [tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md](../tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md)
+
+## D202 · 2026-12-31 · The six are built as proposed, at 0.9.1
+
+**Decision** — Ruled by the developer on 2026-12-31, in chat, on the six points Claude
+proposed in `## Context` ("Build all six"). None is left. Three have decisions of their own
+below, which add the reasons.
+**Rejected** — Building the five faults without the sixth, the idea, which was offered.
+**Why** — Each was seen in a run, and the cut output happens in this repository.
+
+Source: [tasks/the-changelog-compiler-prints-the-same-whole-changelog-everywhere.md](../tasks/the-changelog-compiler-prints-the-same-whole-changelog-everywhere.md)
+
+## D203 · 2026-12-31 · With no release tag, every record is new, the first commit's too
+
+**Decision** — The developer's ruling on point 4. Where there is no tag, the changelog
+compiler and the gate's release check compare `HEAD` with the empty tree, whose name the
+gate passes as `--since`. So a first release holds the records of the first commit, and a
+repository with two first commits has one starting point. A `--since` that names a first
+commit still counts what that commit holds as released.
+**Rejected** — The first commit as the release, D81's answer: what it holds was never
+released, and there may be two. Having the gate pass no `--since` (Claude's to reject): the
+compiler would look for a tag from `HEAD`, where the gate looks from the base.
+**Why** — The promise is that a release brings every record that was not in the last one.
+Supersedes: D81
+
+Source: [tasks/the-changelog-compiler-prints-the-same-whole-changelog-everywhere.md](../tasks/the-changelog-compiler-prints-the-same-whole-changelog-everywhere.md)
+
+## D204 · 2026-12-31 · An entry names twelve characters of the commit's hash
+
+**Decision** — The developer's ruling on point 3. The compiler cuts the full hash itself.
+**Rejected** — Git's short hash, whose length follows `core.abbrev` and the size of the
+clone. Seven characters, which a large repository outgrows. The whole hash, which is hard to
+read. Having the gate compare hashes by their beginnings: two machines would still write two
+changelogs.
+**Why** — The gate compares the changelog as text, often on another machine. Changelogs
+already released are not rewritten, so one file can hold both lengths.
+
+Source: [tasks/the-changelog-compiler-prints-the-same-whole-changelog-everywhere.md](../tasks/the-changelog-compiler-prints-the-same-whole-changelog-everywhere.md)
+
+## D205 · 2026-12-31 · The `Reviewed by:` attribution runs to the next blank line or heading
+
+**Decision** — The developer's ruling on point 5. One function in the block both scripts
+hold, `withoutReader()`, leaves it out of a record, for what is printed and for
+`likeness()`. In the gate this changes which records are new only where text follows the
+attribution's first line with no blank line between; such text is taken for part of it.
+**Rejected** — Leaving out its first line alone, as D197 was built. Taking everything from
+`Reviewed by:` to the end of the section: text after a blank line is the record's.
+**Why** — More than half the attributions here wrap. D197 says that the line does not count,
+and it counted from its second line on.
+
+Source: [tasks/the-changelog-compiler-prints-the-same-whole-changelog-everywhere.md](../tasks/the-changelog-compiler-prints-the-same-whole-changelog-everywhere.md)
+
+## D206 · 2026-12-31 · A `--since` that names a tree or a blob is refused with the unknown names
+
+**Decision** — Claude's. `--since` must name a commit, or a tag of one. The one tree it
+takes is the empty one, which the gate passes.
+**Rejected** — Taking any tree, as the compiler did.
+**Why** — A release is a commit.
+
+Source: [tasks/the-changelog-compiler-prints-the-same-whole-changelog-everywhere.md](../tasks/the-changelog-compiler-prints-the-same-whole-changelog-everywhere.md)
+
+## D207 · 2026-12-31 · A reader that closes the pipe early is not an error
+
+**Decision** — Claude's. The compiler ignores `EPIPE` on its standard output.
+**Rejected** — Leaving it. `process.exit()` ended the script before such an error came up;
+without that call a long `--dry-run | head` could end in a stack trace.
+**Why** — The fix of the cut output would have brought it in.
+
+Source: [tasks/the-changelog-compiler-prints-the-same-whole-changelog-everywhere.md](../tasks/the-changelog-compiler-prints-the-same-whole-changelog-everywhere.md)
+
+## D208 · 2026-12-31 · Left unchecked: an empty heading directly under an attribution
+
+**Decision** — Claude's, on the cold reader's finding; the developer has not ruled on it. A
+line of `#` marks and a space with no words, directly under the attribution with no blank
+line between, ends it in the text that is printed and not in the text that is compared,
+from which trailing blanks are taken. So what follows would be printed, and neither
+`likeness()` nor the choice of commit would see it. The scripts are unchanged.
+**Rejected** — Taking a line of `#` marks alone for a heading, in the block of both scripts.
+**Why** — The reader constructed it. No attribution in this repository has text after it in
+its section. A check enters the gate because something happened.
+
+Source: [tasks/the-changelog-compiler-prints-the-same-whole-changelog-everywhere.md](../tasks/the-changelog-compiler-prints-the-same-whole-changelog-everywhere.md)

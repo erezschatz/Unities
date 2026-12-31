@@ -38,7 +38,7 @@ let config = {};
 if (existsSync(CONFIG)) try { config = JSON.parse(lf(readFileSync(CONFIG, "utf8"))); }
 catch (e) { stop(`not valid JSON: ${e.message}`); }
 if (typeof config !== "object" || config === null || Array.isArray(config)) stop("must hold a JSON object");
-// The line that closes an entry; {hash} is the short hash of the commit.
+// The line that closes an entry; {hash} is the first 12 characters of the commit's hash.
 if (config.changelog?.recorded !== undefined && typeof config.changelog.recorded !== "string") stop("changelog.recorded must be a string");
 const recorded = config.changelog?.recorded || "Recorded in `{hash}`.";
 // Which files under tasks/ are task files: the gate's own pattern, so that both read the
@@ -49,15 +49,31 @@ if (config.rules?.task !== undefined) {
   try { TASK = new RegExp(config.rules.task); } catch (e) { stop(`rules.task is not a valid regular expression: ${e.message}`); }
 }
 
-const lastTag = () => { try { return git(["describe", "--tags", "--abbrev=0"]); } catch { return ""; } };
-const since = sinceIdx >= 0 ? argv[sinceIdx + 1] : (lastTag() || git(["rev-list", "--max-parents=0", "HEAD"]));
+// The last release: --since, or the last tag. Where there has been none it is the empty tree,
+// which holds no records, so every record is new, the first commit's too. Git is asked for
+// its name, which depends on the repository's hash (SHA-1 or SHA-256); the gate passes it
+// as --since.
+const emptyTree = git(["hash-object", "-t", "tree", "--stdin"]);
+const lastTag = () => { try { return git(["describe", "--tags", "--abbrev=0"]); } catch { return emptyTree; } };
+const since = sinceIdx >= 0 ? argv[sinceIdx + 1] : lastTag();
+if (!since || since.startsWith("-")) { console.error("--since needs the name of a commit or a tag"); process.exit(1); }
+const release = since === emptyTree ? emptyTree : commitOf(since);
+if (!release) { console.error(`--since ${since}: git knows no such commit or tag here`); process.exit(1); }
+const sinceWhat = release === emptyTree ? "the beginning" : since;
+function commitOf(name) {
+  if (name.startsWith("^")) return "";    // to git, "all but this commit": it would verify it
+  // The name is resolved before it is asked for a commit: added to ":/text", "^{commit}"
+  // would be more of the text to look for.
+  const verify = what => git(["rev-parse", "-q", "--verify", what]);
+  try { return verify(`${verify(name)}^{commit}`); } catch { return ""; }
+}
 
 // ---- what is new ----
 // Two states are compared, the last release and HEAD, and not the commits between them:
 // what a record went through on the way, corrected, removed or added back, does not
 // matter, only how it stands.
 const parsed = new Map();                 // blob → its sections and records, each blob read once
-const before = taskFilesAt(since), now = taskFilesAt("HEAD");
+const before = taskFilesAt(release), now = taskFilesAt("HEAD");
 const base = before.flatMap(f => f.sections);
 const scene = now.flatMap(f => f.sections);
 const released = new Set(base);
@@ -68,26 +84,35 @@ const changed = now.flatMap(f => f.records.map(r => r.section)
 // by line. Two tasks that closed with the same words each have their entry.
 const entries = [];                       // { file, lines, text, hash }
 // The commits since the release, each parent before its children.
-const range = ["--reverse", "--topo-order", `${since}..HEAD`];
+const range = ["--reverse", "--topo-order", `${release}..HEAD`];
 const commits = lines(git(["rev-list", ...range]));
 // With no commit since the release (HEAD is the release, or older) nothing is new.
-for (const { file, section } of commits.length ? newRecords(base, scene, changed) : []) {
+const fresh = commits.length ? newRecords(base, scene, changed) : [];
+for (const { file, section } of fresh) {
   const { raw, text } = now.find(f => f.file === file).records.find(r => r.section === section);
   if (entries.some(e => e.file === file && e.text === text)) continue;
   entries.push({ file, lines: printed(raw), text, hash: "" });
 }
 
+// The other changed records were taken for corrections and are not printed. A new record can
+// be taken for one where an earlier scene removed a record like it, so each is named, on
+// stderr: the gate compares what is on stdout.
+for (const c of commits.length ? changed.filter(c => !fresh.includes(c)) : []) {
+  const words = printed(c.section).join(" ").trim();
+  console.error(`${c.file}: taken for a correction of a released record, not printed: ${words.slice(0, 60) || "(no words)"}`);
+}
+
 // An entry names the first of those commits that wrote the words it prints; where two tasks
 // print the same words, the first that wrote them in its own file.
 if (entries.length) {
-  const short = lines(git(["rev-list", "--abbrev-commit", ...range]));
-  const hashes = new Map(commits.map((commit, i) => [commit, short[i]]));
   const { wrote, brought } = firstWriters();
   const tasksWith = new Map();            // text → how many entries print it
   for (const { text } of entries) tasksWith.set(text, (tasksWith.get(text) ?? 0) + 1);
   for (const e of entries) {
     const own = tasksWith.get(e.text) > 1 ? wrote.get(inFile(e.file, e.text)) : undefined;
-    e.hash = hashes.get(own ?? wrote.get(e.text) ?? brought.get(e.text) ?? commits[0]);
+    // Cut here and not by git, whose short hash is as long as the developer's configuration
+    // and the size of the clone make it: the gate, on another machine, must get the same.
+    e.hash = (own ?? wrote.get(e.text) ?? brought.get(e.text) ?? commits[0]).slice(0, 12);
   }
 }
 
@@ -189,10 +214,10 @@ function parse(text) {
   const raw = `\n${lf(text)}`.split(/\n(?=## [^\n]*[^ \t\n])/).slice(1);
   return { sections, records: sections.map((section, i) => ({ section, raw: raw[i], text: printed(section).join("\n") })).filter(r => isRecord(r.section)) };
 }
-// What of a record is printed: not its heading or its Reviewed by line. Blank lines inside
+// What of a record is printed: not its heading or who read it. Blank lines inside
 // it are its paragraph and list breaks: they are kept, and the ends trimmed.
 function printed(record) {
-  const kept = record.split("\n").slice(1).filter(l => !/^Reviewed by:/.test(l));
+  const kept = withoutReader(record);
   let a = 0, b = kept.length;
   while (a < b && !kept[a].trim()) a++;
   while (b > a && !kept[b - 1].trim()) b--;
@@ -215,11 +240,21 @@ function sectionsOf(text) {   // the "## " sections of a file; line endings and 
   }
   return out.map(section => section.replace(/\n+$/, ""));
 }
-// The share of the longer section's words that both hold. The heading and the Reviewed by
-// line are not counted: they are much the same in every record, and beside a short one they
-// would decide.
+// A record's lines without its heading and without who read it. That may wrap, so it runs
+// from "Reviewed by:" to the next blank line or heading.
+function withoutReader(record) {
+  let reader = false;
+  return record.split("\n").slice(1).filter(line => {
+    if (/^Reviewed by:/.test(line)) reader = true;
+    else if (!line.trim() || /^#+ /.test(line)) reader = false;
+    return !reader;
+  });
+}
+// The share of the longer section's words that both hold. The heading and who read it are
+// not counted: they are much the same in every record, and beside a short one they would
+// decide.
 function likeness(a, b) {
-  const words = s => s.split("\n").slice(1).filter(l => !/^Reviewed by:/.test(l)).join(" ").split(/\s+/).filter(Boolean);
+  const words = s => withoutReader(s).join(" ").split(/\s+/).filter(Boolean);
   const left = new Map();
   for (const w of words(b)) left.set(w, (left.get(w) ?? 0) + 1);
   let shared = 0;
@@ -296,17 +331,21 @@ for (const file of tasks) {
 // -----------------------------------------------------------
 
 if (dry || entries.length === 0) {
-  process.stdout.write(entries.length ? out : `(no task records since ${since})\n`);
-  process.exit(0);
-}
+  // No process.exit() after this: it would drop what a pipe has not taken yet, and the gate
+  // reads this through one. A reader that closes the pipe early (`| head`) is no error.
+  process.stdout.on("error", e => { if (e.code !== "EPIPE") throw e; });
+  process.stdout.write(entries.length ? out : `(no task records since ${sinceWhat})\n`);
+} else writeChangelog();
 
-const path = "CHANGELOG.md";
-const marker = /<!-- Compiled from tasks\/.*?-->\n?/;
-let existing = existsSync(path) ? lf(readFileSync(path, "utf8")) : "# Changelog\n\n";
-if (marker.test(existing)) existing = existing.replace(marker, m => m + "\n" + out);
-else {
-  const i = existing.indexOf("\n", existing.indexOf("# ")) + 1;
-  existing = existing.slice(0, i) + "\n" + out + existing.slice(i);
+function writeChangelog() {
+  const path = "CHANGELOG.md";
+  const marker = /<!-- Compiled from tasks\/.*?-->\n?/;
+  let existing = existsSync(path) ? lf(readFileSync(path, "utf8")) : "# Changelog\n\n";
+  if (marker.test(existing)) existing = existing.replace(marker, m => m + "\n" + out);
+  else {
+    const i = existing.indexOf("\n", existing.indexOf("# ")) + 1;
+    existing = existing.slice(0, i) + "\n" + out + existing.slice(i);
+  }
+  writeFileSync(path, existing);
+  console.log(`CHANGELOG.md: ${entries.length} record(s) from ${tasks.length} task(s) since ${sinceWhat}`);
 }
-writeFileSync(path, existing);
-console.log(`CHANGELOG.md: ${entries.length} record(s) from ${tasks.length} task(s) since ${since}`);

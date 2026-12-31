@@ -140,10 +140,11 @@ if (mode === "--pr" && shared.length && files.every(f => RELEASE_FILES.test(f)))
     .filter(l => l.startsWith("+")).map(l => l.slice(1).trim()).filter(Boolean);
   let compiled, why;
   try {
-    // The last release's tag, or the first commit where there has been no release.
+    // The last release's tag, or the empty tree where there has been no release: then
+    // every record is new, the first commit's too.
     let since;
     try { since = git(["describe", "--tags", "--abbrev=0", base]).trim(); }
-    catch { since = git(["rev-list", "--max-parents=0", "HEAD"]).trim(); }
+    catch { since = emptyTree(); }
     const out = program(RUN[0], [...RUN.slice(1), COMPILER, "--dry-run", "--since", since]).trim();
     if (/^\(no task records/.test(out)) why = " (no task records to release)";
     else compiled = lines(out).slice(1);                       // drop the version heading
@@ -432,11 +433,21 @@ function sectionsOf(text) {   // the "## " sections of a file; line endings and 
   }
   return out.map(section => section.replace(/\n+$/, ""));
 }
-// The share of the longer section's words that both hold. The heading and the Reviewed by
-// line are not counted: they are much the same in every record, and beside a short one they
-// would decide.
+// A record's lines without its heading and without who read it. That may wrap, so it runs
+// from "Reviewed by:" to the next blank line or heading.
+function withoutReader(record) {
+  let reader = false;
+  return record.split("\n").slice(1).filter(line => {
+    if (/^Reviewed by:/.test(line)) reader = true;
+    else if (!line.trim() || /^#+ /.test(line)) reader = false;
+    return !reader;
+  });
+}
+// The share of the longer section's words that both hold. The heading and who read it are
+// not counted: they are much the same in every record, and beside a short one they would
+// decide.
 function likeness(a, b) {
-  const words = s => s.split("\n").slice(1).filter(l => !/^Reviewed by:/.test(l)).join(" ").split(/\s+/).filter(Boolean);
+  const words = s => withoutReader(s).join(" ").split(/\s+/).filter(Boolean);
   const left = new Map();
   for (const w of words(b)) left.set(w, (left.get(w) ?? 0) + 1);
   let shared = 0;

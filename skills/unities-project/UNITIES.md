@@ -1,4 +1,4 @@
-<!-- UNITIES.md 2026-12-31 · 0.9.0. Master copy: the unities-project skill folder (plugin `unities`). -->
+<!-- UNITIES.md 2026-12-31 · 0.9.1. Master copy: the unities-project skill folder (plugin `unities`). -->
 
 # UNITIES.md — adopting the Unities in a repository
 
@@ -261,7 +261,7 @@ Send the person, in this order:
 3. What enforcement already exists and how you will merge into it.
 4. The changelog convention you found and how the compiler will match it; which files a
    release PR touches besides `CHANGELOG.md`.
-5. The release boundary you will use (last tag / version / first commit).
+5. The release boundary you will use (last tag / version / none yet).
 6. The runtime you will invoke the scripts with, and whether the git binding will be
    installed (yes if any commit can happen outside the agent; otherwise ask). Which
    agents work here, and so whether 4.10 is installed; where `CLAUDE.md` and `AGENTS.md`
@@ -458,7 +458,7 @@ way when the checkout does not know the target's name at all — a typo, or a br
 was never fetched — because only a target that exists and has no `check-unit.mjs` counts
 as one that has not adopted yet. The release check compares a release from the last tag
 reachable from the target, so the checkout needs the target's tags; without them it
-compares from the first commit.
+takes every record in the history for new.
 
 **Shared files.** Three kinds are never edited by hand. `CHANGELOG.md` is *compiled* at
 release: the compiler is its only writer, and deleting it is refused like editing it.
@@ -554,15 +554,15 @@ tells, in both. A section the base already held is not the scene's. A
 record the scene corrects, a mistake fixed or a line added inside a `## What was done`
 the base held, is never refused and is not a record either: the gate takes a changed
 section for a correction when at least half its words, the heading and the `Reviewed by:`
-line left out, are those of a record the scene no longer holds as it was. A scene that changes nothing held to a task change, one that only
+attribution left out, are those of a record the scene no longer holds as it was. A scene that changes nothing held to a task change, one that only
 opens a task or corrects a record, owes no record.
 
 **The reader.** Every `## What was done` section a scene adds ends with a line
 `Reviewed by: <who>` naming the reader that read the diff cold against it (Appendix G: a
 read-only subagent, a colleague). The gate refuses a record without one, in every mode;
 it cannot judge the reading, only that one was named, which is the same bargain as the
-test rule. Records the migration carries over (5.1) are exempt. The compiler drops the
-line from the changelog.
+test rule. Records the migration carries over (5.1) are exempt. The compiler leaves
+the attribution out of the changelog (Appendix F).
 
 **Review rounds.** A review is part of the scene it reviews, so it is written into that
 scene's task file, as a `## Review · <date>` section (Appendix D), by whoever reviews: a
@@ -1081,7 +1081,7 @@ not defaults:
 | `required` | the roles a source change must be accompanied by. A role the repository does not have is left out (4.1). It may instead map roles to lists, where some files are held to less than source: `{"source": ["test", "doc", "task"], "procedure": ["doc", "task"]}`, with `procedure` a seventh role in `rules`. Every role it names must be in `rules`, and `source` must be held to at least one role. |
 | `base` | the branch pull requests target. |
 | `releaseFiles` | what a release pull request may touch: `CHANGELOG.md` and the version files (4.7). |
-| `changelog.recorded` | optional: the line that closes each changelog entry, `{hash}` standing for the commit's short hash (Appendix F). |
+| `changelog.recorded` | optional: the line that closes each changelog entry, `{hash}` standing for the first 12 characters of the commit's hash (Appendix F). |
 | `run` | optional: how the gate invokes the two compilers, `"node"` when absent (Appendix H). A record compiler that cannot be run that way, or that exits with anything but its own answers, is refused, naming `run`. |
 | `plan` | optional: `false` in a repository that keeps no compiled plan. The record compiler then writes and checks `docs/DECISIONS.md` alone, the gate does not ask for `docs/PLAN.md`, and a file of that name, if there is one, is an ordinary doc. Absent or `true`, the plan is compiled (4.9, Appendix K). `Milestone:` and `Not in scope:` lines in decisions then go nowhere. Where it is `false`, whatever this runbook, the standing paragraph (Appendix E) and the gate's messages say of `docs/PLAN.md` as a compiled file does not apply: the adoption writes the paragraph with `docs/DECISIONS.md` alone, and an outcome box is moved to the promise. |
 | `designReader` | optional, strict only: `true` where the person chose to have a design reader read each commit that changes source, `false` where they chose not to (4.6). Absent, the repository has not been asked, and the next run of this document asks. No script reads it: it is this document's memory of the answer, and the gate asks for no trace of that reader. |
@@ -1407,8 +1407,9 @@ all this is `docs/working-on-a-task.md`.
 
 `files/compile-changelog.mjs` in the skill folder, planted at
 `scripts/compile-changelog.mjs` byte for byte. It compares two states, the last release
-(the last tag, or `--since`, or the first commit where there is neither) and `HEAD`, and
-prints the records that are new at `HEAD`. It reads the records of both from git, not from
+(the last tag, or `--since`) and `HEAD`, and prints the records that are new at `HEAD`.
+Where there is neither tag nor `--since`, nothing has been released and every record is
+new, the first commit's too. A `--since` that names no commit stops it, saying so. It reads the records of both from git, not from
 the work tree (only a task's title is read there), and does not compare the commits
 between them.
 
@@ -1416,7 +1417,9 @@ What is new is the gate's rule (4.7), applied to those two states. A `## What wa
 section that the release held word for word, in any task file, is not new. Nor is a
 correction: a section that shares at least half its words with a released record that
 `HEAD` no longer holds, counted against the longer of the two, one correction to each such
-record. The heading and the `Reviewed by:` line are not counted. Every other section is new
+record. The heading and the `Reviewed by:` attribution are not counted. The compiler names
+each record it took for a correction on stderr, since a new record like one an earlier
+scene removed is taken for one too: read those lines before the release is committed. Every other section is new
 and is printed as `HEAD` holds it, under its task: once there, and under each task that
 holds the same words. So a record corrected before its release is printed as
 corrected; one removed before it is not printed; and one that moved, or whose task file
@@ -1426,12 +1429,14 @@ both scripts, and the tests hold the two copies equal.
 The task files are those under `tasks/` that `rules.task` matches (Appendix A); without
 that key, every file there whose path does not begin `tasks/_`. Entries are grouped by
 task file, in path order, and stand in the order the file has them. Blank lines inside a
-record are kept as its paragraph and list breaks, and the `Reviewed by:` line is left out.
-The closing line names the first commit since the release that wrote the text as printed:
+record are kept as its paragraph and list breaks, and the `Reviewed by:` attribution is
+left out, from those words to the next blank line or heading, since it may wrap. The closing line names the first commit since the release that wrote the text as printed:
 where the record was corrected, the commit that corrected it; where two tasks print the
 same words, for each the commit that wrote them in its own file. The gate (4.7) compares a
 release PR against the `--dry-run` output, so the output is deterministic for a given
-`--since`: nothing finer than the date, no environment-dependent ordering.
+`--since`: nothing finer than the date, no environment-dependent ordering, and the hash cut
+to 12 characters by the script and not by git, whose short hash is as long as the
+developer's configuration and the size of the clone make it.
 
 Its other per-repo value, beside `rules.task`, is `changelog.recorded` in the gate's
 configuration (Appendix A), the line that closes each entry; without it the line is ``Recorded in `<hash>`.``. A

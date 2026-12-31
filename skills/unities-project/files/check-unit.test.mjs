@@ -173,9 +173,21 @@ test("a release pull request whose changelog equals the compiler's output passes
   assert.match(bad.stderr, /does not equal the compiler's output/);
 });
 
-test("a release pull request with no tag at its base is compared from the first commit", () => {
-  const { dir, git, write, commit } = repo();
+test("with no tag at its base, a release pull request is compared with nothing: every record is new, the first commit's too", () => {
+  const { dir, git, write, commit, read } = repo();
   git("tag -d v0");
+  // The record is in the first commit, and a second history, with a first commit of its
+  // own, is merged in.
+  write(OTHER, taskFile("u", readRecord("in the first commit")));
+  git("add -A");
+  git("commit -q --amend -m base");
+  git("checkout -q --orphan imported");
+  git("rm -rfq .");
+  write("tasks/3-v.md", taskFile("v", readRecord("in the other first commit")));
+  commit("imported");
+  git("checkout -q main");
+  git("merge -q --allow-unrelated-histories -m merge imported");
+  assert.equal(git("rev-list --max-parents=0 HEAD").trim().split("\n").length, 2);
   git("checkout -q -b feature");
   write(SOURCE, "changed\n");
   complete(write);
@@ -183,7 +195,9 @@ test("a release pull request with no tag at its base is compared from the first 
   git("checkout -q main");
   git("merge -q --no-ff -m merge feature");
   git("checkout -q -b release");
-  execSync("node scripts/compile-changelog.mjs 1.0.0", { cwd: dir, stdio: "ignore" });
+  const said = execSync("node scripts/compile-changelog.mjs 1.0.0", { cwd: dir, encoding: "utf8" });
+  assert.match(said, /3 record\(s\) from 3 task\(s\) since the beginning/);
+  for (const text of ["done", "in the first commit", "in the other first commit"]) assert.match(read(SHARED), new RegExp(`^${text}$`, "m"));
   commit("release");
   const ok = run(dir, ["--pr", "main"]);
   assert.equal(ok.status, 0, ok.stderr);
@@ -510,6 +524,69 @@ test("a record is compiled with its text wherever in the task file it was writte
   assert.match(broken, /^First line with a hard break  \nsecond line$/m, "a Markdown line break kept");
 });
 
+test("a --dry-run longer than a pipe holds arrives whole, and the gate passes its release", () => {
+  const { dir, git, write, commit } = repo();
+  const body = Array.from({ length: 10_000 }, (_, i) => `line ${i} of a long record`).join("\n");   // about 270 KiB
+  write(TASK, taskFile("t", readRecord(body)));
+  commit("long");
+  const result = spawnSync("node", ["scripts/compile-changelog.mjs", "--dry-run", "--since", "v0"], { cwd: dir, encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /line 9999 of a long record\n\nRecorded in/);
+  git("checkout -q -b release");
+  execSync("node scripts/compile-changelog.mjs 1.0.0", { cwd: dir, stdio: "ignore" });
+  commit("release");
+  const gate = run(dir, ["--pr", "main"]);
+  assert.equal(gate.status, 0, gate.stderr);
+  // A reader that stops early, as `| head` does, is not answered with a stack trace.
+  const head = spawnSync("sh", ["-c", "node scripts/compile-changelog.mjs --dry-run --since v0 | head -1"], { cwd: dir, encoding: "utf8" });
+  assert.match(head.stdout, /^## <version>/);
+  assert.equal(head.stderr, "");
+});
+
+test("a --since with no value, or one that names no commit, stops the compiler in one line", () => {
+  const { dir, read } = repo();
+  const changelog = read(SHARED);
+  for (const [args, said] of [
+    [["1.0.0", "--since"], /^--since needs the name of a commit or a tag\n$/],
+    [["--since", "--dry-run"], /^--since needs the name of a commit or a tag\n$/],
+    [["1.0.0", "--since", ""], /^--since needs the name of a commit or a tag\n$/],
+    [["1.0.0", "--since", "nope"], /^--since nope: git knows no such commit or tag here\n$/],
+    [["1.0.0", "--since", ":/no such message"], /^--since :\/no such message: git knows no such commit or tag here\n$/],
+    [["1.0.0", "--since", "^v0"], /^--since \^v0: git knows no such commit or tag here\n$/],
+    [["1.0.0", "--since", "HEAD^{tree}"], /^--since HEAD\^\{tree\}: git knows no such commit or tag here\n$/],
+  ]) {
+    const result = spawnSync("node", ["scripts/compile-changelog.mjs", ...args], { cwd: dir, encoding: "utf8" });
+    assert.equal(result.status, 1, args.join(" "));
+    assert.match(result.stderr, said);
+    assert.equal(result.stdout, "");
+  }
+  // Any way git has of naming a commit is taken: a tag, HEAD, the text of its message.
+  for (const name of ["v0", "HEAD", ":/base"]) {
+    const result = spawnSync("node", ["scripts/compile-changelog.mjs", "1.0.0", "--since", name], { cwd: dir, encoding: "utf8" });
+    assert.equal(result.stdout, `(no task records since ${name})\n`, result.stderr);
+    assert.equal(result.status, 0);
+  }
+  assert.equal(read(SHARED), changelog);
+});
+
+test("an entry's hash is as long whatever core.abbrev says, and the gate agrees across the two", () => {
+  const { dir, git, write, commit } = repo();
+  write(TASK, taskFile("t", readRecord("the work")));
+  commit("work");
+  const full = git("rev-parse HEAD").trim();
+  git("checkout -q -b release");
+  git("config core.abbrev 20");
+  execSync("node scripts/compile-changelog.mjs 1.0.0", { cwd: dir, stdio: "ignore" });
+  commit("release");
+  for (const abbrev of ["20", "7", "auto"]) {
+    git(`config core.abbrev ${abbrev}`);
+    const out = execSync("node scripts/compile-changelog.mjs --dry-run --since v0", { cwd: dir, encoding: "utf8" });
+    assert.equal(/Recorded in `([0-9a-f]+)`/.exec(out)[1], full.slice(0, 12), abbrev);
+    const gate = run(dir, ["--pr", "main"]);
+    assert.equal(gate.status, 0, abbrev + gate.stderr);
+  }
+});
+
 // ---- the changelog compiler: the last release against HEAD, by the gate's rule ----
 
 const OTHER = "tasks/2-u.md";
@@ -526,7 +603,7 @@ function releasedWith(tasks, { config = FIXTURE } = {}) {
   r.git("tag v1");
   r.git("checkout -q -b feature");
   // Commits what the work tree holds and says which commit that was.
-  const at = message => { r.commit(message); return r.git("rev-parse --short HEAD").trim(); };
+  const at = message => { r.commit(message); return r.git("rev-parse --short=12 HEAD").trim(); };
   const compiler = () => spawnSync("node", ["scripts/compile-changelog.mjs", "--dry-run"], { cwd: r.dir, encoding: "utf8" });
   // What the compiler prints: each entry as { task, text, hash }, in order.
   const entries = () => {
@@ -554,7 +631,7 @@ test("the gate and the changelog compiler hold the rule of corrections as the sa
   };
   const inGate = block(hook);
   assert.equal(block(compiler), inGate);
-  for (const name of ["lf", "isRecord", "sectionsOf", "likeness", "newRecords"])
+  for (const name of ["lf", "isRecord", "sectionsOf", "withoutReader", "likeness", "newRecords"])
     assert.match(inGate, new RegExp(`^function ${name}\\(`, "m"), name);
 });
 
@@ -840,7 +917,7 @@ test("a record written by a merge names the merge; one on two branches, the firs
   r.write(TASK, taskFile("t", readRecord("on both")));
   const there = r.at("there");
   r.git("merge -q --no-ff -m merge feature");
-  const listed = r.git("rev-list --reverse --topo-order --abbrev-commit v1..HEAD").trim().split("\n");
+  const listed = r.git("rev-list --reverse --topo-order --abbrev-commit --abbrev=12 v1..HEAD").trim().split("\n");
   const first = listed.find(c => c === here || c === there);
   assert.deepEqual(r.entries(), [{ task: "t", text: "on both", hash: first }]);
 });
@@ -863,7 +940,7 @@ test("a merge with a branch older than the release is not named for words the re
     r.git("add -A");
     r.git("commit -q -m written");
     const out = execSync("node scripts/compile-changelog.mjs --dry-run --since v1", { cwd: r.dir, encoding: "utf8" });
-    return { hashes: [...out.matchAll(/Recorded in `([0-9a-f]+)`/g)].map(m => m[1]), written: r.git("rev-parse --short HEAD").trim() };
+    return { hashes: [...out.matchAll(/Recorded in `([0-9a-f]+)`/g)].map(m => m[1]), written: r.git("rev-parse --short=12 HEAD").trim() };
   };
   for (const [on, merged] of [["main", "older"], ["older", "main"]]) {
     // The same words in another task; in two others; and again in the task that held them.
@@ -893,7 +970,7 @@ test("a merge with a branch older than the release is not named for words the re
   r.git("checkout older -- tasks/1-t.md");
   r.commit("merge");
   const out = execSync("node scripts/compile-changelog.mjs --dry-run --since v1", { cwd: r.dir, encoding: "utf8" });
-  assert.match(out, new RegExp(`^done\n\nRecorded in .${r.git("rev-parse --short HEAD").trim()}`, "m"));
+  assert.match(out, new RegExp(`^done\n\nRecorded in .${r.git("rev-parse --short=12 HEAD").trim()}`, "m"));
 });
 
 test("the compiler reads the task files rules.task matches, under tasks/ alone", () => {
@@ -922,6 +999,47 @@ test("the compiler reads the task files rules.task matches, under tasks/ alone",
     r.commit("work");
     assert.deepEqual(r.texts(), ["the work", "in a subfolder"]);
   }
+});
+
+test("who read a record is left out as far as it wraps, up to a blank line or a heading, and no further", () => {
+  const wrapped = "a cold reader, given\n`docs/reviewer.md` and the staged diff;\nit found all to hold";
+  for (const [record, text] of [
+    [readRecord("the work", wrapped), "the work"],
+    [readRecord("the work", `one\nReviewed by: ${wrapped}`), "the work"],
+    [readRecord("the work", `${wrapped}\n\nand a word after it`), "the work\n\n\nand a word after it"],
+    [readRecord("the work", `${wrapped}\n#### A part\n\nof the record`), "the work\n\n#### A part\n\nof the record"],
+    [readRecord("the work\nReviewed by nobody\nyet", wrapped), "the work\nReviewed by nobody\nyet"],
+  ]) {
+    const r = releasedWith({ [TASK]: "# t\n" });
+    r.write(TASK, taskFile("t", record));
+    r.commit("work");
+    assert.deepEqual(r.texts(), [text]);
+  }
+});
+
+test("a record taken for a correction is named on stderr, and what is printed does not change", () => {
+  const like = TEN_WORDS.replace("ten", "eleven");
+  const r = releasedWith({ [TASK]: taskFile("t", readRecord(TEN_WORDS)) });
+  assert.equal(r.compiler().stderr, "");
+  // The released record is removed in one commit; one like it is written, elsewhere, in a later.
+  r.write(TASK, "# t\n");
+  r.commit("removed");
+  assert.equal(r.compiler().stderr, "");
+  r.write(OTHER, taskFile("u", readRecord(like), readRecord("unlike it in every word")));
+  r.commit("written");
+  assert.deepEqual(r.texts(), ["unlike it in every word"]);
+  assert.equal(r.compiler().stderr, `${OTHER}: taken for a correction of a released record, not printed: ${like}\n`);
+  // A release that is written names it as well.
+  const written = spawnSync("node", ["scripts/compile-changelog.mjs", "1.0.0"], { cwd: r.dir, encoding: "utf8" });
+  assert.equal(written.status, 0, written.stderr);
+  assert.match(written.stderr, /^tasks\/2-u\.md: taken for a correction/);
+  assert.match(r.read(SHARED), /^unlike it in every word$/m);
+  // And so does a run that finds nothing to print.
+  r.write(OTHER, taskFile("u", readRecord(like)));
+  r.commit("alone");
+  const { stdout, stderr } = r.compiler();
+  assert.equal(stdout, "(no task records since v1)\n");
+  assert.match(stderr, /^tasks\/2-u\.md: taken for a correction/);
 });
 
 test("a rules.task that is not a string, or will not compile, stops the changelog compiler by name", () => {
@@ -2235,17 +2353,21 @@ test("source with a corrected merged record and no new one is refused as no reco
 // The Reviewed by line is no part of the likeness: a short merged record replaced by an
 // unlike one is a new record, however long the line they share.
 test("a short record that shares only its Reviewed by line with the one it replaces is the scene's record", () => {
-  const reader = "Reviewed by: a reader that had not seen the work, given the staged diff and this file";
-  const scene = written => {
-    const r = onBranch(`# t\n\n## What was done\n\nold work here\n\n${reader}\n`);
-    r.write(SOURCE, "changed\n");
-    r.write(TEST, "test\n");
-    r.write(DOC, "documented\n");
-    r.write(TASK, `# t\n\n## What was done\n\n${written}\n\n${reader}\n`);
-    return everyMode(r);
-  };
-  passesEverywhere(scene("something else"), "a new record");
-  refusedEverywhere(scene("old work there"), "a correction, and no record");
+  for (const reader of [
+    "Reviewed by: a reader that had not seen the work, given the staged diff and this file",
+    "Reviewed by: a reader that had not seen the work,\ngiven the staged diff and this file;\nit found every line to hold",
+  ]) {
+    const scene = written => {
+      const r = onBranch(`# t\n\n## What was done\n\nold work here\n\n${reader}\n`);
+      r.write(SOURCE, "changed\n");
+      r.write(TEST, "test\n");
+      r.write(DOC, "documented\n");
+      r.write(TASK, `# t\n\n## What was done\n\n${written}\n\n${reader}\n`);
+      return everyMode(r);
+    };
+    passesEverywhere(scene("something else"), "a new record");
+    refusedEverywhere(scene("old work there"), "a correction, and no record");
+  }
   // A record with no words but that line, the line rewritten, is still the one it was.
   const r = onBranch("# t\n\n## What was done, nothing\n\nReviewed by: a\n");
   r.write(SOURCE, "changed\n");

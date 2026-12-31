@@ -51,7 +51,14 @@ What it does:
   the gate as in the compiler. The commits between are read only to name,
   in the entry's closing line, the first that wrote the printed text, in the task's own file
   where two tasks print the same. It reads the files
-  under `tasks/` that `rules.task` matches. All three scripts read a file
+  under `tasks/` that `rules.task` matches. Since 0.9.1 its output arrives whole through a
+  pipe, which is how the gate reads it; it closes each entry with 12 characters of the
+  commit's hash, whatever git's configuration or the clone; it stops in one line on a
+  `--since` that names no commit; and it names on stderr each record it took for a
+  correction. With no tag, it and the gate's release check take every record for new, the
+  first commit's too. And the `Reviewed by:` attribution, left out of the entry and of the
+  measure of likeness in both scripts, runs to the next blank line or heading, since it may
+  wrap. All three scripts read a file
   with CRLF line endings or a byte-order mark as they read it without. All three find the
   repository root themselves, so each answers from a subfolder as from the root, and the
   gate says so when it is started outside a repository. The gate's release
@@ -84,7 +91,7 @@ What it does:
   Claude Code requires). The plugin's entry carries no version and no description; both
   are read from `plugin.json`.
 
-What it explicitly does not do, as of 0.9.0:
+What it explicitly does not do, as of 0.9.1:
 
 - The changelog and the gate can part where several scenes since the last release changed
   the same released record: the gate judged each scene against its own base, and the

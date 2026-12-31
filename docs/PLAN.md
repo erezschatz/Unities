@@ -34,6 +34,7 @@ what is not in scope are set by decisions. All of it is compiled from `tasks/` a
 - [run-the-gate-under-cmd-exe](../tasks/run-the-gate-under-cmd-exe.md) — Run the gate where the shell is `cmd.exe`
 - [the-adopter-chooses-what-runs-the-gate](../tasks/the-adopter-chooses-what-runs-the-gate.md) — The adopter chooses what runs the gate · recorded, 1 box open
 - [the-changelog-and-the-gate-tell-a-correction-by-one-rule](../tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md) — The changelog compiler and the gate tell a correction from a new record by one rule · recorded, 5 boxes open
+- [the-changelog-compiler-prints-the-same-whole-changelog-everywhere](../tasks/the-changelog-compiler-prints-the-same-whole-changelog-everywhere.md) — The changelog compiler prints the same, whole changelog everywhere · done
 - [the-changelog-compiler-reads-a-long-history](../tasks/the-changelog-compiler-reads-a-long-history.md) — The changelog compiler reads a long history · done
 - [the-check-leaves-the-form](../tasks/the-check-leaves-the-form.md) — The check leaves the form
 - [the-compilers-read-crlf-and-a-bom](../tasks/the-compilers-read-crlf-and-a-bom.md) — The compilers read a task file the same with CRLF, or with a BOM · done
