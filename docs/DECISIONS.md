@@ -3171,3 +3171,200 @@ acceptance box or test says what the gate does with one beyond the new record th
 scene's test pins. A check enters the gate because something happened.
 
 Source: [tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md](../tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md)
+
+## D190 · 2026-12-31 · Left unchecked: scenes since the release that change one released record, in either order
+
+**Decision** — Claude's, answering the review item on D171's order of scenes; the
+developer has not ruled on it. It restates D171 with the cases that item found. None of
+them changes the gate, or the base it judges a scene against. The gate judges each
+scene against that scene's base and the compiler judges `HEAD` against the last release,
+so where more than one scene since the release bears on the same released record A, the two
+can part. Five such cases are known. Below, B is a record at least half like A.
+- A is corrected over several scenes, each at least half like the one before and the last
+  less than half like A: the gate took each for a correction and asked no reader; the
+  compiler prints the last as new.
+- A is removed in one scene and B written in a later one: the gate asked a reader for B;
+  the compiler pairs B with A and does not print it.
+- B is written in one scene and A removed in a later one: the same.
+- A is corrected into A′ in one scene and B, more like A than A′ is, written in a later
+  one: the gate asked a reader for B and none for A′; the compiler pairs B with A, so it
+  prints A′ and leaves B out.
+- B is written in one scene and A corrected into A′, less like A than B is, in a later
+  one: the same.
+The promise does not reach these five: a record no reader was asked for can be printed as
+new, a reviewed record can be left out of the changelog, and a correction can be printed
+as a record. No test shows them. Within one scene, and where that scene's base is the last
+release, the two agree, and tests show it.
+**Rejected** — Having the gate compare each scene with the last release as well: a second
+base for every scene. Walking the commits to carry each record's pairing forward: the walk
+D164 replaced, with the cases of `## Context` it got wrong.
+**Why** — In every one of the five, two or more scenes bear on one released record, and
+only the state each scene left could tell the compiler what the gate saw. None is known to
+have happened in a release. A check enters the gate because something happened.
+Supersedes: D171
+
+Source: [tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md](../tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md)
+
+## D191 · 2026-12-31 · Each task has its own entry for a new record, though another holds the same words
+
+**Decision** — Ruled by the developer on 2026-12-31, on a question Claude put after the
+design reader's finding: "One entry per task". A new record that two task files hold is
+printed under each. Within one task file the same printed text is printed once, two records
+there that differ only in their `Reviewed by:` line among them; that, and what follows, are
+Claude's. The printed text is a record without its heading, its `Reviewed by:` line, the
+trailing spaces of its lines and the blank lines at its ends. Where two tasks print the same
+text, each entry names the first commit that wrote it in that task's file, under the name
+the file had then. D166's account of a copy
+paired with a gone record stands: the other copy is printed under its own file. The
+acceptance box on a record held in two files is changed to match.
+**Rejected** — One entry, under the first of the files in path order (D166, Claude's).
+**Why** — The compiler cannot tell a copy from two tasks that closed with the same words, and
+every finished task of a migration may close with "Done before adoption; no record.": all
+but one would be missing from the changelog. A record copied by hand appears twice instead.
+Supersedes: D166
+
+Source: [tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md](../tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md)
+
+## D192 · 2026-12-31 · The closing line names the first commit that wrote the text, not the first that held it
+
+**Decision** — Claude's, on a finding of this scene's cold reader; it narrows the letter of
+D165 to its reason and the developer has not ruled on it. An entry names the first commit
+since the release, in D165's order, whose task files hold the printed text more times than
+each of its parents' do, so a merge is named only for what it wrote itself. Where no
+commit since the release wrote it, because the merge of an older branch brought back a
+record the release had lost, it names that merge. Where two tasks print the same text, the
+same is asked of each task's own file (the decision on that, above), which is followed
+through git's renames. In every case the acceptance boxes
+name, this is the commit D165's letter gives.
+**Rejected** — The first commit whose tree holds the text: where the release held the same
+words, that is the first commit after the release, whatever it did. Reading each commit's
+`tasks/` tree for it: two processes a commit, 32 seconds over 2,000 commits by the cold
+reader's measure, where 0.8.5 took 0.6.
+**Why** — D165: "The line points a reader at where the words they read were written."
+
+Source: [tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md](../tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md)
+
+## D193 · 2026-12-31 · The compiler no longer reads each commit against its parent to find what is new
+
+**Decision** — D164 replaced the way of reading that D107 describes, and did not say so.
+D107 is superseded: the compiler counts no records gained by a commit, and it takes the
+gate's half-the-words rule, which D107 rejected. What D107 says beside that stands: the
+compiler reads no diff text, it prints file names unquoted, and the gate's release check
+reads its diff with D97's flags.
+**Rejected** — Leaving D107 listed as in force beside D164.
+**Why** — A listed decision is reopened by an entry that supersedes it.
+Supersedes: D107
+
+Source: [tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md](../tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md)
+
+## D194 · 2026-12-31 · Two faults the design reader found already there are left to their own task
+
+**Decision** — Claude's. With no release tag the first commit counts as the release, so a
+record in it is in no changelog; and where a `Reviewed by:` line wraps, only its first line
+is left out of the entry and the rest is printed. Both are as they were at 0.8.5 and
+neither is changed here.
+**Rejected** — Mending them in this scene.
+**Why** — `## Context` asks for neither, and each changes what a changelog prints.
+
+Source: [tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md](../tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md)
+
+## D195 · 2026-12-31 · A `rules.task` that is not a string stops the compiler; one that is absent does not
+
+**Decision** — Claude's, answering the review item on D170. Where `unities.json` has no
+`rules.task`, whether it has no `rules` or a `rules` without that key, the compiler reads
+every file under `tasks/` but `tasks/_*`, as with no `unities.json`. A `rules.task` that is
+there and is not a string stops it with exit 1 and a message naming `rules.task`, as one
+that will not compile does.
+**Rejected** — Stopping where the key is absent, as the gate does: D170 keeps the files
+read today. Handing whatever is there to `RegExp`, which takes a number.
+**Why** — The gate refuses the same value by the same name.
+
+Source: [tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md](../tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md)
+
+## D196 · 2026-12-31 · A record that repeats a released one word for word is not printed
+
+**Decision** — This follows from D164, which has a record the release held word for word
+as old; it is said here because a test of 0.8.5 held the other answer. That test appended
+a second "old work" after a released "old work" and expected it printed. Its case is a file
+that ended in blank lines, and it now appends "new work"; a test of its own holds that the
+repeated record is not printed.
+**Rejected** — Counting copies, so that a second copy is new: the gate takes it for the
+base's own and asks no reader for it.
+**Why** — One rule for both scripts.
+
+Source: [tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md](../tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md)
+
+## D197 · 2026-12-31 · The `Reviewed by:` line is no part of the likeness, in the gate and the compiler
+
+**Decision** — Ruled by the developer on 2026-12-31, on a question Claude put after both
+readers' finding: "Stop counting it". `likeness()`, in the block both scripts hold, leaves
+out the lines that begin `Reviewed by:`, as it leaves out the heading. The gate changes with
+it, which `## Context` and D169 had ruled out, and which D174's reason for 0.9.0 says does
+not happen (the version stands). Of a changed record and one the scene no longer holds,
+both short beside the line they share, the gate may now answer "new" where it answered
+"correction", and with a line only one of them has, or that was rewritten, the
+other way. Two records with no words but that line are alike, so that one whose line is
+rewritten is still a correction, as before. The rest of D169 stands: one block, what is in
+it, who calls it and with what. So does D164; its measure is the gate's as it now is.
+**Rejected** — Leaving the measure and naming the case as a limit: with this repository's
+line, of about 21 words, a new record of 12 words was left out of the changelog and the
+correction of a released one printed, which is the promise failing within one scene.
+Leaving the line out in the compiler alone: two measures.
+**Why** — The line says who read the record, not what was done. A check enters the gate when
+something breaks what a task file's promise says (`CLAUDE.md`), and this did. None of the
+gate's tests of corrections changed.
+Supersedes: D169
+
+Source: [tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md](../tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md)
+
+## D198 · 2026-12-31 · A task's entries stand in the order of its file
+
+**Decision** — Claude's. Under a task's heading the entries stand as the records do in the
+file at `HEAD`, where 0.8.5 had them in the order of their commits. The tasks are in path
+order, as before.
+**Rejected** — The order of the commits the closing lines name: a record corrected late
+would move below the ones written after it.
+**Why** — The compiler reads two states, and the file's order is the one they hold. A
+record is appended, so the two orders are the same for most files.
+
+Source: [tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md](../tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md)
+
+## D199 · 2026-12-31 · The raw text is cut where the block cuts, in `parse()`
+
+**Decision** — Claude's. D169 has the compiler's `records()` stay, to keep each record's raw
+text. A function in its place, `parse()`, gives a file's sections by the block's
+`sectionsOf()` and the raw text of each, cut at the same headings.
+**Rejected** — `records()` as it was: it cut also after a lone CR or a U+2028 inside a line,
+where the block does not, so a record the block returned could have had no raw text.
+**Why** — Every record the block returns must be found again to be printed.
+
+Source: [tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md](../tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md)
+
+## D200 · 2026-12-31 · With no commit since the release, nothing is new
+
+**Decision** — Claude's. Where `HEAD` is the release given, or older than it, the compiler
+prints that there are no task records, as it did.
+**Rejected** — Comparing the two states all the same: with an older `HEAD`, a record
+removed on the way to the release would be printed, and no commit could be named for it.
+**Why** — There is nothing to release.
+
+Source: [tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md](../tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md)
+
+## D201 · 2026-12-31 · Left as it is, by the developer: five cases in which an entry names another task's commit
+
+**Decision** — Ruled by the developer on 2026-12-31, on the fourth cold reader's finding
+("Leave and commit"). What is printed is right in all five; the commit named is not that of
+the entry's own record:
+- a task file is renamed, and a new task at its old name records the same words;
+- two task files with the same words swap names in one commit;
+- a file is renamed in a commit that changes it too much for git to call it a rename, and
+  another task prints the same words;
+- a task's words are rewritten, and another task records the first words later;
+- a released record is corrected in one task, and another records the corrected words later.
+The decisions on each task's own entry and on the closing line do not reach these.
+**Rejected** — Following a record from file to file through every commit.
+**Why** — The cases were constructed by a reader and none is known to have happened. Only the
+hash in the closing line is wrong. The fourth is the likeliest, in a migration spread over
+several commits.
+
+Source: [tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md](../tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md)

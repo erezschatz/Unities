@@ -14,7 +14,7 @@ A task file is named `<work item id>-<task description>.md`: the tracker's id fo
 work it belongs to, then a short kebab-case description. Several tasks under one item
 share the prefix. A task with no work item yet is named by its description alone and gets
 the prefix when one is assigned; renaming it then is fine, because the changelog compiler
-follows renames.
+compares records across all the task files.
 
 A task file has:
 

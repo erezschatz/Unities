@@ -432,13 +432,17 @@ function sectionsOf(text) {   // the "## " sections of a file; line endings and 
   }
   return out.map(section => section.replace(/\n+$/, ""));
 }
-function likeness(a, b) {   // the share of the longer section's words, below the heading, that both hold
-  const words = s => s.split("\n").slice(1).join(" ").split(/\s+/).filter(Boolean);
+// The share of the longer section's words that both hold. The heading and the Reviewed by
+// line are not counted: they are much the same in every record, and beside a short one they
+// would decide.
+function likeness(a, b) {
+  const words = s => s.split("\n").slice(1).filter(l => !/^Reviewed by:/.test(l)).join(" ").split(/\s+/).filter(Boolean);
   const left = new Map();
   for (const w of words(b)) left.set(w, (left.get(w) ?? 0) + 1);
   let shared = 0;
   for (const w of words(a)) if (left.get(w) > 0) { shared++; left.set(w, left.get(w) - 1); }
-  return shared / Math.max(words(a).length, words(b).length, 1);
+  const longer = Math.max(words(a).length, words(b).length);
+  return longer ? shared / longer : 1;   // two records with no words are alike
 }
 // A changed record is a correction of one the base held when at least half its words are
 // that record's, and the base held that record more times than the scene still does. Each

@@ -476,10 +476,11 @@ test("a record is compiled with its text wherever in the task file it was writte
   const below = compile(old, `${old}\n${record("new work")}`);
   assert.match(below, /^new work\n\nRecorded in/m, "appended after an older record");
   assert.doesNotMatch(below, /old work/);
-  const both = compile(old, `# t\n\n${record("new work")}\n${record("old work, corrected")}`);
+  const longer = "old work on the parser, its cache and the log";
+  const both = compile(`# t\n\n${record(longer)}`, `# t\n\n${record("new work")}\n${record(`${longer}, corrected`)}`);
   assert.match(both, /^new work\n\nRecorded in/m, "inserted above an older record that is corrected at once");
   assert.doesNotMatch(both, /old work/);
-  const corrected = compile(old, `# t\n\n${record("old work, corrected")}`);
+  const corrected = compile(`# t\n\n${record(longer)}`, `# t\n\n${record(`${longer}, corrected`)}`);
   assert.match(corrected, /no task records since/, "a correction alone");
   // An appended record whose words the last one already has, or that has none of its own,
   // is still the new one: the last record is not changed by what comes after it.
@@ -488,9 +489,9 @@ test("a record is compiled with its text wherever in the task file it was writte
   assert.doesNotMatch(shared, /record and the plan/);
   const wordless = compile(old, `${old}\n${record("--")}`);
   assert.match(wordless, /^--\n\nRecorded in/m, "appended, with no words");
-  const blank = compile(`${old}\n\n`, `${old}\n\n${record("old work")}`);
-  assert.match(blank, /^old work\n\nRecorded in/m, "appended after a file that ended in blank lines");
-  assert.equal(blank.match(/old work/g).length, 1);
+  const blank = compile(`${old}\n\n`, `${old}\n\n${record("new work")}`);
+  assert.match(blank, /^new work\n\nRecorded in/m, "appended after a file that ended in blank lines");
+  assert.doesNotMatch(blank, /old work/);
   const spaced = compile(old, old.replace("old work", "old work   ") + "\n\n");
   assert.match(spaced, /no task records since/, "only trailing blanks changed");
   // The same appended record, when the commit also touches the record above it.
@@ -507,6 +508,431 @@ test("a record is compiled with its text wherever in the task file it was writte
   // Compared without trailing spaces, compiled with them: two of them are a line break.
   const broken = compile(old, `${old}\n${record("First line with a hard break  \nsecond line")}`);
   assert.match(broken, /^First line with a hard break  \nsecond line$/m, "a Markdown line break kept");
+});
+
+// ---- the changelog compiler: the last release against HEAD, by the gate's rule ----
+
+const OTHER = "tasks/2-u.md";
+const TEN_WORDS = "one two three four five six seven eight nine ten";   // a record of ten words
+const readRecord = (text, reader = "a reader") => `## What was done\n\n${text}\n\nReviewed by: ${reader}\n`;
+const unreadRecord = text => `## What was done\n\n${text}\n`;
+const taskFile = (name, ...records) => `# ${name}\n\n${records.join("\n")}`;
+
+// A release, tagged v1, that holds these task files, and a branch from it.
+function releasedWith(tasks, { config = FIXTURE } = {}) {
+  const r = repo({ config });
+  for (const [file, text] of Object.entries(tasks)) r.write(file, text);
+  r.commit("release");
+  r.git("tag v1");
+  r.git("checkout -q -b feature");
+  // Commits what the work tree holds and says which commit that was.
+  const at = message => { r.commit(message); return r.git("rev-parse --short HEAD").trim(); };
+  const compiler = () => spawnSync("node", ["scripts/compile-changelog.mjs", "--dry-run"], { cwd: r.dir, encoding: "utf8" });
+  // What the compiler prints: each entry as { task, text, hash }, in order.
+  const entries = () => {
+    const result = compiler();
+    assert.equal(result.status, 0, result.stderr);
+    if (/^\(no task records since v1\)\n$/.test(result.stdout)) return [];
+    return result.stdout.split(/^### /m).slice(1).flatMap(part => {
+      const task = part.slice(0, part.indexOf("\n"));
+      return [...part.slice(part.indexOf("\n")).matchAll(/\n\n([^]*?)\n\nRecorded in `([0-9a-f]+)`\./g)]
+        .map(([, text, hash]) => ({ task, text, hash }));
+    });
+  };
+  const texts = () => entries().map(e => e.text);
+  // The files of the records the gate asks a reader for, once for each record.
+  const asked = () => [...run(r.dir, ["--pr", "main"]).stderr.matchAll(/record in (\S+) has no "Reviewed by:" line/g)].map(m => m[1]);
+  return { ...r, at, compiler, entries, texts, asked };
+}
+
+test("the gate and the changelog compiler hold the rule of corrections as the same text", () => {
+  const block = file => {
+    const text = readFileSync(file, "utf8").replace(/\r\n/g, "\n");
+    const found = /^\/\/ ---- the rule of corrections: [^]*?^\/\/ ---- end of the rule of corrections ----$/m.exec(text);
+    assert.ok(found, `no block in ${file}`);
+    return found[0];
+  };
+  const inGate = block(hook);
+  assert.equal(block(compiler), inGate);
+  for (const name of ["lf", "isRecord", "sectionsOf", "likeness", "newRecords"])
+    assert.match(inGate, new RegExp(`^function ${name}\\(`, "m"), name);
+});
+
+test("one commit: the compiler prints the records the gate asks a reader for, and no correction", () => {
+  const a = TEN_WORDS;
+  const unlike = "something else entirely";
+  // A removed, and an unlike record written in its place.
+  let r = releasedWith({ [TASK]: taskFile("t", readRecord(a)) });
+  r.write(TASK, taskFile("t", unreadRecord(unlike)));
+  r.commit("replaced");
+  assert.deepEqual(r.texts(), [unlike]);
+  assert.deepEqual(r.asked(), [TASK]);
+  // A removed from one file, and a correction of it written in another.
+  r = releasedWith({ [TASK]: taskFile("t", readRecord(a)) });
+  r.write(TASK, "# t\n");
+  r.write(OTHER, taskFile("u", unreadRecord(a.replace("ten", "eleven"))));
+  r.commit("moved-and-corrected");
+  assert.deepEqual(r.texts(), []);
+  assert.deepEqual(r.asked(), []);
+  // A rewritten until it is less than half like what it was, and another record added.
+  r = releasedWith({ [TASK]: taskFile("t", readRecord(a)) });
+  r.write(TASK, taskFile("t", unreadRecord("one two three, and the rest of it is new"), unreadRecord(unlike)));
+  r.commit("rewritten");
+  assert.deepEqual(r.texts(), ["one two three, and the rest of it is new", unlike]);
+  assert.deepEqual(r.asked(), [TASK, TASK]);
+  // A corrected, and an unlike record added.
+  r = releasedWith({ [TASK]: taskFile("t", readRecord(a)) });
+  r.write(TASK, taskFile("t", unreadRecord(a.replace("ten", "eleven")), unreadRecord(unlike)));
+  r.commit("corrected-and-added");
+  assert.deepEqual(r.texts(), [unlike]);
+  assert.deepEqual(r.asked(), [TASK]);
+});
+
+test("the compiler prints what the gate's pairing leaves unpaired", () => {
+  const a = TEN_WORDS;
+  // Two records at least half like the one gone: the closer is its correction.
+  const closer = a.replace("ten", "eleven"), further = a.replace("eight nine ten", "x y z");
+  for (const order of [[closer, further], [further, closer]]) {
+    const r = releasedWith({ [TASK]: taskFile("t", unreadRecord(a)) });
+    r.write(TASK, taskFile("t", ...order.map(unreadRecord)));
+    r.commit("both");
+    assert.deepEqual(r.texts(), [further]);
+    assert.deepEqual(r.asked(), [TASK]);
+  }
+  // The gate's words keep their case and punctuation: the same words written otherwise are
+  // other words, and a record that has none of the old ones is new.
+  let r = releasedWith({ [TASK]: taskFile("t", unreadRecord("fixed the parser")) });
+  r.write(TASK, taskFile("t", unreadRecord("Fixed, The Parser.")));
+  r.commit("case");
+  assert.deepEqual(r.texts(), ["Fixed, The Parser."]);
+  assert.deepEqual(r.asked(), [TASK]);
+  r = releasedWith({ [TASK]: taskFile("t", unreadRecord("fixed the parser today")) });
+  r.write(TASK, taskFile("t", unreadRecord("Fixed the parser today.")));
+  r.commit("half");
+  assert.deepEqual(r.texts(), [], "two words of four are half");
+  assert.deepEqual(r.asked(), []);
+  // The Reviewed by line's words do not count: however it is rewritten the record is the one
+  // it was, and beside short records that share it, it does not decide which is which.
+  r = releasedWith({ [TASK]: taskFile("t", readRecord(a, "a reader")) });
+  r.write(TASK, taskFile("t", readRecord(a, "another reader")));
+  r.commit("reader");
+  assert.deepEqual(r.texts(), []);
+  r = releasedWith({ [TASK]: taskFile("t", readRecord("done", "a")) });
+  r.write(TASK, taskFile("t", readRecord("done", "somebody else, who read all of it twice")));
+  r.commit("long-reader");
+  assert.deepEqual(r.texts(), []);
+  // Nor does a record with no other words become a new one.
+  r = releasedWith({ [TASK]: "# t\n\n## What was done, nothing\n\nReviewed by: a\n" });
+  r.write(TASK, "# t\n\n## What was done, nothing\n\nReviewed by: somebody else entirely\n");
+  r.commit("wordless");
+  assert.deepEqual(r.texts(), []);
+  const reader = "a cold reader (a read-only subagent that had not seen the work), given the staged diff and this file";
+  r = releasedWith({ [TASK]: taskFile("t", readRecord(a, reader)) });
+  r.write(TASK, taskFile("t", readRecord(`${a}, and seven more words that correct it`, reader)));
+  r.write(OTHER, taskFile("u", readRecord("new work", reader)));
+  r.commit("short");
+  assert.deepEqual(r.texts(), ["new work"]);
+});
+
+test("a record appended is printed; one corrected, moved in its file, or renamed with it is not", () => {
+  const a = TEN_WORDS, b = "a second record of the release";
+  const released = { [TASK]: taskFile("t", unreadRecord(a), unreadRecord(b)) };
+  let r = releasedWith(released);
+  r.write(TASK, taskFile("t", unreadRecord(a), unreadRecord(b), unreadRecord("new work")));
+  r.commit("appended");
+  assert.deepEqual(r.texts(), ["new work"]);
+  assert.deepEqual(r.asked(), [TASK]);
+  r = releasedWith(released);
+  r.write(TASK, taskFile("t", unreadRecord(a.replace("ten", "eleven")), unreadRecord(b)));
+  r.commit("corrected");
+  assert.deepEqual(r.texts(), []);
+  assert.deepEqual(r.asked(), []);
+  r = releasedWith(released);
+  r.write(TASK, taskFile("t", unreadRecord(b), unreadRecord(a)));
+  r.commit("moved");
+  assert.deepEqual(r.texts(), []);
+  assert.deepEqual(r.asked(), []);
+  r = releasedWith(released);
+  r.git(`mv ${TASK} ${OTHER}`);
+  r.commit("renamed");
+  assert.deepEqual(r.texts(), []);
+  assert.deepEqual(r.asked(), []);
+  // Moved word for word into another task file.
+  r = releasedWith(released);
+  r.write(TASK, taskFile("t", unreadRecord(a)));
+  r.write(OTHER, taskFile("u", unreadRecord(b)));
+  r.commit("split");
+  assert.deepEqual(r.texts(), []);
+  assert.deepEqual(r.asked(), []);
+});
+
+test("a record held more than once is counted as the gate counts it, and printed once", () => {
+  const a = TEN_WORDS, like = a.replace("ten", "eleven");
+  // The release holds A twice; one copy is corrected.
+  let r = releasedWith({ [TASK]: taskFile("t", readRecord(a)), [OTHER]: taskFile("u", readRecord(a)) });
+  r.write(OTHER, taskFile("u", readRecord(like)));
+  r.commit("one-corrected");
+  assert.deepEqual(r.texts(), []);
+  // Two tasks that close with the same words each have their entry, and one task has one,
+  // whether or not the line that is not printed is the same.
+  for (const reader of ["a reader", "another reader"]) {
+    r = releasedWith({ "docs/a.md": "released\n" });
+    r.write(OTHER, taskFile("u", readRecord("new work", reader)));
+    r.write(TASK, taskFile("t", readRecord("new work")));
+    r.commit("twice");
+    assert.deepEqual(r.entries().map(e => [e.task, e.text]), [["t", "new work"], ["u", "new work"]], reader);
+    r = releasedWith({ [TASK]: "# t\n" });
+    r.write(TASK, taskFile("t", readRecord("new work"), readRecord("new work", reader)));
+    r.commit("twice-in-one");
+    assert.deepEqual(r.texts(), ["new work"], reader);
+  }
+  // One of two copies is the correction of a record that is gone; the other is new, and is
+  // printed under its own file.
+  r = releasedWith({ [TASK]: taskFile("t", readRecord(a)) });
+  r.write(TASK, taskFile("t", readRecord(like)));
+  r.write(OTHER, taskFile("u", readRecord(like)));
+  r.commit("copied");
+  assert.deepEqual(r.entries().map(e => [e.task, e.text]), [["u", like]]);
+  // A copy of a record the release holds is the release's own.
+  r = releasedWith({ [TASK]: taskFile("t", readRecord(a)) });
+  r.write(TASK, taskFile("t", readRecord(a), readRecord(a)));
+  r.commit("repeated");
+  assert.deepEqual(r.texts(), []);
+});
+
+test("an entry is the record as it stands at HEAD, and names the commit that wrote that text", () => {
+  const start = () => releasedWith({ [TASK]: "# t\n" });
+  let r = start();
+  r.write(TASK, taskFile("t", readRecord("first wording")));
+  r.commit("added");
+  r.write(TASK, taskFile("t", readRecord("second wording")));
+  let hash = r.at("corrected");
+  r.write(DOC, "later\n");
+  r.commit("later");
+  assert.deepEqual(r.entries(), [{ task: "t", text: "second wording", hash }]);
+  // What is not printed does not move the commit: the reader's line, trailing spaces.
+  for (const [first, last, text] of [
+    [unreadRecord("the work"), readRecord("the work"), "the work"],
+    [readRecord("the work", "one"), readRecord("the work", "two"), "the work"],
+    [readRecord("the work\nand more"), readRecord("the work  \nand more"), "the work  \nand more"],
+  ]) {
+    r = start();
+    r.write(TASK, taskFile("t", first));
+    hash = r.at("added");
+    r.write(TASK, taskFile("t", last));
+    r.commit("touched");
+    assert.deepEqual(r.entries(), [{ task: "t", text, hash }]);
+  }
+  // Removed and added back: the commit that first held it.
+  r = start();
+  r.write(TASK, taskFile("t", readRecord("the work")));
+  hash = r.at("added");
+  r.write(TASK, "# t\n");
+  r.commit("removed");
+  assert.deepEqual(r.texts(), []);
+  r.write(TASK, taskFile("t", readRecord("the work")));
+  r.commit("back");
+  assert.deepEqual(r.entries(), [{ task: "t", text: "the work", hash }]);
+});
+
+test("an entry whose words the release already held names the commit that wrote the new record", () => {
+  const long = "somebody else, who read all of it twice";
+  // Written in another file, after a commit that has nothing to do with it.
+  let r = releasedWith({ [TASK]: taskFile("t", readRecord("done", "a")) });
+  r.write(DOC, "changed\n");
+  r.commit("unrelated");
+  r.write(OTHER, taskFile("u", readRecord("done", long)));
+  let hash = r.at("written");
+  assert.deepEqual(r.entries(), [{ task: "u", text: "done", hash }]);
+  // Two tasks closed with the same words in two commits: each names its own.
+  r = releasedWith({ [TASK]: "# t\n" });
+  r.write(OTHER, taskFile("u", readRecord("done")));
+  hash = r.at("second-task");
+  r.write(TASK, taskFile("t", readRecord("done")));
+  const later = r.at("first-task");
+  assert.deepEqual(r.entries(), [{ task: "t", text: "done", hash: later }, { task: "u", text: "done", hash }]);
+  // And still does when either file is renamed afterwards.
+  for (const [from, to, order] of [[TASK, "tasks/3-t.md", ["u", "t"]], [OTHER, "tasks/0-u.md", ["u", "t"]]]) {
+    const s = releasedWith({ [TASK]: "# t\n" });
+    s.write(OTHER, taskFile("u", readRecord("done")));
+    const u = s.at("second-task");
+    s.write(TASK, taskFile("t", readRecord("done")));
+    const t = s.at("first-task");
+    s.git(`mv ${from} ${to}`);
+    s.commit("renamed");
+    assert.deepEqual(s.entries(), order.map(task => ({ task, text: "done", hash: { u, t }[task] })), to);
+  }
+  // Or both in one commit, whichever was written first.
+  for (const [first, second] of [[["t", TASK], ["u", OTHER]], [["u", OTHER], ["t", TASK]]]) {
+    const s = releasedWith({ [TASK]: "# t\n" });
+    const hashes = {};
+    for (const [task, file] of [first, second]) {
+      s.write(file, taskFile(task, readRecord("done")));
+      hashes[task] = s.at(task);
+    }
+    s.git(`mv ${TASK} tasks/7-t.md`);
+    s.git(`mv ${OTHER} tasks/8-u.md`);
+    s.commit("renamed");
+    assert.deepEqual(s.entries(), ["t", "u"].map(task => ({ task, text: "done", hash: hashes[task] })), `${first[0]} first`);
+  }
+  // Or one in the commit that writes the other.
+  r = releasedWith({ [TASK]: "# t\n" });
+  r.write(TASK, taskFile("t", readRecord("done")));
+  hash = r.at("first-task");
+  r.git(`mv ${TASK} tasks/7-t.md`);
+  r.write("tasks/8-u.md", taskFile("u", readRecord("done")));
+  const both = r.at("renamed-and-written");
+  assert.deepEqual(r.entries(), [{ task: "t", text: "done", hash }, { task: "u", text: "done", hash: both }]);
+  // Or in the merge that brings the two together.
+  r = releasedWith({ [TASK]: "# t\n" });
+  r.write(OTHER, taskFile("u", readRecord("done")));
+  hash = r.at("on-the-branch");
+  r.git("checkout -q main");
+  r.write(TASK, taskFile("t", readRecord("done")));
+  const onMain = r.at("on-main");
+  r.git("merge -q --no-commit --no-ff feature");
+  r.git(`mv ${TASK} tasks/7-t.md`);
+  r.commit("merge");
+  assert.deepEqual(r.entries(), [{ task: "u", text: "done", hash }, { task: "t", text: "done", hash: onMain }]);
+  // A task file renamed before the release: the commit that wrote the record, not the rename.
+  r = releasedWith({ [TASK]: "# t\n" });
+  r.write(TASK, taskFile("t", readRecord("the work")));
+  hash = r.at("written");
+  r.git(`mv ${TASK} ${OTHER}`);
+  r.commit("renamed");
+  assert.deepEqual(r.entries(), [{ task: "t", text: "the work", hash }]);
+});
+
+test("a released record removed and added back is not printed; one the last release lacked is", () => {
+  const r = releasedWith({ [TASK]: taskFile("t", readRecord("the work")) });
+  r.write(TASK, "# t\n");
+  r.commit("removed");
+  assert.deepEqual(r.texts(), []);
+  r.write(TASK, taskFile("t", readRecord("the work")));
+  r.commit("back");
+  assert.deepEqual(r.texts(), []);
+  // A release made while the record was gone, and the record back after it.
+  r.write(TASK, "# t\n");
+  r.commit("removed-again");
+  r.git("tag -f v1");
+  r.write(TASK, taskFile("t", readRecord("the work")));
+  r.commit("back-again");
+  assert.deepEqual(r.texts(), ["the work"]);
+});
+
+test("a record written by a merge names the merge; one on two branches, the first git lists", () => {
+  let r = releasedWith({ [TASK]: "# t\n" });
+  r.write("docs/b.md", "theirs\n");
+  r.commit("theirs");
+  r.git("checkout -q main");
+  r.write("docs/c.md", "ours\n");
+  r.commit("ours");
+  r.git("merge -q --no-commit --no-ff feature");
+  r.write(TASK, taskFile("t", readRecord("written in the merge")));
+  const merge = r.at("merge");
+  assert.deepEqual(r.entries(), [{ task: "t", text: "written in the merge", hash: merge }]);
+
+  r = releasedWith({ [TASK]: "# t\n" });
+  r.write(TASK, taskFile("t", readRecord("on both")));
+  const here = r.at("here");
+  r.git("checkout -q main");
+  r.write("docs/c.md", "ours\n");
+  r.write(TASK, taskFile("t", readRecord("on both")));
+  const there = r.at("there");
+  r.git("merge -q --no-ff -m merge feature");
+  const listed = r.git("rev-list --reverse --topo-order --abbrev-commit v1..HEAD").trim().split("\n");
+  const first = listed.find(c => c === here || c === there);
+  assert.deepEqual(r.entries(), [{ task: "t", text: "on both", hash: first }]);
+});
+
+// Against a parent that forked before the release, a merge gains everything the release
+// brought. It wrote none of it.
+test("a merge with a branch older than the release is not named for words the release held", () => {
+  const forked = () => {
+    const r = repo();
+    r.git("checkout -q -b older");
+    r.write("docs/b.md", "older\n");
+    r.commit("older");
+    r.git("checkout -q main");
+    r.write(TASK, taskFile("t", readRecord("done")));
+    r.commit("release");
+    r.git("tag v1");
+    return r;
+  };
+  const named = r => {
+    r.git("add -A");
+    r.git("commit -q -m written");
+    const out = execSync("node scripts/compile-changelog.mjs --dry-run --since v1", { cwd: r.dir, encoding: "utf8" });
+    return { hashes: [...out.matchAll(/Recorded in `([0-9a-f]+)`/g)].map(m => m[1]), written: r.git("rev-parse --short HEAD").trim() };
+  };
+  for (const [on, merged] of [["main", "older"], ["older", "main"]]) {
+    // The same words in another task; in two others; and again in the task that held them.
+    for (const files of [[OTHER], [OTHER, "tasks/3-v.md"], [TASK]]) {
+      const r = forked();
+      r.git(`checkout -q ${on}`);
+      r.git(`merge -q --no-ff -m merge ${merged}`);
+      for (const file of files)
+        r.write(file, taskFile("x", ...(file === TASK ? [readRecord("done")] : []), readRecord("done", "somebody else")));
+      const { hashes, written } = named(r);
+      assert.deepEqual(hashes, files.map(() => written), `${merged} into ${on}: ${files}`);
+    }
+  }
+  // A record the release had lost, brought back by the older branch: only the merge has it.
+  const r = repo();
+  r.write(TASK, taskFile("t", readRecord("done")));
+  r.commit("written");
+  r.git("branch older");
+  r.write(TASK, "# t\n");
+  r.commit("lost");
+  r.git("tag v1");
+  r.git("checkout -q older");
+  r.write("docs/b.md", "older\n");
+  r.commit("older");
+  r.git("checkout -q main");
+  r.git("merge -q --no-commit --no-ff older");
+  r.git("checkout older -- tasks/1-t.md");
+  r.commit("merge");
+  const out = execSync("node scripts/compile-changelog.mjs --dry-run --since v1", { cwd: r.dir, encoding: "utf8" });
+  assert.match(out, new RegExp(`^done\n\nRecorded in .${r.git("rev-parse --short HEAD").trim()}`, "m"));
+});
+
+test("the compiler reads the task files rules.task matches, under tasks/ alone", () => {
+  const a = TEN_WORDS, like = a.replace("ten", "eleven");
+  const withTask = task => ({ ...FIXTURE, rules: { ...FIXTURE.rules, task } });
+  // tasks/notes.md is not a task file here: its record is not printed, and the one it lost
+  // is not what the new record corrects.
+  let r = releasedWith({ "tasks/notes.md": taskFile("n", readRecord(a)) }, { config: withTask("^tasks/\\d[^/]*\\.md$") });
+  r.write("tasks/notes.md", taskFile("n", readRecord("a note")));
+  r.write(TASK, taskFile("t", readRecord(like)));
+  r.commit("work");
+  assert.deepEqual(r.texts(), [like]);
+  // A file outside tasks/ is not read, whatever the pattern matches.
+  r = releasedWith({ [TASK]: "# t\n" }, { config: withTask("\\.md$") });
+  r.write("notes/1-n.md", taskFile("n", readRecord("a note")));
+  r.write(TASK, taskFile("t", readRecord("the work")));
+  r.commit("work");
+  assert.deepEqual(r.texts(), ["the work"]);
+  // With no configuration, or none for this, every file under tasks/ but tasks/_*.
+  for (const configure of [r => r.git(`rm -q ${CONFIG}`), r => r.write(CONFIG, JSON.stringify({ rules: {} })), r => r.write(CONFIG, "{}")]) {
+    r = releasedWith({ [TASK]: "# t\n" });
+    configure(r);
+    r.write("tasks/_template.md", taskFile("template", readRecord("not a record")));
+    r.write("tasks/old/README.md", taskFile("old", readRecord("in a subfolder")));
+    r.write(TASK, taskFile("t", readRecord("the work")));
+    r.commit("work");
+    assert.deepEqual(r.texts(), ["the work", "in a subfolder"]);
+  }
+});
+
+test("a rules.task that is not a string, or will not compile, stops the changelog compiler by name", () => {
+  const { write, compiler } = releasedWith({ [TASK]: "# t\n" });
+  for (const task of ["^tasks/(", 5, null, ["^tasks/"]]) {
+    write(CONFIG, JSON.stringify({ ...FIXTURE, rules: { ...FIXTURE.rules, task } }));
+    const result = compiler();
+    assert.equal(result.status, 1, JSON.stringify(task));
+    assert.match(result.stderr, /unities\.json: rules\.task /);
+    assert.doesNotMatch(result.stderr, /\n\s+at /);
+  }
 });
 
 // ---- adapted staging: commits and turns warn ----
@@ -1804,6 +2230,29 @@ test("source with a corrected merged record and no new one is refused as no reco
     r.write(TASK, `# t\n\n${corrected}`);
     passesEverywhere(everyMode(r), `${label} alone`);
   }
+});
+
+// The Reviewed by line is no part of the likeness: a short merged record replaced by an
+// unlike one is a new record, however long the line they share.
+test("a short record that shares only its Reviewed by line with the one it replaces is the scene's record", () => {
+  const reader = "Reviewed by: a reader that had not seen the work, given the staged diff and this file";
+  const scene = written => {
+    const r = onBranch(`# t\n\n## What was done\n\nold work here\n\n${reader}\n`);
+    r.write(SOURCE, "changed\n");
+    r.write(TEST, "test\n");
+    r.write(DOC, "documented\n");
+    r.write(TASK, `# t\n\n## What was done\n\n${written}\n\n${reader}\n`);
+    return everyMode(r);
+  };
+  passesEverywhere(scene("something else"), "a new record");
+  refusedEverywhere(scene("old work there"), "a correction, and no record");
+  // A record with no words but that line, the line rewritten, is still the one it was.
+  const r = onBranch("# t\n\n## What was done, nothing\n\nReviewed by: a\n");
+  r.write(SOURCE, "changed\n");
+  r.write(TEST, "test\n");
+  r.write(DOC, "documented\n");
+  r.write(TASK, "# t\n\n## What was done, nothing\n\nReviewed by: somebody else entirely\n");
+  refusedEverywhere(everyMode(r), "a wordless correction, and no record");
 });
 
 test("trailing spaces or tabs, removed or added, do not make an older record the scene's", () => {

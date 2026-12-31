@@ -83,36 +83,41 @@ a correction never reaches the changelog as a record of its own.
 
 **Acceptance**
 
-- [ ] the assignee: decisions in this file record where the one definition lives and what the compiler does over several commits, each as the developer ruled or as Claude chose and says so; the decision on several commits holds to the promise, and to the box below on a record corrected in a later commit
-- [ ] the assignee: a decision in this file says, of a record corrected in steps until it is less than half like the merged original, and of a record moved word for word into another task file, each on its own: either the compiler and the gate agree on it and a test shows that, or the case is left unchecked and the decision says the promise does not reach it
-- [ ] a script: a test in which one commit removes record A from a task file and writes an unlike record B there → B is in the compiler's `--dry-run` output, once, and the gate asks B for its `Reviewed by:` line
-- [ ] a script: a test in which one commit removes A from one task file and writes a correction of it, at least half alike, into another → the gate and the compiler give the same answer, and no entry is printed that the gate took for a correction
-- [ ] a script: a test in which one commit rewrites A into A′ and adds B to the same file, A′ and B both less than half like A → the compiler prints both, and the gate asks both for a reader
-- [ ] a script: a test in which one commit corrects A into A′, at least half like A, and adds B, less than half like A → the compiler prints B and not A′, and the gate asks B alone for a reader
-- [ ] a script: a test that reads the block of the gate's rule, between its two comment lines, from `check-unit.mjs` and from `compile-changelog.mjs` → its text is the same in both, and it holds `lf()`, `isRecord()`, `sectionsOf()`, `likeness()` and the function that returns the new records
-- [ ] a script: a test in which a new record has a line ending in two spaces → the compiler prints the line with them
-- [ ] a script: a test in which a record's trailing spaces change in a later commit → the compiler prints it once, and its `Recorded in` line names the commit that first held it with its trailing spaces taken off
-- [ ] a script: a test in which a record new in two task files has one copy paired with a gone record → the compiler prints the other copy once, under its own file
-- [ ] a script: tests in which `rules.task` is not a valid pattern, and in which a file outside `tasks/` that `rules.task` matches holds a record → the compiler stops with a message naming `rules.task` and exit 1 in the first, and does not read the file in the second
-- [ ] a script: a test in which the last release holds record A in two task files and `HEAD` holds A once and a record at least half like A → the compiler does not print that record
-- [ ] a script: a test in which `HEAD` holds a new record word for word in two task files → the compiler prints it once, under the first of the two in path order
-- [ ] a script: tests in which a record is committed without its `Reviewed by:` line and the line is added in a later commit, and in which a record's `Reviewed by:` line changes in a later commit → the compiler prints each once, and its `Recorded in` line names the commit that first held the rest of it as it stands
-- [ ] a script: tests of the compiler over cases that include A′ and B both at least half like A, records with the same words in a different case or punctuation, and a `Reviewed by:` line that differs → it prints, of each case, the records the gate's pairing leaves unpaired, and no other
+- [x] the assignee: decisions in this file record where the one definition lives and what the compiler does over several commits, each as the developer ruled or as Claude chose and says so; the decision on several commits holds to the promise, and to the box below on a record corrected in a later commit
+- [x] the assignee: a decision in this file says, of a record corrected in steps until it is less than half like the merged original, and of a record moved word for word into another task file, each on its own: either the compiler and the gate agree on it and a test shows that, or the case is left unchecked and the decision says the promise does not reach it
+- [x] a script: a test in which one commit removes record A from a task file and writes an unlike record B there → B is in the compiler's `--dry-run` output, once, and the gate asks B for its `Reviewed by:` line
+- [x] a script: a test in which one commit removes A from one task file and writes a correction of it, at least half alike, into another → the gate and the compiler give the same answer, and no entry is printed that the gate took for a correction
+- [x] a script: a test in which one commit rewrites A into A′ and adds B to the same file, A′ and B both less than half like A → the compiler prints both, and the gate asks both for a reader
+- [x] a script: a test in which one commit corrects A into A′, at least half like A, and adds B, less than half like A → the compiler prints B and not A′, and the gate asks B alone for a reader
+- [x] a script: a test that reads the block of the gate's rule, between its two comment lines, from `check-unit.mjs` and from `compile-changelog.mjs` → its text is the same in both, and it holds `lf()`, `isRecord()`, `sectionsOf()`, `likeness()` and the function that returns the new records
+- [x] a script: a test in which a new record has a line ending in two spaces → the compiler prints the line with them
+- [x] a script: a test in which a record's trailing spaces change in a later commit → the compiler prints it once, and its `Recorded in` line names the commit that first held it with its trailing spaces taken off
+- [x] a script: a test in which a record new in two task files has one copy paired with a gone record → the compiler prints the other copy once, under its own file
+- [x] a script: tests in which `rules.task` is not a valid pattern, and in which a file outside `tasks/` that `rules.task` matches holds a record → the compiler stops with a message naming `rules.task` and exit 1 in the first, and does not read the file in the second
+- [x] a script: a test in which the last release holds record A in two task files and `HEAD` holds A once and a record at least half like A → the compiler does not print that record
+- [x] a script: a test in which `HEAD` holds a new record word for word in two task files → the compiler prints it once under each
+- [x] a script: tests in which a record is committed without its `Reviewed by:` line and the line is added in a later commit, and in which a record's `Reviewed by:` line changes in a later commit → the compiler prints each once, and its `Recorded in` line names the commit that first held the rest of it as it stands
+- [x] a script: tests of the compiler over cases that include A′ and B both at least half like A, records with the same words in a different case or punctuation, and a `Reviewed by:` line that differs → it prints, of each case, the records the gate's pairing leaves unpaired, and no other
 - [x] a script: the gate's tests of corrections at 0.8.5 → pass unchanged with the pairing moved into its own function
 - [x] a script: a test of the gate at `--staged` during a merge whose other branch corrected a record A into A′, where the merge itself writes a record at least half like A → the gate's answer is the one 0.8.5 gives
 - [x] a script: a test of the gate in which a scene touches a file outside `tasks/` that `rules.task` matches, holding a new record with no `Reviewed by:` line → the gate refuses it, as at 0.8.5
-- [ ] a script: a test in which a record is written in a file under `tasks/` that `rules.task` does not match → the compiler does not print it and pairs nothing with it; with no `.claude/hooks/unities.json`, it reads every file under `tasks/` but `tasks/_*`, as now
-- [ ] a script: tests in which a record is appended, a record is corrected in place and is at least half like what it was, a record is moved within its own task file, and a task file is renamed with its records → the first is printed once and the other three are not printed, as now, and the gate takes none of the other three for a new record, as now
-- [ ] a script: a test in which a record is added in one commit and corrected in a later one, since the last release → the compiler prints it once, with the corrected text, and its `Recorded in` line names the commit that wrote that text
-- [ ] a script: tests in which a record is added in one commit and removed in a later one, and in which a record of the last release is removed in one commit and added back in a later one → the compiler prints neither
-- [ ] a script: a test in which a record of the last release is moved word for word into another task file → the compiler does not print it, and the gate takes it for the base's own
-- [ ] a script: a test in which a record reaches `HEAD` only through a merge commit → the compiler prints it once, and its `Recorded in` line names that merge
-- [ ] a script: a test in which two branches since the release each hold a record's printed text and both are merged → its `Recorded in` line names the one `git rev-list --reverse --topo-order` lists first
-- [ ] a script: a test in which a record added since the last release is removed in one commit and added back word for word in a later one → the compiler prints it once, and its `Recorded in` line names the commit that first held it
-- [ ] a script: a test in which a record of an earlier release, absent at the last release, is back at `HEAD` → the compiler prints it
-- [ ] the assignee: Appendix F of the runbook and `docs/SPEC.md` say what the compiler takes for a new record, and that it compares the last release with `HEAD`
-- [ ] the assignee: the runbook's first line carries a new date and 0.9.0, and `.claude-plugin/plugin.json` and both manifests carry 0.9.0
-- [ ] a script: `node --test` at the root passes with the manifest at 0.9.0
+- [x] a script: a test in which a record is written in a file under `tasks/` that `rules.task` does not match → the compiler does not print it and pairs nothing with it; with no `.claude/hooks/unities.json`, it reads every file under `tasks/` but `tasks/_*`, as now
+- [x] a script: tests in which a record is appended, a record is corrected in place and is at least half like what it was, a record is moved within its own task file, and a task file is renamed with its records → the first is printed once and the other three are not printed, as now, and the gate takes none of the other three for a new record, as now
+- [x] a script: a test in which a record is added in one commit and corrected in a later one, since the last release → the compiler prints it once, with the corrected text, and its `Recorded in` line names the commit that wrote that text
+- [x] a script: tests in which a record is added in one commit and removed in a later one, and in which a record of the last release is removed in one commit and added back in a later one → the compiler prints neither
+- [x] a script: a test in which a record of the last release is moved word for word into another task file → the compiler does not print it, and the gate takes it for the base's own
+- [x] a script: a test in which a record reaches `HEAD` only through a merge commit → the compiler prints it once, and its `Recorded in` line names that merge
+- [x] a script: a test in which two branches since the release each hold a record's printed text and both are merged → its `Recorded in` line names the one `git rev-list --reverse --topo-order` lists first
+- [x] a script: a test in which a record added since the last release is removed in one commit and added back word for word in a later one → the compiler prints it once, and its `Recorded in` line names the commit that first held it
+- [x] a script: a test in which a record of an earlier release, absent at the last release, is back at `HEAD` → the compiler prints it
+- [x] the assignee: Appendix F of the runbook and `docs/SPEC.md` say what the compiler takes for a new record, and that it compares the last release with `HEAD`
+- [x] the assignee: the runbook's first line carries a new date and 0.9.0, and `.claude-plugin/plugin.json` and both manifests carry 0.9.0
+- [x] a script: `node --test` at the root passes with the manifest at 0.9.0
+- [x] a script: tests in which a new record is held twice, the copies differing only in their `Reviewed by:` line → the compiler prints it once under each file that holds it, and once where one file holds both
+- [x] a script: a test in which a released record is corrected, at least half like what it was, and an unlike one is added, both short beside the `Reviewed by:` line they share → the compiler prints the new one and not the correction
+- [x] a script: a test in which a scene that changes source replaces a merged record by one that shares only its `Reviewed by:` line, and by a correction of it → the gate takes the first for the scene's record and refuses the second as no record
+- [x] a script: tests in which `unities.json` has no `rules`, and has a `rules` without `task` → the compiler reads every file under `tasks/` but `tasks/_*`
+- [x] a script: a test in which `rules.task` is not a string → the compiler stops with a message naming `rules.task` and exit 1
 
 ## Decisions
 
@@ -381,6 +386,179 @@ decision on the two scenes rules out for the first.
 acceptance box or test says what the gate does with one beyond the new record the first
 scene's test pins. A check enters the gate because something happened.
 
+### 2026-12-31 · Left unchecked: scenes since the release that change one released record, in either order
+
+**Decision** — Claude's, answering the review item on D171's order of scenes; the
+developer has not ruled on it. It restates D171 with the cases that item found. None of
+them changes the gate, or the base it judges a scene against. The gate judges each
+scene against that scene's base and the compiler judges `HEAD` against the last release,
+so where more than one scene since the release bears on the same released record A, the two
+can part. Five such cases are known. Below, B is a record at least half like A.
+- A is corrected over several scenes, each at least half like the one before and the last
+  less than half like A: the gate took each for a correction and asked no reader; the
+  compiler prints the last as new.
+- A is removed in one scene and B written in a later one: the gate asked a reader for B;
+  the compiler pairs B with A and does not print it.
+- B is written in one scene and A removed in a later one: the same.
+- A is corrected into A′ in one scene and B, more like A than A′ is, written in a later
+  one: the gate asked a reader for B and none for A′; the compiler pairs B with A, so it
+  prints A′ and leaves B out.
+- B is written in one scene and A corrected into A′, less like A than B is, in a later
+  one: the same.
+The promise does not reach these five: a record no reader was asked for can be printed as
+new, a reviewed record can be left out of the changelog, and a correction can be printed
+as a record. No test shows them. Within one scene, and where that scene's base is the last
+release, the two agree, and tests show it.
+**Rejected** — Having the gate compare each scene with the last release as well: a second
+base for every scene. Walking the commits to carry each record's pairing forward: the walk
+D164 replaced, with the cases of `## Context` it got wrong.
+**Why** — In every one of the five, two or more scenes bear on one released record, and
+only the state each scene left could tell the compiler what the gate saw. None is known to
+have happened in a release. A check enters the gate because something happened.
+Supersedes: D171
+
+### 2026-12-31 · Each task has its own entry for a new record, though another holds the same words
+
+**Decision** — Ruled by the developer on 2026-12-31, on a question Claude put after the
+design reader's finding: "One entry per task". A new record that two task files hold is
+printed under each. Within one task file the same printed text is printed once, two records
+there that differ only in their `Reviewed by:` line among them; that, and what follows, are
+Claude's. The printed text is a record without its heading, its `Reviewed by:` line, the
+trailing spaces of its lines and the blank lines at its ends. Where two tasks print the same
+text, each entry names the first commit that wrote it in that task's file, under the name
+the file had then. D166's account of a copy
+paired with a gone record stands: the other copy is printed under its own file. The
+acceptance box on a record held in two files is changed to match.
+**Rejected** — One entry, under the first of the files in path order (D166, Claude's).
+**Why** — The compiler cannot tell a copy from two tasks that closed with the same words, and
+every finished task of a migration may close with "Done before adoption; no record.": all
+but one would be missing from the changelog. A record copied by hand appears twice instead.
+Supersedes: D166
+
+### 2026-12-31 · The closing line names the first commit that wrote the text, not the first that held it
+
+**Decision** — Claude's, on a finding of this scene's cold reader; it narrows the letter of
+D165 to its reason and the developer has not ruled on it. An entry names the first commit
+since the release, in D165's order, whose task files hold the printed text more times than
+each of its parents' do, so a merge is named only for what it wrote itself. Where no
+commit since the release wrote it, because the merge of an older branch brought back a
+record the release had lost, it names that merge. Where two tasks print the same text, the
+same is asked of each task's own file (the decision on that, above), which is followed
+through git's renames. In every case the acceptance boxes
+name, this is the commit D165's letter gives.
+**Rejected** — The first commit whose tree holds the text: where the release held the same
+words, that is the first commit after the release, whatever it did. Reading each commit's
+`tasks/` tree for it: two processes a commit, 32 seconds over 2,000 commits by the cold
+reader's measure, where 0.8.5 took 0.6.
+**Why** — D165: "The line points a reader at where the words they read were written."
+
+### 2026-12-31 · Left as it is, by the developer: five cases in which an entry names another task's commit
+
+**Decision** — Ruled by the developer on 2026-12-31, on the fourth cold reader's finding
+("Leave and commit"). What is printed is right in all five; the commit named is not that of
+the entry's own record:
+- a task file is renamed, and a new task at its old name records the same words;
+- two task files with the same words swap names in one commit;
+- a file is renamed in a commit that changes it too much for git to call it a rename, and
+  another task prints the same words;
+- a task's words are rewritten, and another task records the first words later;
+- a released record is corrected in one task, and another records the corrected words later.
+The decisions on each task's own entry and on the closing line do not reach these.
+**Rejected** — Following a record from file to file through every commit.
+**Why** — The cases were constructed by a reader and none is known to have happened. Only the
+hash in the closing line is wrong. The fourth is the likeliest, in a migration spread over
+several commits.
+
+### 2026-12-31 · The compiler no longer reads each commit against its parent to find what is new
+
+**Decision** — D164 replaced the way of reading that D107 describes, and did not say so.
+D107 is superseded: the compiler counts no records gained by a commit, and it takes the
+gate's half-the-words rule, which D107 rejected. What D107 says beside that stands: the
+compiler reads no diff text, it prints file names unquoted, and the gate's release check
+reads its diff with D97's flags.
+**Rejected** — Leaving D107 listed as in force beside D164.
+**Why** — A listed decision is reopened by an entry that supersedes it.
+Supersedes: D107
+
+### 2026-12-31 · Two faults the design reader found already there are left to their own task
+
+**Decision** — Claude's. With no release tag the first commit counts as the release, so a
+record in it is in no changelog; and where a `Reviewed by:` line wraps, only its first line
+is left out of the entry and the rest is printed. Both are as they were at 0.8.5 and
+neither is changed here.
+**Rejected** — Mending them in this scene.
+**Why** — `## Context` asks for neither, and each changes what a changelog prints.
+
+### 2026-12-31 · A `rules.task` that is not a string stops the compiler; one that is absent does not
+
+**Decision** — Claude's, answering the review item on D170. Where `unities.json` has no
+`rules.task`, whether it has no `rules` or a `rules` without that key, the compiler reads
+every file under `tasks/` but `tasks/_*`, as with no `unities.json`. A `rules.task` that is
+there and is not a string stops it with exit 1 and a message naming `rules.task`, as one
+that will not compile does.
+**Rejected** — Stopping where the key is absent, as the gate does: D170 keeps the files
+read today. Handing whatever is there to `RegExp`, which takes a number.
+**Why** — The gate refuses the same value by the same name.
+
+### 2026-12-31 · A record that repeats a released one word for word is not printed
+
+**Decision** — This follows from D164, which has a record the release held word for word
+as old; it is said here because a test of 0.8.5 held the other answer. That test appended
+a second "old work" after a released "old work" and expected it printed. Its case is a file
+that ended in blank lines, and it now appends "new work"; a test of its own holds that the
+repeated record is not printed.
+**Rejected** — Counting copies, so that a second copy is new: the gate takes it for the
+base's own and asks no reader for it.
+**Why** — One rule for both scripts.
+
+### 2026-12-31 · The `Reviewed by:` line is no part of the likeness, in the gate and the compiler
+
+**Decision** — Ruled by the developer on 2026-12-31, on a question Claude put after both
+readers' finding: "Stop counting it". `likeness()`, in the block both scripts hold, leaves
+out the lines that begin `Reviewed by:`, as it leaves out the heading. The gate changes with
+it, which `## Context` and D169 had ruled out, and which D174's reason for 0.9.0 says does
+not happen (the version stands). Of a changed record and one the scene no longer holds,
+both short beside the line they share, the gate may now answer "new" where it answered
+"correction", and with a line only one of them has, or that was rewritten, the
+other way. Two records with no words but that line are alike, so that one whose line is
+rewritten is still a correction, as before. The rest of D169 stands: one block, what is in
+it, who calls it and with what. So does D164; its measure is the gate's as it now is.
+**Rejected** — Leaving the measure and naming the case as a limit: with this repository's
+line, of about 21 words, a new record of 12 words was left out of the changelog and the
+correction of a released one printed, which is the promise failing within one scene.
+Leaving the line out in the compiler alone: two measures.
+**Why** — The line says who read the record, not what was done. A check enters the gate when
+something breaks what a task file's promise says (`CLAUDE.md`), and this did. None of the
+gate's tests of corrections changed.
+Supersedes: D169
+
+### 2026-12-31 · A task's entries stand in the order of its file
+
+**Decision** — Claude's. Under a task's heading the entries stand as the records do in the
+file at `HEAD`, where 0.8.5 had them in the order of their commits. The tasks are in path
+order, as before.
+**Rejected** — The order of the commits the closing lines name: a record corrected late
+would move below the ones written after it.
+**Why** — The compiler reads two states, and the file's order is the one they hold. A
+record is appended, so the two orders are the same for most files.
+
+### 2026-12-31 · The raw text is cut where the block cuts, in `parse()`
+
+**Decision** — Claude's. D169 has the compiler's `records()` stay, to keep each record's raw
+text. A function in its place, `parse()`, gives a file's sections by the block's
+`sectionsOf()` and the raw text of each, cut at the same headings.
+**Rejected** — `records()` as it was: it cut also after a lone CR or a U+2028 inside a line,
+where the block does not, so a record the block returned could have had no raw text.
+**Why** — Every record the block returns must be found again to be printed.
+
+### 2026-12-31 · With no commit since the release, nothing is new
+
+**Decision** — Claude's. Where `HEAD` is the release given, or older than it, the compiler
+prints that there are no task records, as it did.
+**Rejected** — Comparing the two states all the same: with an older `HEAD`, a record
+removed on the way to the release would be printed, and no commit could be named for it.
+**Why** — There is nothing to release.
+
 ## Review · 2026-12-22
 
 By the first cold reader, on the staged scene that recorded the developer's rulings. It
@@ -613,8 +791,8 @@ brings an `lf()` the compiler already declares, and nothing said whether the com
 
 - [x] a `--staged` merge whose other branch brings task records, with a record the merge itself writes → the gate's answer is the 0.8.5 one, D169 says what the block is given as the scene's changed records, and a box tests it
 - [x] a touched file outside `tasks/` that `rules.task` matches, holding a new record with no `Reviewed by:` line → the gate refuses it as at 0.8.5, and a box tests it
-- [ ] the compiler's `lf` → D169 says it is replaced by the block's
-- [ ] the raw text the compiler prints for a record the block returns → D169 says how it is found
+- [x] the compiler's `lf` → D169 says it is replaced by the block's
+- [x] the raw text the compiler prints for a record the block returns → D169 says how it is found
 - [x] every other scene → the gate's answer unchanged
 
 **Not asked** — any change to what the gate refuses; a new configuration key; a flag on the gate.
@@ -629,11 +807,11 @@ reviewed B. Open, to be answered by the scene that builds this task.
 
 **Done when**
 
-- [ ] B written in one scene, A removed in a later one → D171 leaves it unchecked and says the promise does not reach it, or a box tests it
-- [ ] B written in one scene, A corrected into A′ less like A than B in a later one → the same
-- [ ] the three cases D171 names → stay left unchecked
-- [ ] D171's Why → describes every case it leaves unchecked
-- [ ] the same cases within one scene → unchanged
+- [x] B written in one scene, A removed in a later one → D171 leaves it unchecked and says the promise does not reach it, or a box tests it
+- [x] B written in one scene, A corrected into A′ less like A than B in a later one → the same
+- [x] the three cases D171 names → stay left unchecked
+- [x] D171's Why → describes every case it leaves unchecked
+- [x] the same cases within one scene → unchanged
 
 **Not asked** — a second base for the gate; any change to what the gate refuses.
 
@@ -645,8 +823,8 @@ Open, to be answered by the scene that builds this task.
 
 **Done when**
 
-- [ ] a new record in two task files, differing only in its `Reviewed by:` line → a decision says whether it is printed once, and a box tests it
-- [ ] copies the same with their `Reviewed by:` lines → printed once, as the box on it has it
+- [x] a new record in two task files, differing only in its `Reviewed by:` line → a decision says whether it is printed once, and a box tests it
+- [x] copies the same with their `Reviewed by:` lines → printed as the box on it has it (once under each file, by the ruling of 2026-12-31)
 
 **Not asked** — a change to the gate's measure.
 
@@ -658,9 +836,9 @@ a string. Open, to be answered by the scene that builds this task.
 
 **Done when**
 
-- [ ] a `unities.json` without `rules.task` → the compiler reads every file under `tasks/` but `tasks/_*`, and a box tests it
-- [ ] a `rules.task` that is not a string → a decision says what the compiler does, and a box tests it
-- [ ] no `unities.json`, and an invalid pattern → as their boxes have it
+- [x] a `unities.json` without `rules.task` → the compiler reads every file under `tasks/` but `tasks/_*`, and a box tests it
+- [x] a `rules.task` that is not a string → a decision says what the compiler does, and a box tests it
+- [x] no `unities.json`, and an invalid pattern → as their boxes have it
 
 **Not asked** — a new configuration key.
 
@@ -861,3 +1039,372 @@ correction of it is not paired with what it corrects.
 - [x] every case under `tasks/` → unchanged
 
 **Not asked** — a new configuration key; a change to the block; a change to what the compiler reads.
+
+## Review · 2026-12-31
+
+By the second scene's two readers, on the scene as first staged. The cold reader found
+every open line of the four review items left for this scene to hold but three, each only
+for its "a box tests it", and every acceptance box but the one on `node --test`. The first
+eight items are the cold reader's; the design reader found the second too.
+
+### The compiler took 32 seconds on a 2,000-commit history, where 0.8.5 took 0.6
+
+**Found** — It started two git processes for each different `tasks/` tree to find each
+entry's commit, which undid a ticked line of
+`tasks/a-record-inserted-above-another-compiles-empty.md`.
+
+**Done when**
+
+- [x] a 2,000-commit history with a record in each commit → compiled in a time of the same order as 0.8.5's
+- [x] the same history → the output is what it was
+- [x] the commit each `Recorded in` line names, in every case the boxes test → unchanged
+
+**Not asked** — caching between runs; a new dependency; a change to the block.
+
+### The `Reviewed by:` line, which is not printed, can decide what is printed
+
+**Found** — The rule counts the line's words, so between records short beside their lines
+the lines decide. With this repository's own line, of about 21 words: the release holds a
+record of 15 words, one commit corrects it by adding 29 and adds an unlike record of 12 in
+another file; the compiler prints the correction and not the new record, where 0.8.5 printed
+the new record. Both halves of the promise fail, in one scene whose base is the release. And
+a released "done" whose line alone is rewritten at length is printed again. The decision on
+records of a few words understates it, and `docs/SPEC.md` does not name it.
+
+**Done when**
+
+- [x] a released record corrected, at least half like what it was, and an unlike record added, both short beside their lines → the new one is printed and the correction is not
+- [x] a released record that grew until less than half of it is what it was → new, by the rule, and printed
+- [x] a released record whose `Reviewed by:` line alone is rewritten → not printed
+- [x] records long beside their lines → paired as now
+- [x] the block's text → the same in both scripts
+
+**Not asked** — a second measure in the compiler alone.
+
+### D107 stood in force and described the compiler this change removes
+
+**Found** — D164 replaced it with no `Supersedes:` line.
+
+**Done when**
+
+- [x] D107's account of the compiler → superseded by an entry that says so
+- [x] D97's diff flags for the gate's release check → still read as in force
+
+**Not asked** — an edit to a merged decision.
+
+### Four statements in the docs were not true of the new compiler
+
+**Found** — Why a renamed task file is harmless, in `tasks/README.md` and Appendix D; that a
+file deleted after its release changes nothing in the changelog, in §4.11; that a correction
+is counted against its own words, in Appendix F; that the compiler reads the record from
+history, in the spec's *Stack*.
+
+**Done when**
+
+- [x] `tasks/README.md` and Appendix D → give a reason true of the compiler as it is
+- [x] §4.11 → does not say that a deletion after the release changes nothing
+- [x] Appendix F → says the share is of the longer record
+- [x] the git row in `docs/SPEC.md` → says what the compiler reads
+
+**Not asked** — a change to the essay.
+
+### Three review lines asked for a box, and no box was added
+
+**Found** — The first line of the item on D166 and the first two of the item on D170.
+
+**Done when**
+
+- [x] copies that differ only in their `Reviewed by:` line; no `rules.task`; one that is not a string → each has an acceptance box
+
+**Not asked** — a change to the compiler.
+
+### The closing line could name a commit that did not write the words
+
+**Found** — Where the release held the same words under another `Reviewed by:` line, the
+entry named the first commit after the release.
+
+**Done when**
+
+- [x] a new record whose words the release held → names the commit that wrote the new record, and a test shows it
+- [x] a released record whose line alone is rewritten → is no longer new, by the ruling on the line, and has no entry
+- [x] every case the boxes on the `Recorded in` line test → unchanged
+
+**Not asked** — following a record back through its corrections.
+
+### The box on `node --test` at the root was ticked on another run
+
+**Found** — The record reported the tests run in ten processes.
+
+**Done when**
+
+- [x] `node --test` at the root, on the scene as it is committed → passes, the record gives its counts, and the box is ticked on that run
+
+**Not asked** — a change to the tests.
+
+### The sizes the record gave for the cut output did not repeat
+
+**Found** — They vary from run to run, for both versions.
+
+**Done when**
+
+- [x] the record → says so, and that the fault was there before
+
+**Not asked** — a fix to the output in this scene.
+
+### Two tasks whose new records have the same words become one entry
+
+**Found** — By the design reader. The compiler cannot tell a copy from two tasks that each
+closed with the same words, as every finished task of a migration does ("Done before
+adoption; no record.", runbook 5.1): only the first task is in the changelog. 0.8.5 printed
+each.
+
+**Done when**
+
+- [x] two task files each gaining a new record with the same words → each has its entry, and names the commit that wrote it there
+- [x] the same new record twice in one file → one entry
+- [x] a copy of a record the last release held → not printed
+
+**Not asked** — telling which of two is the copy; a new key.
+
+## Review · 2026-12-31 · the fixes
+
+By the second cold reader and the second design reader, on the scene with the items above
+answered. The cold reader found every open line above to hold but the first of the item on
+the closing line, and left out the two on `node --test`. The boxes it found to hold are
+ticked, but for those on the commit an entry names and on the time, whose code changed after
+it read. The last item is the design reader's.
+
+### A merge from a branch older than the release was named as the commit that wrote the words
+
+**Found** — A merge was taken to have written what it holds more often than any one parent
+does, and against a parent that forked before the release it holds every released record
+more often. So a new record with the words of a released one named the merge.
+
+**Done when**
+
+- [x] the release holds the words, a branch older than the release is merged, and a later commit writes a new record with those words in another task → its entry names that later commit
+- [x] the same with the released branch merged into the older one → the same
+- [x] the same where two tasks each gain the words, or the task that held them released gains a second such record → each entry names the commit that wrote it there
+- [x] a record written in the merge itself, held by none of its parents → names the merge
+- [x] a record on two branches since the release → names the one git lists first
+- [x] a 2,000-commit history → compiled in a time of the same order as 0.8.5's
+- [x] D192, Appendix F and `docs/SPEC.md` → say what the compiler does
+
+**Not asked** — following a record back through its corrections; a change to the block or to which records are printed.
+
+### The docs said the compiler reads one per-repo value, and that it never reads the work tree
+
+**Found** — Runbook §4.5 and Appendix F called `changelog.recorded` its one value, and it
+reads `rules.task`; a task's title is read from the work tree.
+
+**Done when**
+
+- [x] §4.5 and Appendix F → do not call `changelog.recorded` the only value
+- [x] Appendix F and `docs/SPEC.md` → claim no more of the work tree than is true of the titles
+- [x] what `changelog.recorded` does, and Appendix A on it → unchanged
+
+**Not asked** — a new configuration key; a change to where the title is read.
+
+### The record miscounted the changes to the 0.8.5 test
+
+**Found** — Four cases were changed and it said three, with a reason that did not fit the
+fourth, "the last record corrected, gaining words".
+
+**Done when**
+
+- [x] the fourth case → is as it was at 0.8.5
+- [x] the record → gives three cases and a reason true of each
+
+**Not asked** — any change to the compiler.
+
+### Of two tasks with the same words, one renamed afterwards named the other's commit
+
+**Found** — Each entry looked its commit up by its file's present name.
+
+**Done when**
+
+- [x] two tasks record the same words in two commits, and either one's file is then renamed → each entry names the commit that wrote its own record
+- [x] one task's record, its file renamed, no other with the same words → names the commit that wrote it
+- [x] two tasks with the same words and no rename → each names its own commit
+- [x] which records are printed, and under which task → unchanged
+
+**Not asked** — a new key; following a record moved by hand between files that both still exist.
+
+## Review · 2026-12-31 · the second fixes
+
+By the third cold reader and the third design reader, on the scene with the items above
+answered. The cold reader found every open line above to hold but the last of the item on
+a merge, and left out the two on `node --test`. Those on the commit an entry names and on
+the time are open again, since that code changed after it read. The last item is the design
+reader's; two more of its findings are answered by D196 (a second task that closes with a
+released record's exact words, `Reviewed by:` line and all, is not printed) and by D190 (a
+record like one an earlier scene removed).
+
+### Several renames in one commit, or a rename in the commit that writes the same words, named the wrong commit
+
+**Found** — A renamed file was found by which file of the commit had lost the words, so two
+renamed at once were not told apart, and a rename beside a new record with the same words
+was taken for the writing.
+
+**Done when**
+
+- [x] two tasks record the same words in two commits, and one later commit renames both files → each entry names the commit that wrote its own record, whichever was written first
+- [x] a commit renames one task's file and writes the same words in another task → the renamed task names the commit that wrote its record, the other names this commit
+- [x] two branches each write the words in a task of their own, and the merge itself renames one of the files → each entry names the commit that wrote its own record
+- [x] one file renamed in a commit of its own, or on a branch then merged → names its own commit
+- [x] which records are printed, and under which task → unchanged
+- [x] a 2,000-commit history → compiled in a time of the same order as 0.8.5's
+
+**Not asked** — following a record moved by hand between files that both still exist; a change to the block.
+
+### D190 said that what the gate refuses is unchanged, and this scene changes it
+
+**Found** — D197, in the same diff, changes it, and named neither D190 nor D174's reason.
+
+**Done when**
+
+- [x] D190 → does not say that this scene leaves what the gate refuses unchanged
+- [x] D197 → names D174's reason among what no longer holds
+- [x] D190's five cases, and 0.9.0 → unchanged
+
+**Not asked** — an edit to D174.
+
+### Appendix F, the spec and D192 gave one commit for a text that two tasks hold
+
+**Found** — Only D191 said that each entry names the commit that wrote the words in its own
+task's file.
+
+**Done when**
+
+- [x] two tasks that print the same words → Appendix F, `docs/SPEC.md` and D192 say each entry names the commit that wrote them in its own file
+- [x] a text only one task prints, a corrected record, and a merge → described as they were
+
+**Not asked** — a change to the compiler.
+
+### A record with no words but its `Reviewed by:` line could not be corrected
+
+**Found** — With the line not counted such a record had no words, and was not like even
+itself: its line rewritten, the changelog printed an empty entry and the gate took it for
+the scene's record. This scene brought it in; at 0.8.6 the line's own words paired it.
+
+**Done when**
+
+- [x] a released record of a heading and that line alone, the line rewritten → the compiler prints nothing
+- [x] the same beside a source change → the gate refuses the scene as no record
+- [x] a wordless record beside one with words → not alike
+- [x] the block → the same text in both scripts
+
+**Not asked** — refusing wordless records; a change to the half.
+
+## Review · 2026-12-31 · the fourth reading
+
+By the fourth cold reader and the fourth design reader, on the scene with every item above
+answered. The cold reader found every open line above to hold, and every ticked acceptance
+box; the two on `node --test` are ticked on the run the record gives. This was the third
+reading of fixes, so the fixing stopped here and the two items below went to the developer.
+The design reader's one finding of this change is the second case of D190.
+
+### An entry can still name another task's commit when the same words stood elsewhere
+
+**Found** — Cases the reader constructed and calls unlikely; only the commit named is wrong,
+not what is printed. A file is renamed and a new task at its old name records the same
+words; two files with the same words swap names in one commit; a file is renamed in a commit
+that changes it too much for git to call it a rename, another task printing the same words;
+a task's words are rewritten and another task records the first words later, or a correction
+in one task has the words another records later: the only entry names the first task's commit.
+
+**Done when**
+
+- [ ] each of the five cases → the entry names the commit that wrote its own record, or a decision leaves the case and says so
+- [ ] renames as the tests have them, a record corrected, and a merge → unchanged
+- [ ] which records are printed, and under which task → unchanged
+
+**Not asked** — a change to the block; a new key; more git processes for each commit.
+
+### The record's list of runbook changes leaves out §4.7 and §4.5
+
+**Found** — §4.7 now says that the heading and the `Reviewed by:` line are left out of the
+half, and §4.5 no longer calls `changelog.recorded` the one per-repo value.
+
+**Done when**
+
+- [ ] the record's account of the runbook → names both
+- [ ] the runbook's text → unchanged
+
+**Not asked** — any change to the scripts or to the runbook.
+
+## What was done
+
+2026-12-31, version 0.9.0: the second of the two scenes. Claude did the work, on the
+developer's word in chat ("start the next task").
+
+`compile-changelog.mjs` compares two states, the last release and `HEAD`, where it walked
+the commits between them. It reads the task files of each from git, keeps the records of
+`HEAD` that the release did not hold word for word, and gives them with both states'
+sections to `newRecords()`, in the gate's block, copied in between the same two comment
+lines with the same text. What the block returns is printed under its task file, once for
+each printed text there, from the raw text at `HEAD`. Its own `lf`, `words()`, `likeness()`,
+`records()` and pairing are gone, and so is the code that followed a renamed file's
+records: a record that changed files is the same record.
+
+The commit an entry names is the first, in `git rev-list --reverse --topo-order`, that wrote
+the printed text, under whatever name the file had then (decision of today). One `git
+diff-tree`, with git's rename detection, lists the task files every commit
+changed against each parent, and one `git cat-file` reads their versions.
+
+Which files are task files comes from `rules.task` in `unities.json`, under `tasks/`
+alone; one that is not a string or will not compile stops the compiler, naming it. The
+configuration is therefore read before the records, where it was read after them.
+
+On the first readers' findings the developer ruled two points (decisions of today). In the
+block, in both scripts, `likeness()` no longer counts the `Reviewed by:` line, and takes two
+records with no other words for alike; that is the one change to `check-unit.mjs`, and it changes what the gate takes for a correction between
+records short beside that line. And a new record two tasks hold is printed under each, where
+it was printed once.
+
+`check-unit.test.mjs` has twelve new tests of the compiler and one of the gate, over the cases of the acceptance
+boxes and of the four review items left for this scene. Where the case is one commit, most
+also ask the gate, whose request for a reader names the file of each record it takes for
+new. The 0.8.5 test of where in a file a record is written has three of its cases
+rewritten: one repeated a released record, which is old (decision of today), and two
+corrected "old work" to "old work, corrected", which shares one word of three.
+
+The runbook: its first line carries 2026-12-31 and 0.9.0; Appendix F says what the compiler
+takes for a new record and that it compares the last release with `HEAD`; Appendix A adds
+`rules.task` to what the compiler refuses; and §4.11's sentence that deleting a task file
+cannot lose its changelog entries, true of the walk, says what is true now: a task file
+deleted, or moved where `rules.task` does not match it, before its records were released
+takes them out of the changelog. Appendix D and `tasks/README.md` give the reason a task
+file may be renamed as it is now. §4.7 says that the heading and the `Reviewed by:` line are
+left out of the half, and §4.5 no longer calls `changelog.recorded` the one per-repo value. `docs/SPEC.md` says the same of the compiler, names the
+cases left unchecked in its list of what the plugin does not do, dates that list 0.9.0, and
+says what 0.9.0 marks. `.claude-plugin/plugin.json` and both manifests carry 0.9.0, and the
+planted copies here are the masters.
+
+Run on this repository since `v0.5.5`, 70 commits, with `--dry-run`, the output differs from
+0.8.5's compiler's in two entries of the whole changelog, each a record corrected in a later
+commit: each now has the corrected text and names the commit that corrected it. On a
+throwaway history of 2,000 commits, each adding a task file with a record, it takes 0.41
+seconds where 0.8.5's takes 0.58, and the two changelogs are identical.
+
+Tests: the 140 tests of the master file, 127 at 0.8.6 and the thirteen new ones, run in
+twelve processes at once, each test once: 140 pass, 0 fail. And `node --test` at the root,
+plain, on the scene as the fourth reader read it: 140 tests, 140 pass, 0 fail.
+
+Seen and not touched: a `--since` git does not know, or two first commits and no tag, stops
+the compiler with a stack trace, as at 0.8.5 (the second design reader's). And started with its output in a pipe, the compiler ends before a long
+`--dry-run` is written out, and the output is cut (on macOS, a changelog of 150 KiB, at a
+size that varies from run to run, 64 KiB at the least; 0.8.5's compiler the same). The gate reads it through a pipe, so it would refuse a
+release pull request whose changelog is that long. It was so before this scene, and is not
+this task's.
+
+Every acceptance box is ticked, on those tests and, for the four that are the assignee's,
+on reading the decisions, the runbook and the spec.
+
+Four pairs of readers read the scene, each pair new to it. After the fourth, the developer
+ordered the commit with no further reading. No reader has seen the ticks and the notes of
+the fourth reading, the decision on the five cases an entry misnames, or the sentence on
+§4.7 and §4.5 above; the five lines of the two items they answer are left open for that
+reason.
+
+Reviewed by: four cold readers in turn (read-only subagents that had not seen the work), each given the staged diff and this file

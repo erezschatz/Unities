@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // Copyright (c) 2026 Erez Schatz, https://github.com/erezschatz/unities. SPDX-License-Identifier: MIT
 // compile-changelog <version> [--since <ref>] [--dry-run]
-// The only writer CHANGELOG.md has. Reads "## What was done" sections added to tasks/
-// since the last release and prepends them under a version heading.
+// The only writer CHANGELOG.md has. Compares the "## What was done" sections of the task
+// files at the last release with those at HEAD, and prepends the new ones under a version
+// heading. What a correction is, and so what is new, is the gate's rule (below).
 import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 
@@ -14,167 +15,283 @@ if (!version && !dry) { console.error("usage: compile-changelog <version> [--sin
 
 // git is started by name with a list of arguments, never through a shell: under Deno a
 // shell is one more program to allow, and allowing it allows any program. The buffer is
-// large because the log of a long-unreleased history is long.
+// large because the task files of a long-lived repository are, together.
 // core.quotePath, on by default, prints a file name with a non-ASCII character quoted
 // and escaped; off, it is printed as it is.
-const git = args => {
-  const result = spawnSync("git", ["-c", "core.quotePath=false", ...args], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], maxBuffer: 1 << 30 });
+const run = (args, options) => {
+  const result = spawnSync("git", ["-c", "core.quotePath=false", ...args], { stdio: ["pipe", "pipe", "ignore"], maxBuffer: 1 << 30, ...options });
   if (result.error) throw result.error;
   if (result.status !== 0) throw new Error(`git ${args.join(" ")} exited ${result.status}`);
-  return result.stdout.trim();
+  return result.stdout;
 };
-// A Windows checkout commits and hands back CRLF line endings, and some editors put a
-// byte-order mark first; neither is content.
-const lf = text => text.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n");
+const git = (args, input = "") => run(args, { encoding: "utf8", input }).trim();
+const lines = text => text.split("\n").filter(Boolean);
 // Every path below, and git's own `tasks/`, is from the repository root. Started in a
 // subfolder, move there first.
 const root = git(["rev-parse", "--show-toplevel"]);
 if (root !== process.cwd()) process.chdir(root);
+
+// ---- per-repo, from the gate's configuration ----
+const CONFIG = ".claude/hooks/unities.json";
+const stop = message => { console.error(`${CONFIG}: ${message}`); process.exit(1); };
+let config = {};
+if (existsSync(CONFIG)) try { config = JSON.parse(lf(readFileSync(CONFIG, "utf8"))); }
+catch (e) { stop(`not valid JSON: ${e.message}`); }
+if (typeof config !== "object" || config === null || Array.isArray(config)) stop("must hold a JSON object");
+// The line that closes an entry; {hash} is the short hash of the commit.
+if (config.changelog?.recorded !== undefined && typeof config.changelog.recorded !== "string") stop("changelog.recorded must be a string");
+const recorded = config.changelog?.recorded || "Recorded in `{hash}`.";
+// Which files under tasks/ are task files: the gate's own pattern, so that both read the
+// same records. Without one, every file there but tasks/_*.
+let TASK = /^tasks\/(?!_)/;
+if (config.rules?.task !== undefined) {
+  if (typeof config.rules.task !== "string") stop("rules.task must be a regular expression, as a string");
+  try { TASK = new RegExp(config.rules.task); } catch (e) { stop(`rules.task is not a valid regular expression: ${e.message}`); }
+}
+
 const lastTag = () => { try { return git(["describe", "--tags", "--abbrev=0"]); } catch { return ""; } };
 const since = sinceIdx >= 0 ? argv[sinceIdx + 1] : (lastTag() || git(["rev-list", "--max-parents=0", "HEAD"]));
 
-// A commit's records are read from the task file as it and its parent hold it, not from
-// the diff between them: a diff lines a new record's heading up with an old one's, so a
-// record written above another shows its text before its heading. Reading the two
-// versions also leaves the developer's diff settings out of it.
-// Trailing spaces on a line, and a section's trailing blank lines, are not what it says:
-// the file's last section has no blank lines after it, and has some once a record is
-// appended after it. The gate reads sections the same way. Records are compared by that
-// key and compiled as they were written, so a line's two trailing spaces, a Markdown
-// line break, reach the changelog.
-const records = text => lf(text).split(/^(?=## )/m).filter(s => /^## What was done/.test(s))
-  .map(s => ({ key: s.split("\n").map(l => l.trimEnd()).join("\n").trimEnd(), text: s }));
-// Every version needed is read by one git process, as `git cat-file --batch` answers a
-// list of "<rev>:<path>" in order; a version that does not exist (a root commit's parent)
-// is answered "missing" and read as empty.
-const filesAt = specs => {
-  if (!specs.length) return [];
-  const result = spawnSync("git", ["-c", "core.quotePath=false", "cat-file", "--batch"], { input: specs.join("\n") + "\n", stdio: ["pipe", "pipe", "ignore"], maxBuffer: 1 << 30 });
-  if (result.error) throw result.error;
-  if (result.status !== 0) throw new Error(`git cat-file --batch exited ${result.status}`);
-  const out = result.stdout, texts = [];
-  let at = 0;
-  for (let i = 0; i < specs.length; i++) {
-    const end = out.indexOf(10, at);
-    const header = out.subarray(at, end).toString("utf8");
-    at = end + 1;
-    const size = /^\S+ blob (\d+)$/.exec(header)?.[1];
-    if (size === undefined) { texts.push(""); continue; }
-    texts.push(out.subarray(at, at + Number(size)).toString("utf8"));
-    at += Number(size) + 1;
-  }
-  return texts;
-};
-// A record's own words: not its heading or its Reviewed by line, which every record
-// shares, and not its punctuation, which a correction often changes.
-const words = record => record.split("\n").slice(1).filter(l => !/^Reviewed by:/.test(l))
-  .join(" ").toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
-// How alike two records are: the words they share, over the words either has. A record
-// the commit only corrected is far more like the one it was than a new record is.
-const likeness = (a, b) => {
-  const x = new Set(words(a)), y = new Set(words(b));
-  const all = new Set([...x, ...y]);
-  return all.size ? [...x].filter(w => y.has(w)).length / all.size : 1;
-};
+// ---- what is new ----
+// Two states are compared, the last release and HEAD, and not the commits between them:
+// what a record went through on the way, corrected, removed or added back, does not
+// matter, only how it stands.
+const parsed = new Map();                 // blob → its sections and records, each blob read once
+const before = taskFilesAt(since), now = taskFilesAt("HEAD");
+const base = before.flatMap(f => f.sections);
+const scene = now.flatMap(f => f.sections);
+const released = new Set(base);
+const changed = now.flatMap(f => f.records.map(r => r.section)
+  .filter(section => !released.has(section)).map(section => ({ file: f.file, section })));
 
-const log = git(["log", "--no-merges", "--reverse", "--format=%x1e%H%x1f%h%x1f%as", "--name-status", "-M", `${since}..HEAD`, "--", "tasks/"]);
-const entries = [];                       // { file, hash, date, lines[] }
+// A task prints the same words once, even where two of its records differ in their Reviewed
+// by line. Two tasks that closed with the same words each have their entry.
+const entries = [];                       // { file, lines, text, hash }
+// The commits since the release, each parent before its children.
+const range = ["--reverse", "--topo-order", `${since}..HEAD`];
+const commits = lines(git(["rev-list", ...range]));
+// With no commit since the release (HEAD is the release, or older) nothing is new.
+for (const { file, section } of commits.length ? newRecords(base, scene, changed) : []) {
+  const { raw, text } = now.find(f => f.file === file).records.find(r => r.section === section);
+  if (entries.some(e => e.file === file && e.text === text)) continue;
+  entries.push({ file, lines: printed(raw), text, hash: "" });
+}
 
-const touched = [];                       // { commit, hash, date, status, from, file }
-for (const chunk of log.split("\x1e").filter(Boolean)) {
-  const [head, ...rest] = chunk.split("\n");
-  const [commit, hash, date] = head.split("\x1f");
-  for (const line of rest) {
-    const [status, from, to] = line.split("\t");
-    if (!status || status.startsWith("D")) continue;
-    const file = to ?? from;
-    if (!file.startsWith("tasks/") || file.startsWith("tasks/_")) continue;
-    touched.push({ commit, hash, date, status, from, file });
+// An entry names the first of those commits that wrote the words it prints; where two tasks
+// print the same words, the first that wrote them in its own file.
+if (entries.length) {
+  const short = lines(git(["rev-list", "--abbrev-commit", ...range]));
+  const hashes = new Map(commits.map((commit, i) => [commit, short[i]]));
+  const { wrote, brought } = firstWriters();
+  const tasksWith = new Map();            // text → how many entries print it
+  for (const { text } of entries) tasksWith.set(text, (tasksWith.get(text) ?? 0) + 1);
+  for (const e of entries) {
+    const own = tasksWith.get(e.text) > 1 ? wrote.get(inFile(e.file, e.text)) : undefined;
+    e.hash = hashes.get(own ?? wrote.get(e.text) ?? brought.get(e.text) ?? commits[0]);
   }
 }
-const versions = filesAt(touched.flatMap(t => [`${t.commit}^:${t.from}`, `${t.commit}:${t.file}`]));
-for (let t = 0; t < touched.length; t++) {
-  const { hash, date, status, file } = touched[t];
-  const before = status.startsWith("A") ? [] : records(versions[2 * t]);
-  const after = records(versions[2 * t + 1]);
-  // The commit added as many records as the file gained. They are among the ones its
-  // parent did not hold word for word; where it also corrected old ones, each corrected
-  // old record is paired with the record most like it, the closest pairs first, and the
-  // records left over are the new ones.
-  const added = after.length - before.length;
-  if (added <= 0) continue;
-  const unmatched = before.map(r => r.key);
-  const fresh = after.filter(r => {
-    const i = unmatched.indexOf(r.key);
-    if (i < 0) return true;
-    unmatched.splice(i, 1);
+
+// wrote: for each record's printed text, the first commit whose task files hold it more
+// times than each of its parents' do; and the same for the text in one file, kept under
+// inFile(), which a rename carries to the file's new name.
+// brought: the first merge that holds the text more times than one parent's do. It wrote
+// nothing, and is named only where no commit since the release wrote the text: the merge of
+// an older branch brought back a record the release had lost.
+// One git process lists what every commit changed, against each of its parents, and one
+// reads every version: a process or two for each commit would take half a minute over two
+// thousand of them.
+function firstWriters() {
+  // Each commit's changes against each parent: [{ from, file, before, after }], the file's
+  // name and blob in the parent and in the commit.
+  const steps = new Map(commits.map(commit => [commit, []]));
+  const raw = git(["diff-tree", "--stdin", "-r", "-m", "--root", "--raw", "--no-abbrev", "-M", "-l1000", "--", "tasks/"], commits.join("\n") + "\n");
+  let changes;
+  for (const line of lines(raw)) {
+    // A commit's line, once for each parent it differs from, then a line for each file:
+    // ":<mode> <mode> <blob before> <blob after> <status>\t<file>", and for a rename the
+    // file's new name after its old one.
+    if (!line.startsWith(":")) { steps.get(line).push(changes = []); continue; }
+    const [change, from, file = from] = line.split("\t");
+    const [, , before, after] = change.split(" ");
+    // A name that is no task file's holds no records: zeros, as git gives for no file.
+    const none = after.replace(/./g, "0");
+    changes.push({ from, file, before: TASK.test(from) ? before : none, after: TASK.test(file) ? after : none });
+  }
+  readBlobs([...steps.values()].flat(2).flatMap(c => [c.before, c.after]));
+  const parents = new Map(lines(git(["rev-list", "--parents", ...range])).map(l => l.split(" ")).map(([commit, ...of]) => [commit, of.length]));
+
+  const wrote = new Map(), brought = new Map();
+  const note = (map, key, commit) => { if (!map.has(key)) map.set(key, commit); };
+  for (const [commit, against] of steps) {
+    const gains = against.map(gained);
+    // A parent git lists no change against holds what the commit holds.
+    const differsFromAll = against.length >= parents.get(commit);
+    const more = key => differsFromAll && gains.every(g => g.get(key) > 0);
+    against.forEach((changes, i) => {
+      for (const { from, file, after } of changes)
+        for (const { text } of parsed.get(after).records) {
+          if (more(text)) note(wrote, text, commit);
+          else if (gains[i].get(text) > 0) note(brought, text, commit);
+          const own = inFile(file, text), old = inFile(from, text);
+          if (more(own)) note(wrote, own, commit);
+          else if (from !== file && wrote.has(old)) note(wrote, own, wrote.get(old));
+        }
+    });
+  }
+  return { wrote, brought };
+}
+// How many more times these changes leave each text held, in all and in each file, a
+// renamed file being the one it was.
+function gained(changes) {
+  const gain = new Map();
+  const count = (key, by) => gain.set(key, (gain.get(key) ?? 0) + by);
+  for (const { file, before, after } of changes)
+    for (const [blob, by] of [[before, -1], [after, 1]])
+      for (const { text } of parsed.get(blob).records) { count(text, by); count(inFile(file, text), by); }
+  return gain;
+}
+function inFile(file, text) { return `${file}\0${text}`; }
+
+// The task files a commit holds, in path order, each { file, sections, records }.
+function taskFilesAt(commit) {
+  const files = lines(git(["ls-tree", "-r", commit, "--", "tasks/"]))
+    .map(l => /^\d+ blob ([0-9a-f]+)\t(.+)$/.exec(l))
+    .filter(m => m && TASK.test(m[2]))
+    .map(([, blob, file]) => ({ file, blob }))
+    .sort((a, b) => a.file < b.file ? -1 : 1);
+  readBlobs(files.map(f => f.blob));
+  return files.map(({ file, blob }) => ({ file, ...parsed.get(blob) }));
+}
+// Reads the blobs not read before, all by one git process: `git cat-file --batch` answers
+// each with "<blob> blob <size>\n", then <size> bytes, then "\n". What is not a blob (the
+// zeros git gives for a file that was not there, a submodule) holds no records.
+function readBlobs(blobs) {
+  const wanted = [...new Set(blobs)].filter(b => !parsed.has(b));
+  if (!wanted.length) return;
+  const out = run(["cat-file", "--batch"], { input: wanted.join("\n") + "\n" });
+  let at = 0;
+  for (const blob of wanted) {
+    const start = out.indexOf(10, at) + 1;
+    const size = / blob (\d+)$/.exec(out.toString("utf8", at, start - 1))?.[1];
+    if (size === undefined) { parsed.set(blob, parse("")); at = start; continue; }
+    const end = start + Number(size);
+    parsed.set(blob, parse(out.toString("utf8", start, end)));
+    at = end + 1;
+  }
+}
+// A file's sections, and its records: each as the rule below compares it (section), the
+// words of it that are printed (text), and as it was written (raw), since a line's two
+// trailing spaces, a Markdown line break, are not compared and do reach the changelog. The
+// raw text is cut at the lines sectionsOf() takes for headings, "## " and something after
+// it, so the two lists run side by side.
+function parse(text) {
+  const sections = sectionsOf(text);
+  const raw = `\n${lf(text)}`.split(/\n(?=## [^\n]*[^ \t\n])/).slice(1);
+  return { sections, records: sections.map((section, i) => ({ section, raw: raw[i], text: printed(section).join("\n") })).filter(r => isRecord(r.section)) };
+}
+// What of a record is printed: not its heading or its Reviewed by line. Blank lines inside
+// it are its paragraph and list breaks: they are kept, and the ends trimmed.
+function printed(record) {
+  const kept = record.split("\n").slice(1).filter(l => !/^Reviewed by:/.test(l));
+  let a = 0, b = kept.length;
+  while (a < b && !kept[a].trim()) a++;
+  while (b > a && !kept[b - 1].trim()) b--;
+  return kept.slice(a, b);
+}
+// ---- the rule of corrections: the same text in check-unit.mjs and compile-changelog.mjs ----
+// From a task file's text to which changed records are new. These functions read no git
+// and no file: each script gathers the sections and says which records are changed.
+// A Windows checkout commits and hands back CRLF line endings, and some editors put a
+// byte-order mark first; neither is content. Without this a line such as "- [ ] box\r"
+// matches none of the patterns that end in (.+)$.
+function lf(text) { return text.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n"); }
+function isRecord(section) { return /^## What was done/.test(section); }
+function sectionsOf(text) {   // the "## " sections of a file; line endings and trailing blanks are not content
+  const out = [];
+  for (const raw of lf(text).split("\n")) {
+    const line = raw.replace(/[ \t]+$/, "");
+    if (line.startsWith("## ")) out.push(line);
+    else if (out.length) out[out.length - 1] += "\n" + line;
+  }
+  return out.map(section => section.replace(/\n+$/, ""));
+}
+// The share of the longer section's words that both hold. The heading and the Reviewed by
+// line are not counted: they are much the same in every record, and beside a short one they
+// would decide.
+function likeness(a, b) {
+  const words = s => s.split("\n").slice(1).filter(l => !/^Reviewed by:/.test(l)).join(" ").split(/\s+/).filter(Boolean);
+  const left = new Map();
+  for (const w of words(b)) left.set(w, (left.get(w) ?? 0) + 1);
+  let shared = 0;
+  for (const w of words(a)) if (left.get(w) > 0) { shared++; left.set(w, left.get(w) - 1); }
+  const longer = Math.max(words(a).length, words(b).length);
+  return longer ? shared / longer : 1;   // two records with no words are alike
+}
+// A changed record is a correction of one the base held when at least half its words are
+// that record's, and the base held that record more times than the scene still does. Each
+// such record corrects at most one, so a new record cannot pass as a second correction of
+// the same one; as many are paired as can be, across all task files read in path order, so
+// every mode gives the same answer. Moving a record by hand into another file and
+// rewriting it there is not told from new work, and is not meant to be.
+// base, scene: every section of every task file, as many times as each is held.
+// changed: the changed records, each as { file, section }, in path order; the caller says
+// which they are. Returns those of them that are new, in the order given.
+function newRecords(base, scene, changed) {
+  const gone = [];
+  const left = new Map();
+  for (const s of scene) left.set(s, (left.get(s) ?? 0) + 1);
+  for (const s of base) {
+    if (left.get(s) > 0) left.set(s, left.get(s) - 1);
+    else if (isRecord(s)) gone.push(s);
+  }
+  // Each changed record's possible originals, closest first.
+  const partners = changed.map(c => gone
+    .map((g, j) => [likeness(c.section, g), j])
+    .filter(([l]) => l >= 0.5)
+    .sort((a, b) => b[0] - a[0] || a[1] - b[1])
+    .map(([, j]) => j));
+  // Pair as many as can be paired: taking the closest pair first can leave a second
+  // correction with no original when a different pairing would have found both theirs.
+  // A changed record takes a free original, or one whose holder can move to another. The
+  // closest records try first, so where not all can be paired, the closest are.
+  const best = i => partners[i].length ? likeness(changed[i].section, gone[partners[i][0]]) : 0;
+  const order = changed.map((_, i) => i).sort((x, y) => best(y) - best(x) || x - y);
+  const holder = new Array(gone.length).fill(-1);
+  const take = (i, tried) => {
+    for (const j of partners[i]) {
+      if (tried.has(j)) continue;
+      tried.add(j);
+      if (holder[j] < 0 || take(holder[j], tried)) { holder[j] = i; return true; }
+    }
+    return false;
+  };
+  for (const i of order) take(i, new Set());
+  // How many times each changed record's text is a correction. Records with the same text
+  // cannot be told apart, so a correction goes to the first of them in the order given.
+  const corrected = new Map();
+  for (const i of holder) if (i >= 0) corrected.set(changed[i].section, (corrected.get(changed[i].section) ?? 0) + 1);
+  return changed.filter(c => {
+    if (!(corrected.get(c.section) > 0)) return true;
+    corrected.set(c.section, corrected.get(c.section) - 1);
     return false;
   });
-  const pairs = [];
-  fresh.forEach((f, i) => unmatched.forEach((u, j) => pairs.push({ i, j, score: likeness(f.key, u) })));
-  pairs.sort((a, b) => b.score - a.score || a.i - b.i || a.j - b.j);
-  const corrected = new Set(), used = new Set();
-  for (const { i, j } of pairs) {
-    if (corrected.size === fresh.length - added) break;
-    if (corrected.has(i) || used.has(j)) continue;
-    corrected.add(i);
-    used.add(j);
-  }
-  fresh.forEach((r, i) => {
-    if (!corrected.has(i)) entries.push({ file, hash, date, lines: r.text.split("\n").slice(1) });
-  });
 }
+// ---- end of the rule of corrections ----
 
-// Task files get renamed (e.g. when a work item id is assigned). Records written
-// under an earlier name must land under the file's current name.
-const renamed = new Map();
-for (const line of git(["log", "--reverse", "--format=", "--name-status", "-M", "--diff-filter=R", `${since}..HEAD`, "--", "tasks/"]).split("\n")) {
-  const [, from, to] = line.split("\t");
-  if (from && to) renamed.set(from, to);
-}
-const current = f => {
-  const seen = new Set();
-  while (renamed.has(f) && !seen.has(f)) { seen.add(f); f = renamed.get(f); }
-  return f;
-};
-
-const byTask = new Map();
-for (const e of entries) {
-  const file = current(e.file);
-  if (!byTask.has(file)) byTask.set(file, []);
-  byTask.get(file).push(e);
-}
-
+// ---- the entry ----
+// The hash goes once per record. Ordering is by task path, then as the records stand in
+// the file, so the output is deterministic for the gate.
 const title = f => {
   if (!existsSync(f)) return f.replace(/^tasks\//, "").replace(/\.md$/, "");
   const m = lf(readFileSync(f, "utf8")).match(/^#\s+(.+)$/m);
   return m ? m[1].trim() : f;
 };
-
-// ---- the entry ----
-// Blank lines inside a record are its paragraph and list breaks: keep them, trim the
-// ends. The hash goes once per record. Ordering is by task path, then by commit order,
-// so the output is deterministic for the gate.
-const trimBlank = lines => {
-  let a = 0, b = lines.length;
-  while (a < b && !lines[a].trim()) a++;
-  while (b > a && !lines[b - 1].trim()) b--;
-  return lines.slice(a, b);
-};
-// The line that closes an entry is the one per-repo value here, read from the gate's
-// configuration ("changelog": {"recorded": ...}); {hash} is the short hash of the commit.
-const CONFIG = ".claude/hooks/unities.json";
-let config = {};
-if (existsSync(CONFIG)) try { config = JSON.parse(lf(readFileSync(CONFIG, "utf8"))); }
-catch (e) { console.error(`${CONFIG}: not valid JSON: ${e.message}`); process.exit(1); }
-if (typeof config !== "object" || config === null || Array.isArray(config)) { console.error(`${CONFIG}: must hold a JSON object`); process.exit(1); }
-if (config.changelog?.recorded !== undefined && typeof config.changelog.recorded !== "string") { console.error(`${CONFIG}: changelog.recorded must be a string`); process.exit(1); }
-const recorded = config.changelog?.recorded || "Recorded in `{hash}`.";
-const formatEntry = (e) => `${trimBlank(e.lines.filter(l => !/^Reviewed by:/.test(l))).join("\n")}\n\n${recorded.replaceAll("{hash}", e.hash)}`;
+const formatEntry = e => `${e.lines.join("\n")}\n\n${recorded.replaceAll("{hash}", e.hash)}`;
 const today = new Date().toISOString().slice(0, 10);
+const tasks = [...new Set(entries.map(e => e.file))];
 let out = `## ${version ?? "<version>"} — ${today}\n\n`;
-for (const file of [...byTask.keys()].sort()) {
-  out += `### ${title(file)}\n\n${byTask.get(file).map(formatEntry).join("\n\n")}\n\n`;
+for (const file of tasks) {
+  out += `### ${title(file)}\n\n${entries.filter(e => e.file === file).map(formatEntry).join("\n\n")}\n\n`;
 }
 // -----------------------------------------------------------
 
@@ -192,4 +309,4 @@ else {
   existing = existing.slice(0, i) + "\n" + out + existing.slice(i);
 }
 writeFileSync(path, existing);
-console.log(`CHANGELOG.md: ${entries.length} record(s) from ${byTask.size} task(s) since ${since}`);
+console.log(`CHANGELOG.md: ${entries.length} record(s) from ${tasks.length} task(s) since ${since}`);

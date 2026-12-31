@@ -1,4 +1,4 @@
-<!-- UNITIES.md 2026-12-30 · 0.8.6. Master copy: the unities-project skill folder (plugin `unities`). -->
+<!-- UNITIES.md 2026-12-31 · 0.9.0. Master copy: the unities-project skill folder (plugin `unities`). -->
 
 # UNITIES.md — adopting the Unities in a repository
 
@@ -362,8 +362,7 @@ Create `tasks/` with:
 
 Copy `scripts/compile-changelog.mjs` from the skill folder's `files/` (Appendix F). The
 changelog convention found in 3.2 is matched through `changelog.recorded` in the
-configuration, the one per-repo value the compiler reads; a convention that needs more is
-a change to the plugin. Register it as the repo's
+configuration; a convention that needs more is a change to the plugin. Register it as the repo's
 task runner knows: `"changelog": "node scripts/compile-changelog.mjs"` in `package.json`
 scripts, or the Deno/Bun equivalent from Appendix H. It runs at release.
 
@@ -554,8 +553,8 @@ request in adapted, where a commit on the way is told and not refused; the end o
 tells, in both. A section the base already held is not the scene's. A
 record the scene corrects, a mistake fixed or a line added inside a `## What was done`
 the base held, is never refused and is not a record either: the gate takes a changed
-section for a correction when at least half its words are those of a record the scene no
-longer holds as it was. A scene that changes nothing held to a task change, one that only
+section for a correction when at least half its words, the heading and the `Reviewed by:`
+line left out, are those of a record the scene no longer holds as it was. A scene that changes nothing held to a task change, one that only
 opens a task or corrects a record, owes no record.
 
 **The reader.** Every `## What was done` section a scene adds ends with a line
@@ -777,11 +776,12 @@ the performance.
 
 A hook can test presence but not truth, and can gate a change but not build a release.
 The point of the changelog compiler is its shape: it is the compile step from sources to
-blob, it runs once per release, and nobody edits its output. It reads the record out of
-git history, not out of the tree, so archiving or deleting a finished task file cannot
-lose its changelog entries. That holds for the changelog only. The record compiler reads
-the work tree (4.5): deleting a task file drops its step from `docs/PLAN.md`, and if the
-file carries a compiled decision the compiler refuses, and so does the gate (4.7). The
+blob, it runs once per release, and nobody edits its output. It reads the records that
+stand in the task files at the release (Appendix F), so a task file deleted, or moved
+where `rules.task` does not match it, before its records were released takes them out of
+the changelog. The record compiler
+reads the work tree (4.5): deleting a task file drops its step from `docs/PLAN.md`, and if
+the file carries a compiled decision the compiler refuses, and so does the gate (4.7). The
 release tag is the one thing in the system that is not a file, and it is the right thing
 not to be.
 
@@ -1091,7 +1091,8 @@ The gate refuses by name, like a missing key, a file that is not a JSON object, 
 that is not a map, a rule or `releaseFiles` that is not a string or will not compile, and
 a `run` that is not a non-empty string (4.11). Both compilers refuse a file that is not
 valid JSON or not a JSON object; `compile-record.mjs` also a `plan` that is not a boolean,
-and `compile-changelog.mjs` a `changelog.recorded` that is not a string.
+and `compile-changelog.mjs` a `changelog.recorded` that is not a string, or a `rules.task`
+that is not a string or will not compile.
 
 **The manifest** is `files/manifest.json`: the plugin's version and the sha256 of each
 shipped script, under the path it is planted at. It is planted as
@@ -1185,7 +1186,7 @@ A task file is named `<work item id>-<task description>.md`: the tracker's id fo
 work it belongs to, then a short kebab-case description. Several tasks under one item
 share the prefix. A task with no work item yet is named by its description alone and gets
 the prefix when one is assigned; renaming it then is fine, because the changelog compiler
-follows renames.
+compares records across all the task files.
 
 A task file has:
 
@@ -1405,16 +1406,35 @@ all this is `docs/working-on-a-task.md`.
 ## Appendix F — `scripts/compile-changelog.mjs`
 
 `files/compile-changelog.mjs` in the skill folder, planted at
-`scripts/compile-changelog.mjs` byte for byte. It reads the record out of git history:
-every `## What was done` section added to `tasks/` since the last tag (or `--since`),
-grouped by task file, blank lines inside a record kept as its paragraph and list breaks,
-and records written under an earlier name of a renamed task file compiled under its
-current one. The `Reviewed by:` line is left out. The gate (4.7) compares a release PR
-against its `--dry-run` output, so the output is deterministic for a given `--since`:
-nothing finer than the date, no environment-dependent ordering.
+`scripts/compile-changelog.mjs` byte for byte. It compares two states, the last release
+(the last tag, or `--since`, or the first commit where there is neither) and `HEAD`, and
+prints the records that are new at `HEAD`. It reads the records of both from git, not from
+the work tree (only a task's title is read there), and does not compare the commits
+between them.
 
-Its one per-repo value is `changelog.recorded` in the gate's configuration (Appendix A),
-the line that closes each entry; without it the line is ``Recorded in `<hash>`.``. A
+What is new is the gate's rule (4.7), applied to those two states. A `## What was done`
+section that the release held word for word, in any task file, is not new. Nor is a
+correction: a section that shares at least half its words with a released record that
+`HEAD` no longer holds, counted against the longer of the two, one correction to each such
+record. The heading and the `Reviewed by:` line are not counted. Every other section is new
+and is printed as `HEAD` holds it, under its task: once there, and under each task that
+holds the same words. So a record corrected before its release is printed as
+corrected; one removed before it is not printed; and one that moved, or whose task file
+was renamed, is not printed again. The rule is one block of functions, the same text in
+both scripts, and the tests hold the two copies equal.
+
+The task files are those under `tasks/` that `rules.task` matches (Appendix A); without
+that key, every file there whose path does not begin `tasks/_`. Entries are grouped by
+task file, in path order, and stand in the order the file has them. Blank lines inside a
+record are kept as its paragraph and list breaks, and the `Reviewed by:` line is left out.
+The closing line names the first commit since the release that wrote the text as printed:
+where the record was corrected, the commit that corrected it; where two tasks print the
+same words, for each the commit that wrote them in its own file. The gate (4.7) compares a
+release PR against the `--dry-run` output, so the output is deterministic for a given
+`--since`: nothing finer than the date, no environment-dependent ordering.
+
+Its other per-repo value, beside `rules.task`, is `changelog.recorded` in the gate's
+configuration (Appendix A), the line that closes each entry; without it the line is ``Recorded in `<hash>`.``. A
 convention that needs more than that line (another heading level, links instead of
 hashes) is a change to the plugin, for every repository, and not to the copy.
 

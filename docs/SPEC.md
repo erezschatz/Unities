@@ -42,15 +42,23 @@ What it does:
   block of functions in `check-unit.mjs`, between two comment lines, that read no git and
   no file: the gate gathers the sections of the base and of the scene, says which of the
   scene's records are changed, and the block returns those that are new. What the gate
-  refuses did not change with it. All three scripts read a file
+  refuses did not change with it. Since 0.9.0 the changelog compiler carries the same
+  block, held by a test to the same text, and by it compares the records of the last
+  release with those at `HEAD`: a record the release held word for word is old, one the
+  block pairs with a released record that is gone is a correction, and every other is
+  new and printed once under its task file, as it stands at `HEAD`. Since 0.9.0, too, the
+  `Reviewed by:` line is not counted in the block's measure of how alike two records are, in
+  the gate as in the compiler. The commits between are read only to name,
+  in the entry's closing line, the first that wrote the printed text, in the task's own file
+  where two tasks print the same. It reads the files
+  under `tasks/` that `rules.task` matches. All three scripts read a file
   with CRLF line endings or a byte-order mark as they read it without. All three find the
   repository root themselves, so each answers from a subfolder as from the root, and the
   gate says so when it is started outside a repository. The gate's release
   check sets git's diff output back to its defaults (colour, external tools and text
   conversion off, `a/` and `b/` prefixes, three lines of context, the default algorithm);
-  the changelog compiler reads no diff, but each task file as a commit and its parent
-  hold it, takes the records the commit added wherever in the file they stand, and prints
-  file names unquoted. So a developer's own git settings for these do not change what
+  the changelog compiler reads no diff text, only task files as commits hold them (and a
+  task's title from the work tree), and reads file names unquoted. So a developer's own git settings for these do not change what
   either decides. The gate
   judges an open task's acceptance boxes by its rule as it is now; a task closed at the
   scene's base, and still closed in it, is judged only on the boxes the scene adds, edits
@@ -76,7 +84,12 @@ What it does:
   Claude Code requires). The plugin's entry carries no version and no description; both
   are read from `plugin.json`.
 
-What it explicitly does not do, as of 0.8.6:
+What it explicitly does not do, as of 0.9.0:
+
+- The changelog and the gate can part where several scenes since the last release changed
+  the same released record: the gate judged each scene against its own base, and the
+  compiler judges `HEAD` against the release. The known cases are left unchecked
+  (`tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md`).
 
 - Nothing checks who ruled a finding left. Since 0.8.5 the validator does not send a
   pull request back for a finding that a decision in the task file records as ruled left
@@ -126,7 +139,8 @@ version changes with the work, not at a separate release step. The minor number 
 change in what an adoption is: 0.6.0 shipped the scripts as files, 0.7.0 followed the
 adapted adoption building nothing to run its gate, and 0.8.0 follows 0.7.6, from which
 an adoption asks about a design reader and every brief asks five questions
-(`tasks/the-plugin-is-0-8-0.md`). A patch number is part of the work and is given by
+(`tasks/the-plugin-is-0-8-0.md`). 0.9.0 marks something else, by the developer's ruling:
+from it the changelog compiler can print another changelog from the same history. A patch number is part of the work and is given by
 whoever does it, since a repository gets a change only through a new version; a minor
 or a major number is the developer's to choose, so whoever does work that changes an
 adoption says so and asks.
@@ -172,7 +186,7 @@ change.
 | Dependency | What it replaces | Why it is rote |
 | --- | --- | --- |
 | Node (built-ins only: `node:child_process`, `node:crypto`, `node:fs`, `node:path`, `node:url`; the tests add `node:test`, `node:assert/strict`, `node:os`) | — | Runs the gate, the compilers and the tests; Deno and Bun run the same files. The README says Node 22; the developer's machine has 26. |
-| git | — | The gate reads the scene from git; the changelog compiler reads the record from history. |
+| git | — | The gate reads the scene from git; the changelog compiler reads the records of the last release and of `HEAD` from git, and history for the commit each entry names. |
 | Claude Code hooks (`Stop`, `PreToolUse`) | a Definition-of-Done checklist | The bindings that make the gate fire; documented by Claude Code. |
 
 No package dependencies. Adding one needs a row here and a decision.
