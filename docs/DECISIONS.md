@@ -3449,3 +3449,90 @@ from which trailing blanks are taken. So what follows would be printed, and neit
 its section. A check enters the gate because something happened.
 
 Source: [tasks/the-changelog-compiler-prints-the-same-whole-changelog-everywhere.md](../tasks/the-changelog-compiler-prints-the-same-whole-changelog-everywhere.md)
+
+## D209 · 2026-12-31 · The four older faults are ruled as proposed, at 0.9.2
+
+**Decision** — Ruled by the developer on 2026-12-31, in chat, on the four points Claude
+proposed in `## Context` ("Build as proposed"). The first two are built in the compiler, the
+third in the runbook, half of the fourth in the compiler. The other half is left, by the
+decision "Left unchecked, by the developer: text directly under an attribution, beside words
+that are printed".
+**Rejected** — A minor version for the tag that the third asks of each release, which the
+developer was offered.
+**Why** — Each was seen in a run. The tag is what the gate already needed; the runbook did
+not say so.
+
+Source: [tasks/the-changelog-compiler-refuses-what-it-does-not-understand.md](../tasks/the-changelog-compiler-refuses-what-it-does-not-understand.md)
+
+## D210 · 2026-12-31 · An argument the changelog compiler does not know stops it
+
+**Decision** — The developer's ruling on point 1. An unknown argument, a second version, or
+an option given twice stops the compiler before it reads or writes anything, with one line
+that names it, the usage line, and exit 1.
+**Rejected** — Taking `--since=<ref>` as a second spelling. A library that parses arguments.
+**Why** — A mistyped `--dry-run` wrote the changelog, and a mistyped `--since` compared from
+the wrong release without a word.
+
+Source: [tasks/the-changelog-compiler-refuses-what-it-does-not-understand.md](../tasks/the-changelog-compiler-refuses-what-it-does-not-understand.md)
+
+## D211 · 2026-12-31 · Before the first commit there are no records, and that is no error
+
+**Decision** — The developer's ruling on point 2. Where `HEAD` names no commit yet, it is
+taken for the empty tree, and the answer is the one for any run that finds nothing, with
+exit 0. Where git reads no repository the compiler stops in one line, exit 1.
+**Rejected** — Stopping with an error where there is no commit: the runbook's §6 runs the
+compiler there, in a new project, and nothing is wrong.
+**Why** — Both ended in a stack trace.
+
+Source: [tasks/the-changelog-compiler-refuses-what-it-does-not-understand.md](../tasks/the-changelog-compiler-refuses-what-it-does-not-understand.md)
+
+## D212 · 2026-12-31 · The release boundary is a tag, and every release is tagged
+
+**Decision** — The developer's ruling on point 3. The runbook's report offers the last tag
+or none yet; a last release without a tag is tagged at the adoption; each release is tagged
+on the commit that brought its changelog to the target. The gate is unchanged.
+**Rejected** — A key in the gate's configuration for the boundary: a second place to keep
+it, which someone must move at each release. A version as the boundary, which the runbook
+offered and the gate never knew.
+**Why** — With no tag the gate refused the right second release and passed one that printed
+the first release's records again.
+
+Source: [tasks/the-changelog-compiler-refuses-what-it-does-not-understand.md](../tasks/the-changelog-compiler-refuses-what-it-does-not-understand.md)
+
+## D213 · 2026-12-31 · Left unchecked, by the developer: text directly under an attribution, beside words that are printed
+
+**Decision** — The developer's ruling on the half of point 4 that is not built. Such text is
+left out of the changelog and nothing says so. A record that prints no words at all is named
+on stderr. Standard output, which the gate compares, is the same as before for both.
+**Rejected** — A line on stderr for each: it would name every attribution that wraps, more
+than half of those here. Printing the text: where the attribution ends is ruled (D205).
+**Why** — The compiler cannot tell such text from an attribution that wraps.
+
+Source: [tasks/the-changelog-compiler-refuses-what-it-does-not-understand.md](../tasks/the-changelog-compiler-refuses-what-it-does-not-understand.md)
+
+## D214 · 2026-12-31 · A release pull request whose target has moved is made again
+
+**Decision** — Claude's, on the design reader's finding. In adapted a release merges only
+while its target stands where the release was compiled; otherwise it is made again from the
+new tip. The runbook says so and nothing checks it.
+**Rejected** — Tagging the commit the release was compiled from: that commit does not hold
+the release's changelog or its version, and people build from tags. Tagging the release
+branch's own commit: a target that squashes does not hold it, and the gate looks for the tag
+from the target. A check in the gate: what the reader ran stood in for the case, and no
+repository has met it.
+**Why** — What the tagged commit holds counts as released, so it must hold only what the
+changelog printed.
+
+Source: [tasks/the-changelog-compiler-refuses-what-it-does-not-understand.md](../tasks/the-changelog-compiler-refuses-what-it-does-not-understand.md)
+
+## D215 · 2026-12-31 · Left unchecked, by the developer: a word that is no version, typed as the version
+
+**Decision** — Ruled by the developer on 2026-12-31, in chat, on the third cold reader's
+finding, as Claude proposed. The first word that does not begin with `-` is the version,
+whatever it is: `dry-run` typed without its hyphens, as the only argument, writes the
+changelog under that heading, as before this change.
+**Rejected** — Refusing a version that holds no digit: it would refuse names such as `next`.
+**Why** — The compiler would need a rule for what a version looks like, and nobody has met
+the case. Before a commit, `git checkout CHANGELOG.md` undoes it.
+
+Source: [tasks/the-changelog-compiler-refuses-what-it-does-not-understand.md](../tasks/the-changelog-compiler-refuses-what-it-does-not-understand.md)

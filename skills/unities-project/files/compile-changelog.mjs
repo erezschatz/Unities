@@ -7,11 +7,24 @@
 import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 
-const argv = process.argv.slice(2);
-const dry = argv.includes("--dry-run");
-const sinceIdx = argv.indexOf("--since");
-const version = argv.find((a, i) => !a.startsWith("--") && argv[i - 1] !== "--since");
-if (!version && !dry) { console.error("usage: compile-changelog <version> [--since <ref>] [--dry-run]"); process.exit(1); }
+// Whatever is not understood stops the compiler here, before anything is read or written:
+// a mistyped --dry-run would write the changelog, and a mistyped --since compare from the
+// wrong release.
+const USAGE = "usage: compile-changelog <version> [--since <ref>] [--dry-run]";
+let version, sinceName, dry = false;
+const args = process.argv.slice(2);
+while (args.length) {
+  const arg = args.shift();
+  if (arg === "--") continue;             // pnpm and deno task hand on the one npm removes
+  if (arg === "--dry-run" && !dry) dry = true;
+  else if (arg === "--since" && sinceName === undefined) {
+    sinceName = args.shift() ?? "";
+    if (!sinceName || sinceName.startsWith("-")) { console.error("--since needs the name of a commit or a tag"); process.exit(1); }
+  }
+  else if (arg && !arg.startsWith("-") && version === undefined) version = arg;
+  else { console.error(`unexpected argument "${arg}"\n${USAGE}`); process.exit(1); }   // unknown, or given twice
+}
+if (!version && !dry) { console.error(USAGE); process.exit(1); }
 
 // git is started by name with a list of arguments, never through a shell: under Deno a
 // shell is one more program to allow, and allowing it allows any program. The buffer is
@@ -28,8 +41,17 @@ const git = (args, input = "") => run(args, { encoding: "utf8", input }).trim();
 const lines = text => text.split("\n").filter(Boolean);
 // Every path below, and git's own `tasks/`, is from the repository root. Started in a
 // subfolder, move there first.
-const root = git(["rev-parse", "--show-toplevel"]);
+const root = repositoryRoot();
 if (root !== process.cwd()) process.chdir(root);
+
+function repositoryRoot() {
+  const found = spawnSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" });
+  if (found.error) throw found.error;
+  if (found.status === 0) return found.stdout.trim();
+  // Git's own reason: there may be no repository, or one it will not read.
+  console.error(`the changelog is compiled from a git repository, and git reads none at ${process.cwd()}: ${found.stderr.trim().split("\n")[0]}`);
+  process.exit(1);
+}
 
 // ---- per-repo, from the gate's configuration ----
 const CONFIG = ".claude/hooks/unities.json";
@@ -55,11 +77,13 @@ if (config.rules?.task !== undefined) {
 // as --since.
 const emptyTree = git(["hash-object", "-t", "tree", "--stdin"]);
 const lastTag = () => { try { return git(["describe", "--tags", "--abbrev=0"]); } catch { return emptyTree; } };
-const since = sinceIdx >= 0 ? argv[sinceIdx + 1] : lastTag();
-if (!since || since.startsWith("-")) { console.error("--since needs the name of a commit or a tag"); process.exit(1); }
+const since = sinceName ?? lastTag();
 const release = since === emptyTree ? emptyTree : commitOf(since);
 if (!release) { console.error(`--since ${since}: git knows no such commit or tag here`); process.exit(1); }
 const sinceWhat = release === emptyTree ? "the beginning" : since;
+// Before a branch's first commit there is no HEAD, and no record is committed: the empty
+// tree again.
+const head = (() => { try { return git(["rev-parse", "-q", "--verify", "HEAD"]); } catch { return emptyTree; } })();
 function commitOf(name) {
   if (name.startsWith("^")) return "";    // to git, "all but this commit": it would verify it
   // The name is resolved before it is asked for a commit: added to ":/text", "^{commit}"
@@ -73,7 +97,7 @@ function commitOf(name) {
 // what a record went through on the way, corrected, removed or added back, does not
 // matter, only how it stands.
 const parsed = new Map();                 // blob → its sections and records, each blob read once
-const before = taskFilesAt(release), now = taskFilesAt("HEAD");
+const before = taskFilesAt(release), now = taskFilesAt(head);
 const base = before.flatMap(f => f.sections);
 const scene = now.flatMap(f => f.sections);
 const released = new Set(base);
@@ -84,7 +108,7 @@ const changed = now.flatMap(f => f.records.map(r => r.section)
 // by line. Two tasks that closed with the same words each have their entry.
 const entries = [];                       // { file, lines, text, hash }
 // The commits since the release, each parent before its children.
-const range = ["--reverse", "--topo-order", `${release}..HEAD`];
+const range = ["--reverse", "--topo-order", `${release}..${head}`];
 const commits = lines(git(["rev-list", ...range]));
 // With no commit since the release (HEAD is the release, or older) nothing is new.
 const fresh = commits.length ? newRecords(base, scene, changed) : [];
@@ -92,6 +116,9 @@ for (const { file, section } of fresh) {
   const { raw, text } = now.find(f => f.file === file).records.find(r => r.section === section);
   if (entries.some(e => e.file === file && e.text === text)) continue;
   entries.push({ file, lines: printed(raw), text, hash: "" });
+  // Said on stderr, as below. Text left out beside words that are printed is not said: it
+  // cannot be told from an attribution that wraps.
+  if (!text) console.error(`${file}: a record prints no words, and its entry is blank; what stands directly under "Reviewed by:" is taken for part of that line`);
 }
 
 // The other changed records were taken for corrections and are not printed. A new record can

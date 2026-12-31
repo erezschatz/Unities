@@ -569,6 +569,74 @@ test("a --since with no value, or one that names no commit, stops the compiler i
   assert.equal(read(SHARED), changelog);
 });
 
+test("an argument the changelog compiler does not know, or one given twice, stops it before it writes", () => {
+  const { dir, write, commit, read } = repo();
+  write(TASK, taskFile("t", readRecord("the work")));
+  commit("work");
+  const changelog = read(SHARED);
+  const compile = args => spawnSync("node", ["scripts/compile-changelog.mjs", ...args], { cwd: dir, encoding: "utf8" });
+  const usage = "usage: compile-changelog <version> [--since <ref>] [--dry-run]\n";
+  for (const [args, named] of [
+    [["1.0.0", "--since=v0"], "--since=v0"],
+    [["1.0.0", "--dryrun"], "--dryrun"],
+    [["--sinse", "HEAD"], "--sinse"],
+    [["1.0.0", "-n"], "-n"],
+    [["1.0.0", "2.0.0"], "2.0.0"],
+    [["", "--dry-run"], ""],
+    [["1.0.0", "--since", "v0", "--since", "HEAD"], "--since"],
+    [["--dry-run", "--dry-run"], "--dry-run"],
+  ]) {
+    const result = compile(args);
+    assert.equal(result.status, 1, args.join(" "));
+    assert.equal(result.stderr, `unexpected argument "${named}"\n${usage}`);
+    assert.equal(result.stdout, "");
+  }
+  assert.equal(compile([]).stderr, usage);
+  assert.equal(compile([]).status, 1);
+  assert.equal(read(SHARED), changelog);
+  // What it does know is taken in any order, and after the "--" that pnpm and deno task
+  // hand on from `run changelog -- <version>`.
+  for (const args of [["1.0.0", "--since", "v0", "--dry-run"], ["--dry-run", "--since", "v0", "1.0.0"], ["--since", "v0", "1.0.0", "--dry-run"],
+    ["--", "1.0.0", "--since", "v0", "--dry-run"]]) {
+    const result = compile(args);
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /^## 1\.0\.0 — [^]*^the work$/m);
+  }
+  assert.equal(read(SHARED), changelog);
+});
+
+test("before the first commit the changelog compiler has no records to print; outside a repository it says so", () => {
+  const { dir, git, write, commit, read } = repo();
+  write(TASK, taskFile("t", readRecord("the work")));
+  commit("work");
+  const changelog = read(SHARED);
+  const compile = (args, cwd = dir) => spawnSync("node", [compiler, ...args], { cwd, encoding: "utf8" });
+  // A branch with no commit yet, in a repository whose other branch has some.
+  git("checkout -q --orphan empty");
+  for (const [args, since] of [[["--dry-run"], "the beginning"], [["1.0.0"], "the beginning"], [["1.0.0", "--since", "v0"], "v0"]]) {
+    const result = compile(args);
+    assert.equal(result.stdout, `(no task records since ${since})\n`, result.stderr);
+    assert.equal(result.stderr, "");
+    assert.equal(result.status, 0);
+  }
+  assert.equal(read(SHARED), changelog);
+  // And a repository with no commit at all.
+  const bare = mkdtempSync(join(tmpdir(), "check-unit-no-commit-"));
+  execSync("git init -q -b main", { cwd: bare });
+  const none = compile(["--dry-run"], bare);
+  assert.equal(none.stdout, "(no task records since the beginning)\n", none.stderr);
+  assert.equal(none.status, 0);
+
+  const outside = compile(["--dry-run"], mkdtempSync(join(tmpdir(), "check-unit-no-repo-")));
+  assert.equal(outside.status, 1);
+  assert.match(outside.stderr, /^the changelog is compiled from a git repository, and git reads none at [^\n]+: fatal: [^\n]+\n$/);
+  assert.equal(outside.stdout, "");
+  // A repository that git refuses, as it does one another user owns, is not called missing.
+  const refused = spawnSync("node", [compiler, "--dry-run"], { cwd: dir, encoding: "utf8", env: { ...process.env, LC_ALL: "C", GIT_TEST_ASSUME_DIFFERENT_OWNER: "1" } });
+  assert.equal(refused.status, 1);
+  assert.match(refused.stderr, /^[^\n]+: fatal: detected dubious ownership [^\n]+\n$/);
+});
+
 test("an entry's hash is as long whatever core.abbrev says, and the gate agrees across the two", () => {
   const { dir, git, write, commit } = repo();
   write(TASK, taskFile("t", readRecord("the work")));
@@ -1040,6 +1108,22 @@ test("a record taken for a correction is named on stderr, and what is printed do
   const { stdout, stderr } = r.compiler();
   assert.equal(stdout, "(no task records since v1)\n");
   assert.match(stderr, /^tasks\/2-u\.md: taken for a correction/);
+});
+
+test("a record that prints no words is named on stderr; text left out beside printed words is not", () => {
+  const r = releasedWith({ [TASK]: "# t\n" });
+  r.write(TASK, taskFile("t", "## What was done\n\nthe work\n\nReviewed by: a reader\nwords left out\n"));
+  r.commit("words");
+  assert.equal(r.compiler().stderr, "");
+  assert.deepEqual(r.texts(), ["the work"]);
+  r.write(OTHER, taskFile("u", "## What was done\n\nReviewed by: a reader\nall the words it has\n"));
+  r.commit("no-words");
+  const { status, stdout, stderr } = r.compiler();
+  assert.equal(status, 0);
+  assert.match(stderr, /^tasks\/2-u\.md: a record prints no words[^\n]*\n$/);
+  assert.match(stdout, /^the work$/m);
+  assert.match(stdout, /^### u$/m);
+  assert.doesNotMatch(stdout, /prints no words|all the words/);
 });
 
 test("a rules.task that is not a string, or will not compile, stops the changelog compiler by name", () => {

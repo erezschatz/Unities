@@ -1,4 +1,4 @@
-<!-- UNITIES.md 2026-12-31 · 0.9.1. Master copy: the unities-project skill folder (plugin `unities`). -->
+<!-- UNITIES.md 2026-12-31 · 0.9.2. Master copy: the unities-project skill folder (plugin `unities`). -->
 
 # UNITIES.md — adopting the Unities in a repository
 
@@ -199,7 +199,8 @@ nothing.
   whether a version heading exists for unreleased work.
 - Release mechanism: git tags (`git tag --sort=-creatordate | head`), `version` in
   `package.json` / `deno.json`, a release script, CI. The compiler needs a "since"
-  boundary, and the gate needs to know which files a release PR may touch.
+  boundary, which is a tag (4.7), and the gate needs to know which files a release PR may
+  touch.
 - Runtime. Use the one the repo already runs, not the one this document's examples use:
   `deno.json` → Deno; `bun.lockb` / `bunfig.toml` → Bun; otherwise Node (18+). The
   scripts in the skill folder's `files/` use only `node:` built-ins, which all three run; what
@@ -261,7 +262,9 @@ Send the person, in this order:
 3. What enforcement already exists and how you will merge into it.
 4. The changelog convention you found and how the compiler will match it; which files a
    release PR touches besides `CHANGELOG.md`.
-5. The release boundary you will use (last tag / version / none yet).
+5. The release boundary you will use (last tag / none yet). Where releases were made and
+   not tagged, the commit of the last one, which you will tag once this is approved: the
+   gate knows no other boundary (4.7).
 6. The runtime you will invoke the scripts with, and whether the git binding will be
    installed (yes if any commit can happen outside the agent; otherwise ask). Which
    agents work here, and so whether 4.10 is installed; where `CLAUDE.md` and `AGENTS.md`
@@ -364,7 +367,9 @@ Copy `scripts/compile-changelog.mjs` from the skill folder's `files/` (Appendix 
 changelog convention found in 3.2 is matched through `changelog.recorded` in the
 configuration; a convention that needs more is a change to the plugin. Register it as the repo's
 task runner knows: `"changelog": "node scripts/compile-changelog.mjs"` in `package.json`
-scripts, or the Deno/Bun equivalent from Appendix H. It runs at release.
+scripts, or the Deno/Bun equivalent from Appendix H. It runs at release. If the report
+named a last release that has no tag, tag its commit now (`git tag <version> <commit>`);
+pushing the tag is the person's, and the 4.7 gate needs it where it runs.
 
 Copy `scripts/compile-record.mjs` from `files/` (Appendix K) and register it the same way
 (`"record": "node scripts/compile-record.mjs"`). It produces `docs/DECISIONS.md` and
@@ -489,6 +494,17 @@ release by construction and passes. Not equal → it is a hand edit and fails, w
 This is unity of action enforced literally: the compiled file must equal
 compile(record). Phase 3 fills `releaseFiles`; a release PR that touches anything else
 is an ordinary PR and is judged as one.
+
+**Every release is tagged**, in both stagings, on the commit that brought its changelog to
+the target, and the tag is pushed. The next release begins there: the compiler and the gate
+both start from the last tag, and the gate takes no other boundary. Without the tag the
+compiler, given no `--since`, prints the last release's records again and the gate passes
+them; given the right commit as `--since`, it prints the right changelog and the gate
+refuses it. What the tagged commit holds in `tasks/` counts as released. So in adapted a
+release PR merges only while its target stands where the release was compiled: if another
+PR has merged since, make the release again from the target's new tip. Otherwise the tag
+covers a record that no changelog holds, and the gate, which measures from the fork, does
+not see it.
 
 **Acceptance boxes.** A task file's checkboxes are its acceptance. Each must name an
 actor who is the assignee (or a script), a check that actor can perform, and a moment
@@ -956,8 +972,10 @@ to adapted, unmarked to both.
 2. Simulate a violation: `touch <source-dir>/_unities_probe`, `git add` it, run
    `--staged`. (S) must exit 2 naming the missing roles. (A) must exit 0 with a warning
    naming them. Unstage and remove the probe.
-3. `compile-changelog.mjs --dry-run` → must list the adoption task's record and nothing
-   else (or nothing, if the boundary is HEAD). `compile-record.mjs --check` → must exit
+3. `compile-changelog.mjs --dry-run` → must exit 0. It reads commits, not the work tree: so
+   before the adoption's commit, a new project's first included, it answers `(no task
+   records since …)`, and that is not a failed step; run after it, it must list the
+   adoption task's record and nothing else (or nothing, if the boundary is HEAD). `compile-record.mjs --check` → must exit
    0: both compiled files equal the compiler's output. `docs/DECISIONS.md` lists the
    staging decision with a number and a link to the adoption task (or task 00), and every
    entry that was there before the run is still there, unchanged.
@@ -1018,6 +1036,9 @@ sentences as the adoption task's record. Then tell the person:
 - which staging the repo now runs, and what it enforces, in three lines (one per unity);
 - the one command to compile a release (`npm run changelog -- <version>`) and, adapted,
   that the release PR passes the gate only if its changelog equals the compiler's output;
+- that each release's commit is then tagged and the tag pushed, by hand, since the next
+  release begins there and nothing checks for it; and, adapted, that a release PR whose
+  target has moved since is made again before it merges (4.7);
 - that decisions and plan changes are written in the task file and nowhere else, the one
   command that compiles them (`npm run record`), and who runs it: (S) whoever commits,
   before the commit; (A) whatever the person said will compile after each merge (3.4, item 7), or a
@@ -1302,7 +1323,8 @@ appended to the task file in `tasks/`, read cold against the diff by a reader th
 write it: code, test, document, review are one unit. This is enforced, not requested:
 `git commit` refuses an incomplete scene, and a Stop hook says what a half-recorded change
 still lacks (`.claude/hooks/check-unit.mjs`). `CHANGELOG.md` is compiled from task records
-at release (`npm run changelog -- <version>`) and is never edited by hand. A scene ends at
+at release (`npm run changelog -- <version>`) and is never edited by hand; the release's
+commit is then tagged, since the next release begins at the last tag. A scene ends at
 its commit, not at the end of a turn: if you are unsure, stop and ask, and leave the
 change uncommitted until it is finished. If it is abandoned, revert it; do not leave it
 for later.
@@ -1374,7 +1396,9 @@ incomplete scene.
 you are unsure, stop and ask; ending a turn to ask does not end the scene.
 `CHANGELOG.md` is compiled from task records at release (`npm run changelog -- <version>`)
 and is never edited by hand; a release PR passes the gate only because its changelog
-equals the compiler's output. Any choice with a rejected alternative gets a dated entry
+equals the compiler's output. If the target has moved since the release was compiled, the
+release is made again from its new tip before it merges. Once merged, the release's commit
+is tagged and the tag pushed, since the next release begins at the last tag. Any choice with a rejected alternative gets a dated entry
 under `## Decisions` in the task file of the work that made it; a listed decision is not
 reopened quietly but by a new entry that supersedes it. `docs/DECISIONS.md` and
 `docs/PLAN.md` are read, never written, and no pull request touches them: they are
@@ -1409,9 +1433,11 @@ all this is `docs/working-on-a-task.md`.
 `scripts/compile-changelog.mjs` byte for byte. It compares two states, the last release
 (the last tag, or `--since`) and `HEAD`, and prints the records that are new at `HEAD`.
 Where there is neither tag nor `--since`, nothing has been released and every record is
-new, the first commit's too. A `--since` that names no commit stops it, saying so. It reads the records of both from git, not from
-the work tree (only a task's title is read there), and does not compare the commits
-between them.
+new, the first commit's too. Before the first commit there are no records, and it says so.
+A `--since` that names no commit stops it in one line, and so does an argument it does not
+know or is given twice: `--since=<ref>` is one, the name is a separate word. It reads the
+records of both from git, not from the work tree (only a task's title is read there), and
+does not compare the commits between them.
 
 What is new is the gate's rule (4.7), applied to those two states. A `## What was done`
 section that the release held word for word, in any task file, is not new. Nor is a
@@ -1430,7 +1456,9 @@ The task files are those under `tasks/` that `rules.task` matches (Appendix A); 
 that key, every file there whose path does not begin `tasks/_`. Entries are grouped by
 task file, in path order, and stand in the order the file has them. Blank lines inside a
 record are kept as its paragraph and list breaks, and the `Reviewed by:` attribution is
-left out, from those words to the next blank line or heading, since it may wrap. The closing line names the first commit since the release that wrote the text as printed:
+left out, from those words to the next blank line or heading, since it may wrap. So text
+directly under it is left out too; the compiler says so, on stderr, only where that leaves a
+record with no words to print. The closing line names the first commit since the release that wrote the text as printed:
 where the record was corrected, the commit that corrected it; where two tasks print the
 same words, for each the commit that wrote them in its own file. The gate (4.7) compares a
 release PR against the `--dry-run` output, so the output is deterministic for a given

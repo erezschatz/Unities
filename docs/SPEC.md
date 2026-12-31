@@ -58,7 +58,11 @@ What it does:
   correction. With no tag, it and the gate's release check take every record for new, the
   first commit's too. And the `Reviewed by:` attribution, left out of the entry and of the
   measure of likeness in both scripts, runs to the next blank line or heading, since it may
-  wrap. All three scripts read a file
+  wrap. Since 0.9.2 the changelog compiler stops, before it writes, on an argument it does
+  not know or is given twice; answers that there are no records where there is no commit
+  yet, and stops in one line, with git's reason, where git reads no repository; and names on stderr a record
+  that prints no words. The release boundary is a tag and nothing else, and the runbook
+  has every release tagged. All three scripts read a file
   with CRLF line endings or a byte-order mark as they read it without. All three find the
   repository root themselves, so each answers from a subfolder as from the root, and the
   gate says so when it is started outside a repository. The gate's release
@@ -91,12 +95,19 @@ What it does:
   Claude Code requires). The plugin's entry carries no version and no description; both
   are read from `plugin.json`.
 
-What it explicitly does not do, as of 0.9.1:
+What it explicitly does not do, as of 0.9.2:
 
 - The changelog and the gate can part where several scenes since the last release changed
   the same released record: the gate judged each scene against its own base, and the
   compiler judges `HEAD` against the release. The known cases are left unchecked
   (`tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md`).
+
+- Nothing checks that a release was tagged. Where it was not, the next one repeats its
+  records and the gate passes them. Nor does the gate see that a release pull request's
+  target has moved since the release was compiled, in which case the tag covers a record
+  that no changelog holds; the runbook has such a release made again. Nor does the compiler say that it left out text standing
+  directly under a `Reviewed by:` line, where the record has other words to print
+  (`tasks/the-changelog-compiler-refuses-what-it-does-not-understand.md`).
 
 - Nothing checks who ruled a finding left. Since 0.8.5 the validator does not send a
   pull request back for a finding that a decision in the task file records as ruled left
@@ -170,7 +181,8 @@ version only.
 **Releases.** The compiled `CHANGELOG.md` starts at the adoption; its boundary is the
 local tag `v0.5.5` on the last commit before it. A release is
 `node scripts/compile-changelog.mjs <version>`, run by the developer and committed from their shell
-with `CHANGELOG.md` and `.claude-plugin/plugin.json` only. Nothing checks a shell commit
+with `CHANGELOG.md` and `.claude-plugin/plugin.json` only, and that commit is tagged
+(runbook 4.7). Nothing checks a shell commit
 here (there is no git hook); a release committed through Claude Code is refused as a
 hand edit of `CHANGELOG.md` (D8).
 
