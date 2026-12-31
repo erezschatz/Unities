@@ -3136,3 +3136,38 @@ known.
 Supersedes: D180
 
 Source: [tasks/the-form-and-the-reading-discipline-are-told-apart.md](../tasks/the-form-and-the-reading-discipline-are-told-apart.md)
+
+## D188 · 2026-12-30 · The gate's `corrections()` becomes `newRecordsOfScene()`
+
+**Decision** — Claude's, in the first scene's build. The decision on the two scenes has
+`corrections()` call the block. The function that does so is named
+`newRecordsOfScene()`: it gathers the scene's changed records, each with its file, calls
+the block's `newRecords()` with the base's and the scene's sections, and returns the
+records that are new. The loop over `taskFiles` reads the new records of each file from
+it, where it used to count down the corrections of each text.
+**Rejected** — Keeping the name `corrections()` for a function that now returns the
+records that are not corrections. Keeping a map of corrections in the gate and the
+counting down in its loop: giving each correction to the changed records in path order
+is part of the rule and belongs in the block, as the decision on the block has it.
+**Why** — A name that says the opposite of what is returned has to be explained to
+whoever reads the gate next.
+
+Source: [tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md](../tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md)
+
+## D189 · 2026-12-30 · Left unchecked: a merged record in a touched task file outside `tasks/`
+
+**Decision** — Claude's, on a finding of the first scene's design reader, which reported
+it as already there at 0.8.5; the developer has not ruled on it. The gate lists the
+base's and the scene's sections under `tasks/` alone, so where `rules.task` also matches
+a file outside `tasks/` and a scene touches that file, every record in it is taken for
+the scene's own: a merged record there answers "no record" for a scene that adds none,
+a merged record with no `Reviewed by:` line is asked for one again, and a correction of
+one is not paired. The gate is unchanged.
+**Rejected** — Listing the sections of every file `rules.task` matches, in this scene:
+it changes what the gate refuses, which this task's `## Context` does not ask and the
+decision on the two scenes rules out for the first.
+**Why** — No repository is known to keep a task file outside `tasks/`, and no promise,
+acceptance box or test says what the gate does with one beyond the new record the first
+scene's test pins. A check enters the gate because something happened.
+
+Source: [tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md](../tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md)

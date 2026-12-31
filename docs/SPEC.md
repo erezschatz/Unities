@@ -37,7 +37,12 @@ What it does:
   `"plan": false` for one that keeps no compiled plan. In the compiled plan a task
   with a record reads `done` only when no box in its file is open, and
   `recorded, N boxes open` until then. The gate refuses a change held to a task change
-  that adds no `## What was done` section: touching a task file is not recording. All three scripts read a file
+  that adds no `## What was done` section: touching a task file is not recording. Since
+  0.8.6 the gate's rule for telling a correction of a record from a new record is one
+  block of functions in `check-unit.mjs`, between two comment lines, that read no git and
+  no file: the gate gathers the sections of the base and of the scene, says which of the
+  scene's records are changed, and the block returns those that are new. What the gate
+  refuses did not change with it. All three scripts read a file
   with CRLF line endings or a byte-order mark as they read it without. All three find the
   repository root themselves, so each answers from a subfolder as from the root, and the
   gate says so when it is started outside a repository. The gate's release
@@ -71,7 +76,7 @@ What it does:
   Claude Code requires). The plugin's entry carries no version and no description; both
   are read from `plugin.json`.
 
-What it explicitly does not do, as of 0.8.5:
+What it explicitly does not do, as of 0.8.6:
 
 - Nothing checks who ruled a finding left. Since 0.8.5 the validator does not send a
   pull request back for a finding that a decision in the task file records as ruled left

@@ -210,7 +210,7 @@ if (files.length && existsSync(join(cwd, RECORD_COMPILER))) {
 // sees them in the same order.
 let recorded = false;   // has the scene added a "## What was done" section, in any task file?
 const taskFiles = files.filter(f => RULES.task.test(f) && !deleted.includes(f)).sort();
-const corrected = corrections();
+const fresh = newRecordsOfScene();
 for (const f of taskFiles) {
   // A task closed at the base, and still closed in the scene, keeps the acceptance boxes
   // it closed with: a rule made since does not reach them. Each one the base held passes
@@ -235,11 +235,9 @@ for (const f of taskFiles) {
   // Every record this scene adds names its cold reader. A section is the scene's unless
   // the base held it word for word, in any task file (scenesSections). A changed record
   // is a correction, not a new one, when it is mostly a record the scene no longer holds
-  // as it was (corrections): a correction is neither refused nor the scene's record.
+  // as it was (newRecords): a correction is neither refused nor the scene's record.
   const sections = scenesSections(f);
-  for (const section of sections) {
-    if (!isRecord(section)) continue;
-    if (corrected.get(section) > 0) { corrected.set(section, corrected.get(section) - 1); continue; }
+  for (const { section } of fresh.filter(record => record.file === f)) {
     recorded = true;
     if (!REVIEW.test(section) && !REVIEW_EXEMPT.test(section))
       missing.push(`record in ${f} has no "Reviewed by:" line (a reader that has not seen the work; see Appendix G)`);
@@ -357,7 +355,6 @@ function adopted(ref) { return gitOk(["cat-file", "-e", `${ref}:${SELF}`]); }
 function scenesSections(file) {
   return sectionsOf(contents(file)).filter(section => !baseSections().has(section));
 }
-function isRecord(section) { return /^## What was done/.test(section); }
 // Closed: a "## What was done" record, and no box open outside a fenced block, since a
 // task file may quote a box without having one. The record compiler counts done the same.
 function closed(text) {
@@ -378,55 +375,11 @@ function acceptanceBoxes(text) {
   }
   return boxes;
 }
-// A record the scene changed is a correction of one the base held when at least half its
-// words are that record's, and the base held that record more times than the scene still
-// does. Each such record corrects at most one, so a new record cannot pass as a second
-// correction of the same one; as many are paired as can be, across all task files read in
-// path order, so every mode gives the same answer. Moving a record by hand into another file
-// and rewriting it there is not told from new work, and is not meant to be.
-// Returns how many times each changed record's text is a correction.
-function corrections() {
-  const changed = taskFiles.flatMap(f => scenesSections(f).filter(isRecord));
-  const gone = [];
-  const left = new Map();
-  for (const s of sceneSections().all) left.set(s, (left.get(s) ?? 0) + 1);
-  for (const s of baseSections().all) {
-    if (left.get(s) > 0) left.set(s, left.get(s) - 1);
-    else if (isRecord(s)) gone.push(s);
-  }
-  // Each changed record's possible originals, closest first.
-  const partners = changed.map(c => gone
-    .map((g, j) => [likeness(c, g), j])
-    .filter(([l]) => l >= 0.5)
-    .sort((a, b) => b[0] - a[0] || a[1] - b[1])
-    .map(([, j]) => j));
-  // Pair as many as can be paired: taking the closest pair first can leave a second
-  // correction with no original when a different pairing would have found both theirs.
-  // A changed record takes a free original, or one whose holder can move to another. The
-  // closest records try first, so where not all can be paired, the closest are.
-  const best = i => partners[i].length ? likeness(changed[i], gone[partners[i][0]]) : 0;
-  const order = changed.map((_, i) => i).sort((x, y) => best(y) - best(x) || x - y);
-  const holder = new Array(gone.length).fill(-1);
-  const take = (i, tried) => {
-    for (const j of partners[i]) {
-      if (tried.has(j)) continue;
-      tried.add(j);
-      if (holder[j] < 0 || take(holder[j], tried)) { holder[j] = i; return true; }
-    }
-    return false;
-  };
-  for (const i of order) take(i, new Set());
-  const out = new Map();
-  for (const i of holder) if (i >= 0) out.set(changed[i], (out.get(changed[i]) ?? 0) + 1);
-  return out;
-}
-function likeness(a, b) {   // the share of the longer section's words, below the heading, that both hold
-  const words = s => s.split("\n").slice(1).join(" ").split(/\s+/).filter(Boolean);
-  const left = new Map();
-  for (const w of words(b)) left.set(w, (left.get(w) ?? 0) + 1);
-  let shared = 0;
-  for (const w of words(a)) if (left.get(w) > 0) { shared++; left.set(w, left.get(w) - 1); }
-  return shared / Math.max(words(a).length, words(b).length, 1);
+// The scene's records that are new: those of the task files it touches that the base did
+// not hold word for word, less its corrections (newRecords). Each with its file, in path order.
+function newRecordsOfScene() {
+  const changed = taskFiles.flatMap(file => scenesSections(file).filter(isRecord).map(section => ({ file, section })));
+  return newRecords(baseSections().all, sceneSections().all, changed);
 }
 function sceneSections() {   // every section of every task file as the scene has it
   if (sceneSections.cache) return sceneSections.cache;
@@ -462,6 +415,14 @@ function baseSections() {   // every section of every task file at the scene's b
   const all = texts.flatMap(sectionsOf);   // as many times as the base holds each, for corrections
   return baseSections.cache = Object.assign(new Set(all), { all });
 }
+// ---- the rule of corrections: the same text in check-unit.mjs and compile-changelog.mjs ----
+// From a task file's text to which changed records are new. These functions read no git
+// and no file: each script gathers the sections and says which records are changed.
+// A Windows checkout commits and hands back CRLF line endings, and some editors put a
+// byte-order mark first; neither is content. Without this a line such as "- [ ] box\r"
+// matches none of the patterns that end in (.+)$.
+function lf(text) { return text.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n"); }
+function isRecord(section) { return /^## What was done/.test(section); }
 function sectionsOf(text) {   // the "## " sections of a file; line endings and trailing blanks are not content
   const out = [];
   for (const raw of lf(text).split("\n")) {
@@ -471,6 +432,64 @@ function sectionsOf(text) {   // the "## " sections of a file; line endings and 
   }
   return out.map(section => section.replace(/\n+$/, ""));
 }
+function likeness(a, b) {   // the share of the longer section's words, below the heading, that both hold
+  const words = s => s.split("\n").slice(1).join(" ").split(/\s+/).filter(Boolean);
+  const left = new Map();
+  for (const w of words(b)) left.set(w, (left.get(w) ?? 0) + 1);
+  let shared = 0;
+  for (const w of words(a)) if (left.get(w) > 0) { shared++; left.set(w, left.get(w) - 1); }
+  return shared / Math.max(words(a).length, words(b).length, 1);
+}
+// A changed record is a correction of one the base held when at least half its words are
+// that record's, and the base held that record more times than the scene still does. Each
+// such record corrects at most one, so a new record cannot pass as a second correction of
+// the same one; as many are paired as can be, across all task files read in path order, so
+// every mode gives the same answer. Moving a record by hand into another file and
+// rewriting it there is not told from new work, and is not meant to be.
+// base, scene: every section of every task file, as many times as each is held.
+// changed: the changed records, each as { file, section }, in path order; the caller says
+// which they are. Returns those of them that are new, in the order given.
+function newRecords(base, scene, changed) {
+  const gone = [];
+  const left = new Map();
+  for (const s of scene) left.set(s, (left.get(s) ?? 0) + 1);
+  for (const s of base) {
+    if (left.get(s) > 0) left.set(s, left.get(s) - 1);
+    else if (isRecord(s)) gone.push(s);
+  }
+  // Each changed record's possible originals, closest first.
+  const partners = changed.map(c => gone
+    .map((g, j) => [likeness(c.section, g), j])
+    .filter(([l]) => l >= 0.5)
+    .sort((a, b) => b[0] - a[0] || a[1] - b[1])
+    .map(([, j]) => j));
+  // Pair as many as can be paired: taking the closest pair first can leave a second
+  // correction with no original when a different pairing would have found both theirs.
+  // A changed record takes a free original, or one whose holder can move to another. The
+  // closest records try first, so where not all can be paired, the closest are.
+  const best = i => partners[i].length ? likeness(changed[i].section, gone[partners[i][0]]) : 0;
+  const order = changed.map((_, i) => i).sort((x, y) => best(y) - best(x) || x - y);
+  const holder = new Array(gone.length).fill(-1);
+  const take = (i, tried) => {
+    for (const j of partners[i]) {
+      if (tried.has(j)) continue;
+      tried.add(j);
+      if (holder[j] < 0 || take(holder[j], tried)) { holder[j] = i; return true; }
+    }
+    return false;
+  };
+  for (const i of order) take(i, new Set());
+  // How many times each changed record's text is a correction. Records with the same text
+  // cannot be told apart, so a correction goes to the first of them in the order given.
+  const corrected = new Map();
+  for (const i of holder) if (i >= 0) corrected.set(changed[i].section, (corrected.get(changed[i].section) ?? 0) + 1);
+  return changed.filter(c => {
+    if (!(corrected.get(c.section) > 0)) return true;
+    corrected.set(c.section, corrected.get(c.section) - 1);
+    return false;
+  });
+}
+// ---- end of the rule of corrections ----
 function contents(file, absent = "") {   // the file as this scene has it
   try {
     if (mode === "--pr") return lf(git(["show", `HEAD:${file}`]));
@@ -534,10 +553,6 @@ function readConfig() {
 function show(ref, file) {   // the file as the scene's base has it; "" if absent
   try { return lf(git(["show", `${ref}:${file}`])); } catch { return ""; }
 }
-// A Windows checkout commits and hands back CRLF line endings, and some editors put a
-// byte-order mark first; neither is content. Without this a line such as "- [ ] box\r"
-// matches none of the patterns that end in (.+)$.
-function lf(text) { return text.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n"); }
 function head(text) {        // the part above the compile marker; null if the file is not compiled
   const i = text.indexOf(RECORD_MARKER);
   return i < 0 ? null : text.slice(0, i).trimEnd();

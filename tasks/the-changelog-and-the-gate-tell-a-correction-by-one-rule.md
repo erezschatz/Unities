@@ -98,9 +98,9 @@ a correction never reaches the changelog as a record of its own.
 - [ ] a script: a test in which `HEAD` holds a new record word for word in two task files → the compiler prints it once, under the first of the two in path order
 - [ ] a script: tests in which a record is committed without its `Reviewed by:` line and the line is added in a later commit, and in which a record's `Reviewed by:` line changes in a later commit → the compiler prints each once, and its `Recorded in` line names the commit that first held the rest of it as it stands
 - [ ] a script: tests of the compiler over cases that include A′ and B both at least half like A, records with the same words in a different case or punctuation, and a `Reviewed by:` line that differs → it prints, of each case, the records the gate's pairing leaves unpaired, and no other
-- [ ] a script: the gate's tests of corrections at 0.8.5 → pass unchanged with the pairing moved into its own function
-- [ ] a script: a test of the gate at `--staged` during a merge whose other branch corrected a record A into A′, where the merge itself writes a record at least half like A → the gate's answer is the one 0.8.5 gives
-- [ ] a script: a test of the gate in which a scene touches a file outside `tasks/` that `rules.task` matches, holding a new record with no `Reviewed by:` line → the gate refuses it, as at 0.8.5
+- [x] a script: the gate's tests of corrections at 0.8.5 → pass unchanged with the pairing moved into its own function
+- [x] a script: a test of the gate at `--staged` during a merge whose other branch corrected a record A into A′, where the merge itself writes a record at least half like A → the gate's answer is the one 0.8.5 gives
+- [x] a script: a test of the gate in which a scene touches a file outside `tasks/` that `rules.task` matches, holding a new record with no `Reviewed by:` line → the gate refuses it, as at 0.8.5
 - [ ] a script: a test in which a record is written in a file under `tasks/` that `rules.task` does not match → the compiler does not print it and pairs nothing with it; with no `.claude/hooks/unities.json`, it reads every file under `tasks/` but `tasks/_*`, as now
 - [ ] a script: tests in which a record is appended, a record is corrected in place and is at least half like what it was, a record is moved within its own task file, and a task file is renamed with its records → the first is printed once and the other three are not printed, as now, and the gate takes none of the other three for a new record, as now
 - [ ] a script: a test in which a record is added in one commit and corrected in a later one, since the last release → the compiler prints it once, with the corrected text, and its `Recorded in` line names the commit that wrote that text
@@ -350,6 +350,37 @@ no gate text to be held to.
 which its own tests show apart from anything else; the second then copies a block that
 already stands.
 
+### 2026-12-30 · The gate's `corrections()` becomes `newRecordsOfScene()`
+
+**Decision** — Claude's, in the first scene's build. The decision on the two scenes has
+`corrections()` call the block. The function that does so is named
+`newRecordsOfScene()`: it gathers the scene's changed records, each with its file, calls
+the block's `newRecords()` with the base's and the scene's sections, and returns the
+records that are new. The loop over `taskFiles` reads the new records of each file from
+it, where it used to count down the corrections of each text.
+**Rejected** — Keeping the name `corrections()` for a function that now returns the
+records that are not corrections. Keeping a map of corrections in the gate and the
+counting down in its loop: giving each correction to the changed records in path order
+is part of the rule and belongs in the block, as the decision on the block has it.
+**Why** — A name that says the opposite of what is returned has to be explained to
+whoever reads the gate next.
+
+### 2026-12-30 · Left unchecked: a merged record in a touched task file outside `tasks/`
+
+**Decision** — Claude's, on a finding of the first scene's design reader, which reported
+it as already there at 0.8.5; the developer has not ruled on it. The gate lists the
+base's and the scene's sections under `tasks/` alone, so where `rules.task` also matches
+a file outside `tasks/` and a scene touches that file, every record in it is taken for
+the scene's own: a merged record there answers "no record" for a scene that adds none,
+a merged record with no `Reviewed by:` line is asked for one again, and a correction of
+one is not paired. The gate is unchanged.
+**Rejected** — Listing the sections of every file `rules.task` matches, in this scene:
+it changes what the gate refuses, which this task's `## Context` does not ask and the
+decision on the two scenes rules out for the first.
+**Why** — No repository is known to keep a task file outside `tasks/`, and no promise,
+acceptance box or test says what the gate does with one beyond the new record the first
+scene's test pins. A check enters the gate because something happened.
+
 ## Review · 2026-12-22
 
 By the first cold reader, on the staged scene that recorded the developer's rulings. It
@@ -580,11 +611,11 @@ brings an `lf()` the compiler already declares, and nothing said whether the com
 
 **Done when**
 
-- [ ] a `--staged` merge whose other branch brings task records, with a record the merge itself writes → the gate's answer is the 0.8.5 one, D169 says what the block is given as the scene's changed records, and a box tests it
-- [ ] a touched file outside `tasks/` that `rules.task` matches, holding a new record with no `Reviewed by:` line → the gate refuses it as at 0.8.5, and a box tests it
+- [x] a `--staged` merge whose other branch brings task records, with a record the merge itself writes → the gate's answer is the 0.8.5 one, D169 says what the block is given as the scene's changed records, and a box tests it
+- [x] a touched file outside `tasks/` that `rules.task` matches, holding a new record with no `Reviewed by:` line → the gate refuses it as at 0.8.5, and a box tests it
 - [ ] the compiler's `lf` → D169 says it is replaced by the block's
 - [ ] the raw text the compiler prints for a record the block returns → D169 says how it is found
-- [ ] every other scene → the gate's answer unchanged
+- [x] every other scene → the gate's answer unchanged
 
 **Not asked** — any change to what the gate refuses; a new configuration key; a flag on the gate.
 
@@ -727,3 +758,106 @@ planted script, which the reader gave as an answer.
 - [x] the first scene's contents and the split of boxes → unchanged
 
 **Not asked** — any change to the boxes' wording, to 0.8.6 or 0.9.0, or to D169, D172 or D174.
+
+## What was done
+
+2026-12-30, version 0.8.6: the first of the two scenes the decision *The task is built in
+two scenes, the gate's first* names. Claude did the work, on the developer's word in
+chat ("Start it").
+
+In `check-unit.mjs` the gate's rule of corrections is one block of functions between two
+comment lines, `// ---- the rule of corrections: the same text in check-unit.mjs and
+compile-changelog.mjs ----` and `// ---- end of the rule of corrections ----`. It holds
+`lf()`, `isRecord()`, `sectionsOf()` and `likeness()`, moved there with their text
+unchanged, and a new function, `newRecords(base, scene, changed)`. That function is the
+body of the old `corrections()`, given what it used to read from the gate: the base's
+sections, the scene's sections, and the scene's changed records, each as `{ file,
+section }`. It finds the gone records, pairs them with the changed ones as before, and
+returns the changed records that are new, giving each correction to the first records
+that hold its text, in the order given; that last step was in the gate's loop. Nothing
+in the block reads git, a file or a value of the gate's. The block is not yet in
+`compile-changelog.mjs`, which the second scene changes; the first comment line names
+both files already, so that the block's text need not change when it is copied.
+
+`corrections()` is replaced by `newRecordsOfScene()` (decision of 2026-12-30), which
+passes the records of `taskFiles` that the base does not hold, as `scenesSections()`
+gives them, with `baseSections().all` and `sceneSections().all`. The loop over
+`taskFiles` takes each file's new records from what it returns and no longer counts
+corrections down. Nothing else in the gate changed, and no message it prints.
+
+`check-unit.test.mjs` has two new tests, both written and run against the gate of 0.8.5
+before the gate was changed, where both passed, and both pass after:
+
+- at `--staged` during a merge whose other branch corrected record A into A′, a record
+  the merge itself writes in another file, half like A and less like it than A′ is, with
+  no `Reviewed by:` line, is not asked for a reader; one unlike A is;
+- with a `rules.task` that also matches `notes/`, a pull request that adds a record with
+  no `Reviewed by:` line in `notes/1-n.md` is refused, and the message names that file.
+
+No existing test was changed: the diff of the test file removes no line.
+
+`docs/SPEC.md` says, in its paragraph on the scripts, that since 0.8.6 the rule is one
+block that reads no git and no file. The runbook's first line carries 2026-12-30 and
+0.8.6, `.claude-plugin/plugin.json` and both manifests carry 0.8.6, and the planted
+`check-unit.mjs`, `check-unit.test.mjs` and manifest here are copies of the masters.
+The runbook's text below its first line is unchanged.
+
+`node --test` at the root, with the manifest at 0.8.6: 127 tests, 127 pass, 0 fail (125
+at 0.8.5, and the two new ones).
+
+Three acceptance boxes are ticked on that run: the gate's tests of corrections passing
+unchanged, the `--staged` merge, and the file outside `tasks/`. Box 1 is left to this
+scene's reader, as the decision on the two scenes has it. Left open for the second
+scene, as that decision says: every other acceptance box; in the review item on what the
+block is given, the lines on the compiler's `lf` and the raw text it prints; and the
+three review items on D171's order of scenes, D166's `Reviewed by:` line, and D170's
+missing key.
+
+The heading of the spec's list of what the plugin does not do names 0.8.6, as it has
+named the plugin's version at each version before; the list's items are unchanged.
+
+On the first reader's finding, three lines of the review item on what the block is given
+are ticked: the `--staged` merge, the touched file outside `tasks/`, and every other
+scene. That reader found box 1 not to hold, for the case the open item on D171's order
+of scenes names, so it stays open for the second scene. The design reader found nothing
+that is this change's, and one fault that was already there, which is left unchecked by
+the decision of 2026-12-30 on it.
+
+Reviewed by: a cold reader (a read-only subagent that had not seen the work), given the staged diff and this file
+
+## Review · 2026-12-30
+
+By the first scene's two readers, on the scene as first staged.
+
+### The spec's "does not do" list was still dated 0.8.5
+
+**Found** — By the cold reader. `docs/SPEC.md` read "What it explicitly does not do, as
+of 0.8.5:" while the scene makes the plugin 0.8.6, and the record did not say the line
+was left.
+
+**Done when**
+
+- [x] the heading of the list in `docs/SPEC.md` → names 0.8.6, and the record says so
+- [x] "Since 0.8.5" below it, in `README.md` and in `docs/pull-request-readers.md` → unchanged, since they date when something began
+
+**Not asked** — any change to the list's items; a check that holds the line to the version.
+
+### A touched task file outside `tasks/` has every record taken for new
+
+**Found** — By the design reader, as already there at 0.8.5 and not this change's.
+`rules.task` may match a file outside `tasks/`, and the base's and the scene's sections
+are listed under `tasks/` alone, so no section of such a file is ever the base's. With a
+reviewed record merged in `notes/1-n.md`: a scene that changes source, test and doc and
+ticks a box in that file, adding no record, is not answered "no record"; where the
+merged record has no `Reviewed by:` line, any touch of the file asks it for one; and a
+correction of it is not paired with what it corrects.
+
+**Done when**
+
+- [x] a merged, reviewed record in a touched file outside `tasks/`, the scene adding none → the gate is unchanged
+- [x] a merged record there with no `Reviewed by:` line, the file touched → the gate is unchanged
+- [x] a merged record there corrected, at least half alike → the gate is unchanged
+- [x] a new record there with no `Reviewed by:` line → refused, as the first scene's test has it
+- [x] every case under `tasks/` → unchanged
+
+**Not asked** — a new configuration key; a change to the block; a change to what the compiler reads.

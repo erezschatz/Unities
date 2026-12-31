@@ -1730,6 +1730,49 @@ test("a correction passes when its record is also in another file, is one of two
   passesEverywhere(everyMode(r), "two corrections");
 });
 
+// At a merge the scene is the files the merge commit itself writes, and only their records
+// are the scene's changed ones. A record the other branch corrected arrives in a file the
+// merge takes unchanged, so it is not paired, and the record it corrected is still gone:
+// a record the merge writes that is mostly that one is taken for its correction.
+test("at a merge, a record the merge writes is paired with a record the other branch corrected", () => {
+  const a = "a record about the parser and its tests, with a line on the cache and one on the log";
+  const merging = (written) => {
+    const r = repo();
+    r.write(TASK, `# t\n\n## What was done\n\n${a}\n\nReviewed by: a reader\n`);
+    r.commit("base-task");
+    r.git("checkout -q -b other");
+    r.write(TASK, `# t\n\n## What was done\n\n${a}, fixed\n\nReviewed by: a reader\n`);
+    r.commit("corrected");
+    r.git("checkout -q main");
+    r.write("docs/b.md", "ours\n");
+    r.commit("ours");
+    r.git("merge --no-commit --no-ff other");
+    r.write("tasks/2-u.md", `# u\n\n## What was done\n\n${written}\n`);
+    r.git("add -A");
+    return run(r.dir, ["--staged"]);
+  };
+  // Less like the gone record than the other branch's correction is, and still half like it.
+  const alike = merging("a record about the parser and its tests, with a line on the cache");
+  assert.equal(alike.status, 0);
+  assert.doesNotMatch(alike.stderr, /Reviewed by/, "taken for a correction, and asked no reader");
+  const unlike = merging("something else entirely, done in the merge");
+  assert.match(unlike.stderr, /record in tasks\/2-u\.md has no "Reviewed by:" line/, "a new record is asked for its reader");
+});
+
+// A file outside tasks/ that rules.task matches is a task file when the scene touches it:
+// its new record is the scene's, though the sections of the base and of the scene are
+// gathered under tasks/ alone.
+test("a new record in a touched file outside tasks/ that rules.task matches is asked for its reader", () => {
+  const config = { ...FIXTURE, rules: { ...FIXTURE.rules, task: "^(tasks|notes)/(?!README\\.md$)[^/_][^/]*\\.md$" } };
+  const { dir, git, write, commit } = repo({ config });
+  git("checkout -q -b feature");
+  write("notes/1-n.md", "# n\n\n## What was done\n\ndone, and read by nobody\n");
+  commit("note");
+  const result = run(dir, ["--pr", "main"]);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /record in notes\/1-n\.md has no "Reviewed by:" line/);
+});
+
 // A correction is allowed and is not a record (runbook 4.7): with source, a box ticked or a
 // line added inside a merged record does not answer "no record"; a new record still does.
 test("source with a corrected merged record and no new one is refused as no record", () => {
