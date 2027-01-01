@@ -203,6 +203,44 @@ test("with no tag at its base, a release pull request is compared with nothing: 
   assert.equal(ok.status, 0, ok.stderr);
 });
 
+test("a first release pull request may create the changelog, under the compiler's title and nothing else", () => {
+  const { dir, git, write, commit, read } = repo();
+  git(`rm -q ${SHARED}`);
+  complete(write);
+  commit("no-changelog");
+  git("checkout -q -b release");
+  execSync("node scripts/compile-changelog.mjs 1.0.0", { cwd: dir, stdio: "ignore" });
+  const created = read(SHARED);
+  assert.match(created, /^# Changelog\n\n## 1\.0\.0/);
+  commit("release");
+  const ok = run(dir, ["--pr", "main"]);
+  assert.equal(ok.status, 0, ok.stderr);
+  const refused = {
+    "an entry edited": created.replace("done", "done, and more"),
+    "a line under the title": created.replace("# Changelog\n", "# Changelog\n\nhello\n"),
+    "another title": created.replace("# Changelog", "# History"),
+    "the title twice": "# Changelog\n" + created,
+    "a title and no release": "# Changelog\n",
+  };
+  for (const [what, text] of Object.entries(refused)) {
+    write(SHARED, text);
+    commit("tamper");
+    const bad = run(dir, ["--pr", "main"]);
+    assert.equal(bad.status, 1, what);
+    assert.match(bad.stderr, /does not equal the compiler's output/, what);
+  }
+  // A changelog that was there keeps its title, even where it was empty.
+  git("checkout -q main");
+  write(SHARED, "");
+  commit("empty-changelog");
+  git("checkout -q -b retitled");
+  write(SHARED, created);
+  commit("retitled");
+  const retitled = run(dir, ["--pr", "main"]);
+  assert.equal(retitled.status, 1);
+  assert.match(retitled.stderr, /does not equal the compiler's output/);
+});
+
 test("a record compiler that cannot be run is refused, naming run; one that answers is not", () => {
   const { dir, git, write, commit } = repo();
   git("checkout -q -b feature");

@@ -3536,3 +3536,17 @@ changelog under that heading, as before this change.
 the case. Before a commit, `git checkout CHANGELOG.md` undoes it.
 
 Source: [tasks/the-changelog-compiler-refuses-what-it-does-not-understand.md](../tasks/the-changelog-compiler-refuses-what-it-does-not-understand.md)
+
+## D216 · 2027-01-01 · The gate takes a first release that creates the changelog
+
+**Decision** — Ruled by the developer on 2027-01-01, in chat ("Change the gate"), on Claude's
+proposal. Where the base of a release pull request has no `CHANGELOG.md`, the release check
+passes over one first added line that is exactly `# Changelog`; the rest must equal the
+compiler's output. Where the file was there, even empty, nothing changes. At 0.9.3.
+**Rejected** — Having the adoption create the file: a repository already adopted cannot add
+it, since the gate refuses that too, and strict refuses it in a new project's first commit.
+Leaving the case unchecked.
+**Why** — The skill says that the compiler creates the file at the first release, and the
+runbook that a release equal to the compiler's output passes. The gate refused it.
+
+Source: [tasks/the-first-release-may-create-the-changelog.md](../tasks/the-first-release-may-create-the-changelog.md)

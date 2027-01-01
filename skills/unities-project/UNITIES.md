@@ -1,4 +1,4 @@
-<!-- UNITIES.md 2026-12-31 · 0.9.2. Master copy: the unities-project skill folder (plugin `unities`). -->
+<!-- UNITIES.md 2027-01-01 · 0.9.3. Master copy: the unities-project skill folder (plugin `unities`). -->
 
 # UNITIES.md — adopting the Unities in a repository
 
@@ -491,6 +491,8 @@ whose changes are confined to `releaseFiles` (`CHANGELOG.md` plus the repo's ver
 files), the script runs the compiler in dry-run against the target's history and checks
 that the lines the PR adds to `CHANGELOG.md` equal the compiler's output. Equal → it is a
 release by construction and passes. Not equal → it is a hand edit and fails, with a diff.
+Where the target has no `CHANGELOG.md` yet, the compiler creates it in the first release,
+and the title it writes, `# Changelog`, is passed over in the comparison.
 This is unity of action enforced literally: the compiled file must equal
 compile(record). Phase 3 fills `releaseFiles`; a release PR that touches anything else
 is an ordinary PR and is judged as one.
@@ -883,6 +885,9 @@ insert:
 
 Everything above the previous first entry stays as it was. From this unit on, the
 compiler is the only writer.
+
+Where there is no `CHANGELOG.md`, create none: the compiler does, at the first release
+(4.7).
 
 If the repo used `changes/` or `.changeset/` fragments: convert any pending fragments
 into `## What was done` sections on their tasks (create the task if none matches), then

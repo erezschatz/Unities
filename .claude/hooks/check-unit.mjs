@@ -149,6 +149,8 @@ if (mode === "--pr" && shared.length && files.every(f => RELEASE_FILES.test(f)))
     if (/^\(no task records/.test(out)) why = " (no task records to release)";
     else compiled = lines(out).slice(1);                       // drop the version heading
   } catch { why = " (compiler failed)"; }
+  // Where the base has no changelog, the compiler creates it, under this title.
+  if (!gitOk(["cat-file", "-e", `${base}:CHANGELOG.md`]) && added[0] === "# Changelog") added.shift();
   if (compiled && /^## /.test(added[0] ?? "") && same(added.slice(1), compiled)) shared = [];
   else missing.push(`CHANGELOG.md does not equal the compiler's output${why ?? firstDifference(added.slice(1), compiled)}`);
 }
