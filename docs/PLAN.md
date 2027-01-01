@@ -33,6 +33,7 @@ what is not in scope are set by decisions. All of it is compiled from `tasks/` a
 - [run-an-adoption-and-an-upgrade-at-0-7-6](../tasks/run-an-adoption-and-an-upgrade-at-0-7-6.md) — Run an adoption and an upgrade at 0.7.6, and settle the fifth question
 - [run-the-gate-under-cmd-exe](../tasks/run-the-gate-under-cmd-exe.md) — Run the gate where the shell is `cmd.exe`
 - [the-adopter-chooses-what-runs-the-gate](../tasks/the-adopter-chooses-what-runs-the-gate.md) — The adopter chooses what runs the gate · recorded, 1 box open
+- [the-adoption-commit-passes-its-own-gate](../tasks/the-adoption-commit-passes-its-own-gate.md) — The adoption's commit passes its own gate · done
 - [the-changelog-and-the-gate-tell-a-correction-by-one-rule](../tasks/the-changelog-and-the-gate-tell-a-correction-by-one-rule.md) — The changelog compiler and the gate tell a correction from a new record by one rule · recorded, 5 boxes open
 - [the-changelog-compiler-prints-the-same-whole-changelog-everywhere](../tasks/the-changelog-compiler-prints-the-same-whole-changelog-everywhere.md) — The changelog compiler prints the same, whole changelog everywhere · done
 - [the-changelog-compiler-reads-a-long-history](../tasks/the-changelog-compiler-reads-a-long-history.md) — The changelog compiler reads a long history · done

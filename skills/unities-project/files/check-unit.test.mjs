@@ -1233,6 +1233,92 @@ test("strict: deleting a retired file is a complete scene on its own", () => {
   assert.equal(run(dir, ["--staged"], { scene: "commit" }).status, 0);
 });
 
+test("the scene that installs the gate may mark the changelog and retire a task file; the next one may not", () => {
+  const { dir, git, write, commit } = repo({ adopted: false });
+  git("checkout -q -b before");   // a branch that forked before the adoption
+  git("checkout -q main");
+  const gate = ".claude/hooks/check-unit.mjs";
+  write(gate, readFileSync(hook, "utf8"));
+  write(SHARED, "# Changelog\n\n<!-- marked at adoption -->\n");
+  write(RETIRED, "Tasks now live in tasks/, one file each.\n\n---\n\n- [ ] an old item\n");
+  // The rest of the adoption is held as any scene is.
+  write(SOURCE, "changed\n");
+  git("add -A");
+  const incomplete = run(dir, ["--staged"], { scene: "commit" });
+  assert.equal(incomplete.status, 2);
+  assert.match(incomplete.stderr, /no test change; no doc change; no task change/);
+  assert.doesNotMatch(incomplete.stderr, /shared file/);
+  complete(write);
+  git("add -A");
+  for (const [mode, scene] of [["--staged", "commit"], ["--branch", "commit"], ["--staged", "pr"]]) {
+    const result = run(dir, [mode], { scene });
+    assert.equal(result.status, 0, `${scene} ${mode}: ${result.stderr}`);
+    assert.equal(result.stderr, "", `${scene} ${mode}`);
+  }
+  commit("adopt");
+  for (const file of [SHARED, RETIRED]) {
+    write(file, "hand edit\n");
+    git("add -A");
+    for (const mode of ["--staged", "--branch"]) {
+      const result = run(dir, [mode], { scene: "commit" });
+      assert.equal(result.status, 2, `${mode} ${file}`);
+      assert.match(result.stderr, new RegExp(`shared file edited directly: ${file.replace(".", "\\.")}`));
+    }
+    git("reset -q --hard");
+  }
+  // A new project's first commit plants the gate too.
+  const first = unborn();
+  first.write(gate, readFileSync(hook, "utf8"));
+  first.write(SHARED, "# Changelog\n");
+  complete(first.write);
+  execSync("git add -A", { cwd: first.dir });
+  for (const mode of ["--staged", "--branch"])
+    assert.equal(run(first.dir, [mode], { scene: "commit" }).status, 0, `first commit, ${mode}`);
+  // A pull request is measured against a target that has adopted, wherever it forked.
+  git("checkout -q before");
+  write(RETIRED, "hand edit\n");
+  commit("edit");
+  const late = run(dir, ["--pr", "main"]);
+  assert.equal(late.status, 1);
+  assert.match(late.stderr, /shared file edited directly: TODO\.md/);
+});
+
+test("strict: where HEAD has no gate, a commit that does not plant it is held to the shared files", () => {
+  const { dir, git, write, commit } = repo({ adopted: false });
+  const refused = (file) => {
+    const result = run(dir, ["--staged"], { scene: "commit" });
+    assert.equal(result.status, 2, file);
+    assert.match(result.stderr, new RegExp(`shared file edited directly: ${file.replace(".", "\\.")}`));
+  };
+  const plant = () => write(".claude/hooks/check-unit.mjs", readFileSync(hook, "utf8"));
+  git("checkout -q -b before");
+  write("docs/b.md", "ours\n");
+  commit("unrelated");
+  git("checkout -q -b edited");
+  write(RETIRED, "- [ ] an item added on the branch\n");
+  commit("item");
+  // The gate is in the work tree and not in the commit.
+  git("checkout -q main");
+  plant();
+  write(SHARED, "hand edit\n");
+  git(`add ${SHARED}`);
+  refused(SHARED);
+  // The adoption, then the two older branches merge it.
+  write(RETIRED, "Tasks now live in tasks/, one file each.\n\n---\n\n- [ ] an old item\n");
+  complete(write);
+  commit("adopt");
+  git("checkout -q before");
+  git("merge -q --no-commit --no-ff main");
+  const clean = run(dir, ["--staged"], { scene: "commit" });
+  assert.equal(clean.status, 0, clean.stderr);
+  git("merge --abort");
+  git("checkout -q edited");
+  assert.throws(() => git("merge -q --no-commit --no-ff main"));   // both changed TODO.md
+  write(RETIRED, "a resolution that is neither side's\n");
+  git("add -A");
+  refused(RETIRED);
+});
+
 test("strict: PreToolUse ignores shell commands that are not a git commit", () => {
   const { dir, write, git } = repo();
   write(SOURCE, "wip\n");

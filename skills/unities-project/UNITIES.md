@@ -1,4 +1,4 @@
-<!-- UNITIES.md 2027-01-01 · 0.9.3. Master copy: the unities-project skill folder (plugin `unities`). -->
+<!-- UNITIES.md 2027-01-01 · 0.9.4. Master copy: the unities-project skill folder (plugin `unities`). -->
 
 # UNITIES.md — adopting the Unities in a repository
 
@@ -481,7 +481,9 @@ head's first numbered entry or heading below the title; a `docs/PLAN.md` head ho
 for their head alone, leaving what is below the marker as the base had it. The compiled files do not count as a scene's doc change. The files the
 migration retired in place (`rules.retired`: a `TODO.md`, a `ROADMAP.md`) are
 *tombstones*: editing one is refused, deleting one is not, so a repo may remove them once
-the version that retired them has shipped. A new project has no tombstones; if a
+the version that retired them has shipped. The commit that plants the gate is not held to
+the rule on `CHANGELOG.md` and the tombstones, since it is the one that marks the first
+and retires the others (5.1, 5.2); every other check holds it. A new project has no tombstones; if a
 `TODO.md` appears there it matches no role and is an ordinary file, which is to say the
 record lives in `tasks/` and nowhere else.
 

@@ -3550,3 +3550,39 @@ Leaving the case unchecked.
 runbook that a release equal to the compiler's output passes. The gate refused it.
 
 Source: [tasks/the-first-release-may-create-the-changelog.md](../tasks/the-first-release-may-create-the-changelog.md)
+
+## D217 · 2027-01-01 · The commit that plants the gate may mark the changelog and retire the old task files
+
+**Decision** — Ruled by the developer on 2027-01-01, in chat ("Let it through"), on Claude's
+proposal. Where `HEAD` holds no `check-unit.mjs` and the scene plants it, `--staged` and
+`--branch` do not refuse a change to a shared or retired file. Every other check holds that
+commit. At 0.9.4.
+**Rejected** — A strict adoption committed by the developer from a shell with `--no-verify`:
+a second bypass, and a commit that skips every check. Leaving the case unchecked. Checking
+what the adoption writes in those files: more code, for a case nobody has met.
+**Why** — The runbook tells the adoption to make both edits (§5.1, §5.2) and to commit them
+(§7), and its own gate refused the commit.
+
+Source: [tasks/the-adoption-commit-passes-its-own-gate.md](../tasks/the-adoption-commit-passes-its-own-gate.md)
+
+## D218 · 2027-01-01 · A pull request is not passed over for having forked before the adoption
+
+**Decision** — The new line does not run in `--pr`, which already passes a pull request whose
+target has not adopted.
+**Rejected** — Asking whether the scene's base holds the gate, in every mode, as the proposal
+in `## Context` words it: a pull request forked before the adoption, into a target that has
+since adopted, could then edit the changelog or a retired file by hand.
+**Why** — The gate refuses that pull request today, and the ruling is about the adoption.
+
+Source: [tasks/the-adoption-commit-passes-its-own-gate.md](../tasks/the-adoption-commit-passes-its-own-gate.md)
+
+## D219 · 2027-01-01 · Left unchecked: the end of a turn is silent on a file resolved by hand while the adoption is merged
+
+**Decision** — While a strict branch that forked before the adoption merges it, `--branch`
+says nothing of a `CHANGELOG.md` or a retired file resolved to neither side's text. The
+commit, by `--staged`, refuses it.
+**Rejected** — Filtering a merge in `--branch` as `--staged` does.
+**Why** — `--branch` only advises, the commit still refuses, and nobody has met the case: two
+readers found it in the code.
+
+Source: [tasks/the-adoption-commit-passes-its-own-gate.md](../tasks/the-adoption-commit-passes-its-own-gate.md)

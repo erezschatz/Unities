@@ -65,7 +65,10 @@ What it does:
   has every release tagged. Since 0.9.3 the gate's release check takes a first release that
   creates `CHANGELOG.md`: where the base has none, one first line that is the compiler's
   title, `# Changelog`, is passed over
-  (`tasks/the-first-release-may-create-the-changelog.md`). All three scripts read a file
+  (`tasks/the-first-release-may-create-the-changelog.md`). Since 0.9.4 the gate does not
+  refuse, at the commit that first plants it, a change to `CHANGELOG.md` or to a retired
+  file, which the adoption itself makes; what it writes there is not checked
+  (`tasks/the-adoption-commit-passes-its-own-gate.md`). All three scripts read a file
   with CRLF line endings or a byte-order mark as they read it without. All three find the
   repository root themselves, so each answers from a subfolder as from the root, and the
   gate says so when it is started outside a repository. The gate's release
@@ -98,7 +101,7 @@ What it does:
   Claude Code requires). The plugin's entry carries no version and no description; both
   are read from `plugin.json`.
 
-What it explicitly does not do, as of 0.9.3:
+What it explicitly does not do, as of 0.9.4:
 
 - The changelog and the gate can part where several scenes since the last release changed
   the same released record: the gate judged each scene against its own base, and the

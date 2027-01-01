@@ -124,6 +124,9 @@ for (const [role, needs] of Object.entries(REQUIRED)) {
     if (!has(RULES[part]) && !missing.includes(`no ${part} change`)) missing.push(`no ${part} change`);
 }
 let shared = files.filter(f => RULES.shared.test(f) || (RULES.retired.test(f) && !deleted.includes(f)));
+// The scene that installs the gate also marks the changelog and retires the old task files
+// (runbook 5.1, 5.2). --pr has its own answer, above: a target that has not adopted.
+if (mode !== "--pr" && !adopted("HEAD") && files.includes(SELF)) shared = [];
 
 // A release PR: only RELEASE_FILES changed, and the changelog it adds is exactly
 // what the compiler produces from the record. The blob must equal compile(sources).
