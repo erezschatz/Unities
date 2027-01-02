@@ -55,6 +55,7 @@ what is not in scope are set by decisions. All of it is compiled from `tasks/` a
 - [the-pull-request-readers](../tasks/the-pull-request-readers.md) — The pull-request readers: a validator and a design reader · done
 - [the-readers-in-the-strict-staging](../tasks/the-readers-in-the-strict-staging.md) — The strict staging gets the validator's question and the design reader · done
 - [the-readme-is-a-door](../tasks/the-readme-is-a-door.md) — The README is a door
+- [the-ruled-left-step-says-which-staging-it-is-for](../tasks/the-ruled-left-step-says-which-staging-it-is-for.md) — The step on a finding ruled left says which staging it is for
 - [the-rules-name-a-role-not-a-person](../tasks/the-rules-name-a-role-not-a-person.md) — The rules name a role, not a person · done
 - [the-runbook-is-source](../tasks/the-runbook-is-source.md) — The runbook and the skill are source in this repository · done
 - [the-scripts-as-files](../tasks/the-scripts-as-files.md) — Ship the scripts as files, not as listings · done
