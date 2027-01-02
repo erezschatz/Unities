@@ -65,16 +65,16 @@ on a finding that is left as it is, and who that is.
 **Acceptance**
 
 - [x] the assignee: the task file holds a decision that records the developer's ruling on which stagings the clause is for, before the runbook is changed
-- [ ] the assignee: in 4.8 item 5, the clause on a finding left as it is says which staging it is for, or what it is in each, and the rest of the item still applies to both
-- [ ] the assignee: Appendix E's two paragraphs and the headings and text of Appendix G, *A finding ruled left*, the upgrade paragraph and "as in strict" included, say the same as 4.8 on who rules in each staging
-- [ ] the assignee: the runbook, in both stagings, gives the three ways a finding that cannot be fixed in the change is closed, says whose word closes each, and has no way to close one that names none of the three, other than what the decisions below leave as it is
-- [ ] the assignee: nothing the plugin ships or says of itself (the runbook, `agents/validator.md`, the README, `docs/SPEC.md`, `docs/pull-request-readers.md`) still has the item of such a finding taken out of the review
-- [ ] the assignee: the runbook says, in both stagings, who may dismiss a finding that is wrong or too minor, that the reason is a decision, and that no agent does; in strict it says so for any reading, and no longer lets a real fault that could be fixed be ruled left at the fourth
-- [ ] the assignee: the second question of the brief, in Appendix G and in this repository's `docs/reviewer.md`, says what a reader checks of an item closed by one of the three ways
-- [ ] the assignee: the runbook says, as the decision below has it, that in strict a design finding is left only on the developer's word, at any reading
-- [ ] the assignee: the commit changes no file in `skills/unities-project/files/` but `manifest.json`
-- [ ] the assignee: the runbook's first line carries the new date and version, and `.claude-plugin/plugin.json` and both manifests carry the same version
-- [ ] a script: `node --test` at the root passes with the manifest at the new version
+- [x] the assignee: in 4.8 item 5, the clause on a finding left as it is says which staging it is for, or what it is in each, and the rest of the item still applies to both
+- [x] the assignee: Appendix E's two paragraphs and the headings and text of Appendix G, *A finding ruled left*, the upgrade paragraph and "as in strict" included, say the same as 4.8 on who rules in each staging
+- [x] the assignee: the runbook, in both stagings, gives the three ways a finding that cannot be fixed in the change is closed, says whose word closes each, and has no way to close one that names none of the three, other than what the decisions below leave as it is
+- [x] the assignee: nothing the plugin ships or says of itself (the runbook, `agents/validator.md`, the README, `docs/SPEC.md`, `docs/pull-request-readers.md`) still has the item of such a finding taken out of the review
+- [x] the assignee: the runbook says, in both stagings, who may dismiss a finding that is wrong or too minor, that the reason is a decision, and that no agent does; in strict it says so for any reading, and no longer lets a real fault that could be fixed be ruled left at the fourth
+- [x] the assignee: the second question of the brief, in Appendix G and in this repository's `docs/reviewer.md`, says what a reader checks of an item closed by one of the three ways
+- [x] the assignee: the runbook says, as the decision below has it, that in strict a design finding is left only on the developer's word, at any reading
+- [x] the assignee: the commit changes no file in `skills/unities-project/files/` but `manifest.json`
+- [x] the assignee: the runbook's first line carries the new date and version, and `.claude-plugin/plugin.json` and both manifests carry the same version
+- [x] a script: `node --test` at the root passes with the manifest at the new version
 
 ## Decisions
 
@@ -270,6 +270,82 @@ on the "Left unchecked" rule; this entry and the fifth review were written with 
 **Rejected** — A sixth reading before the commit.
 **Why** — What was found is a matter of wording, and the scene that builds the ruling is
 read in its turn.
+
+### 2027-01-02 · The runbook says it once, in Appendix G, *A finding that is not fixed*
+
+**Decision** — The section replaces *A finding ruled left (adapted)*, for both stagings.
+4.7, 4.8, 4.11, both paragraphs of Appendix E and *When the readings do not end* point to
+it. Appendix D and `tasks/README.md` say the one exception to what a *Done when* line is,
+since a reader and a developer look for the form there. A re-run adds the brief's new
+sentences, and that one, to a repository that has the older files.
+**Rejected** — A strict section beside the adapted one: the rule is one, and two texts
+of it are how the clause in 4.8 came to fit neither. Keeping the old title, which names
+the outcome the ruling ended.
+**Why** — A thing is said in one place here, and pointed to.
+
+### 2027-01-02 · The validator's two header lines keep their keys and count both kinds of ruling
+
+**Decision** — `Ruled left: <n>` and `Left:` name each finding of the validator that a
+ruling answers, whether it was addressed in one of the three ways or dismissed. An item
+already in the task file is named there once its boxes are ticked, so that whoever merges
+sees a ruling the developer's agent wrote; while they are open they are under `Round:`, and
+hold where the entry says which way it was and that whoever merges accepted it. Where the
+validator takes a dismissed finding for a real fault that could be fixed, it still counts
+it, and says so on the `Left:` line.
+**Rejected** — New keys for the two kinds: a tool may parse these, and none has been run
+on them yet. Sending a pull request back over a dismissal the validator disagrees with:
+it would put a reader's word over the ruling of whoever merges, which is the loop D156
+ended.
+**Why** — D159 put the lines in the header so that a parser is least likely to break, and
+that holds. Whoever merges is told when a dismissal looks like the way out they closed.
+
+### 2027-01-02 · 0.9.5
+
+**Decision** — The runbook's first line, `.claude-plugin/plugin.json` and both manifests
+carry 2027-01-02 and 0.9.5.
+**Rejected** — 0.10.0.
+**Why** — An adoption asks nothing new and plants no new file; a re-run rewords
+sentences, as 0.8.2 to 0.8.5 did. The number is Claude's to give where that is so, and
+the developer is told it before the commit.
+
+## What was done
+
+2027-01-02, version 0.9.5. Claude did the work, on the developer's order ("Start now").
+The rulings under `## Decisions` are built.
+
+Runbook Appendix G has *A finding that is not fixed*, for both stagings, in place of *A
+finding ruled left (adapted)*. It says that a person closes such a finding and never an
+agent, who that is in each staging, the three ways one that cannot be fixed in the change
+is addressed, that its item stays, is reworded to what was done and is ticked on their
+word, that one that is wrong or too minor may be dismissed with the reason, that a real
+fault that could be fixed is fixed, and that a design finding is the exception. Its
+paragraph on upgrades is for both stagings: a fault in a planted file is reported to the
+plugin. *A fix is read too*, *When the readings do not end* and *The design reader at the
+commit* say the same in their places: whose word ticks such an item, that a ruled finding
+does not keep a reading from being clean, what the fourth reading's ruling may be, and
+that a design finding is left only on the person's word. 4.6 has a re-run add the new
+sentences to an older brief and `tasks/README.md`; 4.7, 4.8 item 5, 4.11, Appendix D and
+both paragraphs of Appendix E carry the rule or point to it, and so does the skill's
+bullet on answering a review item.
+
+The brief's second question, in Appendix G and in `docs/reviewer.md`, says what a reader
+checks of such an item. `tasks/README.md` has the exception to the *Done when* rule.
+`CLAUDE.md` has the strict paragraph's new sentences, and leaves a case the gate does not
+handle to its *Code rules*. `agents/validator.md` has *A finding ruled on* in place of *A
+finding ruled left*, with its header keys as they were. The README, `docs/SPEC.md` and
+`docs/pull-request-readers.md` describe the rule as it is now; the README no longer says
+the validator was never run on a ruling, which had been untrue since 2026-12-22, and
+says it has not been run on the new rule.
+
+No script changed: in `skills/unities-project/files/` only `manifest.json` did, with its
+planted copy, so the commit was not given to the design reader.
+
+`node --test` at the root, with the manifest at 0.9.5: 151 tests, 151 pass, 0 fail.
+
+Not done: neither the validator nor the runbook has been run on the new rule in a
+repository.
+
+Reviewed by: three read-only Explore subagents of Claude Code that had not seen the work, each carrying out `docs/reviewer.md` on the staged diff. The first and second found what the last two reviews below record; the third read the scene with those answered, found all five to hold and every open line to hold, and nothing but its ticks, this line and the compiled record was written after it. None ran the tests.
 
 ## Review · 2027-01-02
 
@@ -476,7 +552,7 @@ decision said whether the rule stands.
 - [x] this repository, a reader's finding that would make the gate refuse or handle a new case → the decisions say whether the `Left unchecked` rule stands beside the new one
 - [x] the same finding before the developer has ruled → the decisions agree on whether the agent's `Left unchecked` entry may stand meanwhile
 - [x] the `Left unchecked` decisions already compiled → as they are
-- [ ] any other real fault a reader finds here → fixed or closed by one of the three ways
+- [x] any other real fault the commit's reader finds here → fixed or closed by one of the three ways
 
 **Not asked** — a change to the gate; an edit to `CLAUDE.md` in this scene.
 
@@ -485,8 +561,10 @@ decision said whether the rule stands.
 By the fifth cold reader, on the scene with the fourth review answered. It found the
 ticked acceptance box to hold, and every line of the reviews but the last of the fourth;
 the third review's line on "not ruled on by name" it found overtaken, as the fourth says.
-It was put to the developer, who ordered the fix and the commit. No reader has seen the
-fix, so the boxes below and that last line are open.
+It was put to the developer, who ordered the fix and the commit. No reader had seen the
+fix when it was committed, so the boxes below and that last line were committed open. The
+first reader of the scene that builds the ruling found the six below to hold. The last
+line of the fourth has since been narrowed to the commit's reader, as the decision was.
 
 ### The "Left unchecked" decision held every other real fault to the three ways, and the decision on design findings exempts some
 
@@ -496,11 +574,109 @@ not say that this is Claude's reading.
 
 **Done when**
 
-- [ ] this repository, a real fault the commit's reader finds that is not a case for the gate → the decisions say it is fixed or closed by one of the three ways, as now
-- [ ] this repository, a design finding of the change's that the change does not answer → the two decisions say the same of how it is left
-- [ ] the sentence that the three ways are not for design findings in strict → the decision says whether it is the developer's ruling or Claude's reading of it
-- [ ] a finding of either reader that would make the gate refuse or handle a new case → the `Left unchecked` rule, as now
-- [ ] a design finding at a pull request → whoever merges', as now
-- [ ] D125 and D128 → stand, as now
+- [x] this repository, a real fault the commit's reader finds that is not a case for the gate → the decisions say it is fixed or closed by one of the three ways, as now
+- [x] this repository, a design finding of the change's that the change does not answer → the two decisions say the same of how it is left
+- [x] the sentence that the three ways are not for design findings in strict → the decision says whether it is the developer's ruling or Claude's reading of it
+- [x] a finding of either reader that would make the gate refuse or handle a new case → the `Left unchecked` rule, as now
+- [x] a design finding at a pull request → whoever merges', as now
+- [x] D125 and D128 → stand, as now
 
 **Not asked** — holding design findings to the three ways; a change to `CLAUDE.md`, the gate or the runbook in this scene; a new `Supersedes:` line.
+
+## Review · 2027-01-02, of the scene that builds the ruling
+
+By the first cold reader of that scene. It found all eleven acceptance boxes to hold, the
+tests on the reported result, the Promise to be kept, and the six lines of the fifth
+reading's review to hold.
+
+### Three shipped passages still gave the old rule with no exception
+
+**Found** — `skills/unities-project/SKILL.md` (the bullet on review items), runbook
+Appendix G, *What the reader verifies*, question 2, and `agents/validator.md`, question 2
+where a repository has no brief, had a review line hold only in the program or the code.
+
+**Done when**
+
+- [x] an agent answering a review item from `SKILL.md`, whose finding cannot be fixed in the change → the text gives the exception or points to Appendix G, *A finding that is not fixed*
+- [x] Appendix G's summary of question 2, for such an item → agrees with the brief's second question
+- [x] the validator in a repository with no `docs/reviewer.md`, for such an item, box open or ticked → its line is judged by the entry, as *A finding ruled on* says
+- [x] an item the change does fix, in all three places → judged by the running program or the code path, as now
+
+**Not asked** — the whole rule repeated in any of the three; a change to the brief.
+
+### At a pull request, an item closed by one of the three ways and already ticked was named to nobody
+
+**Found** — `agents/validator.md`, *The answer*, left such an item out of both `Left:`
+and `Round:`, while the validator, 4.11 and Appendix G say the reader names the entry.
+
+**Done when**
+
+- [x] adapted, an item closed by one of the three ways, its boxes ticked → the validator's answer names the finding and the decision, so whoever merges can tell whether the ruling is theirs
+- [x] the same item with its boxes open → under `Round:`, as now, and not named twice
+- [x] the same item ticked, with no entry that records a ruling by whoever merges → the validator reports it
+- [x] a dismissed finding, or an addressed one with no item → counted under `Ruled left:` and named on `Left:`, as now
+- [x] a ticked item the change did fix → not on those lines, as now
+- [x] the decision on the two header lines, 4.11 and Appendix G → say the same as the validator
+
+**Not asked** — a new header key; a check in the gate; a pull request sent back over a ruling that whoever merges did make.
+
+### In adapted, whoever merges had to agree to a follow-up before it was opened; the decisions have the developer agree
+
+**Found** — Appendix G, the adapted paragraph of Appendix E and the README.
+
+**Done when**
+
+- [x] adapted, developer and whoever merges are different people, a follow-up task → Appendix G, Appendix E and the README say whose agreement opens it, as the decisions have it
+- [x] adapted, the closing of that item → when whoever merges accepts, as now
+- [x] one person who is both, and strict → that person's word, as now
+- [x] an agent on its own judgement, either staging → opens none, as now
+- [x] a follow-up for a design finding at a pull request → whoever merges' to ask for, as now
+
+**Not asked** — a change to the other two ways; a new ruling where the recorded ones already answer it.
+
+### The last open line of the fourth reading's review was wider than the decisions
+
+**Found** — It said "a reader" where the decision, since the fifth reading, says the
+commit's reader.
+
+**Done when**
+
+- [x] this repository, any other real fault the commit's reader finds → the line says so, and the decisions say it is fixed or closed by one of the three ways, as now
+- [x] this repository, a design finding of the change's that is left → the line does not claim it, and the decisions leave it on the developer's word, as now
+- [x] the other three lines of that item → as they are
+
+**Not asked** — holding design findings to the three ways; a change to the decisions.
+
+## Review · 2027-01-02, of the scene that builds the ruling, the second reading
+
+By the second cold reader of that scene, with the review above answered. It found every
+line then open, the acceptance boxes and the Promise to hold, the tests on the reported
+result.
+
+### `docs/pull-request-readers.md` had an addressed item's boxes under `Round:` only, and a ticked one is named on `Left:`
+
+**Found** — The bullet on `Ruled left:` and `Left:` gave the case of open boxes as the
+whole rule.
+
+**Done when**
+
+- [x] an addressed item with its boxes ticked → the doc says it is counted under `Ruled left:` and named on `Left:`, as the validator does
+- [x] an addressed item with its boxes open → the doc says its boxes are under `Round:` and that it is not named twice, as now in the validator
+- [x] a dismissed finding, or an addressed one with no item → on the two lines, as now
+- [x] the keys, their place in the header and the warning that no tool has been run on them → as now
+
+**Not asked** — a new header key; a change to `agents/validator.md`.
+
+### Runbook 4.6 had "the same sentence" added to `tasks/README.md`, and it is a different one
+
+**Found** — 4.6 spoke of the brief's sentences and then of "the same sentence", which is
+Appendix D's own.
+
+**Done when**
+
+- [x] an upgrade where `tasks/README.md` lacks the exception → 4.6 names the sentence to add as Appendix D's own, on the exception to what a *Done when* line is
+- [x] an upgrade where `docs/reviewer.md` lacks the brief's new sentences → those are added to it, as now
+- [x] either file already has its text → nothing is added, as now
+- [x] whatever else the repository changed in either file → stays, as now
+
+**Not asked** — a change to the text of Appendix D or of the brief.

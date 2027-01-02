@@ -20,53 +20,64 @@ The work, its record and its location are the same thing at the same time. Every
 that changes source (here: the scripts in `skills/unities-project/files/`) also carries
 its test, its doc line and a `## What was done` section appended to the task file in
 `tasks/`, read cold against the diff by a reader that did not write it: code, test,
-document, review are one unit. The runbook and the skill are what every adoption runs, so
-they are source too, held to a doc line and a record but not to a test: a change to
+document, review are one unit. The runbook and the skill are what every adoption runs,
+so they are source too, held to a doc line and a record but not to a test: a change to
 either carries a doc change (anything in `docs/` but the compiled `DECISIONS.md` and
-`PLAN.md`, or `README.md`, `CLAUDE.md`, `AGENTS.md`), and its record.
-This is enforced, not
-requested: a `git commit` made through Claude Code refuses an incomplete scene, and a
-Stop hook says what a half-recorded change still lacks (`.claude/hooks/check-unit.mjs`). A commit from a shell is not checked here: there is no
-git hook (D5). `CHANGELOG.md` is compiled from task records at release
-(`node scripts/compile-changelog.mjs <version>`), by the developer, who commits the
-release from their shell; a commit through Claude Code that touches it is refused (D8). It is never
-edited by hand. A scene ends at its commit, not at the end of a turn: if you
-are unsure, stop and ask the developer, and leave the change uncommitted until it is finished. If
-it is abandoned, revert it; do not leave it for later. Any choice with a rejected alternative gets
-a dated entry under `## Decisions` in the task file of the work that made it; a listed
-decision is not reopened quietly but by a new entry that supersedes it.
-`docs/DECISIONS.md` and `docs/PLAN.md` are read, never written: they are compiled from the
-task files (`node scripts/compile-record.mjs`), the commit carries the compiler's output,
-and the gate refuses one where they are out of date. A review item (`## Review` in the
-task file) is done when every *Done when* line holds for the running program, not when
-its wording is satisfied; whatever a fix needs beyond its item is recorded as a decision
-before it is built. Before committing, give the staged diff and the task file to a reader
-that has not seen the work — a read-only subagent, never yourself — to carry out
-`docs/reviewer.md`; write what it finds into the task file and its name on the record's
-`Reviewed by:` line. Where the commit changes source, also give the staged diff and the
-task's `## Context`, and nothing else of the task file, to a design reader where your
-agent has one; each of its findings that is this change's is answered before the commit:
-by the change, by a decision that says why it is left, or by a decision the task file
-already holds. A fix is a change and is read like one: after answering what a reader
-found, give the staged diff to a new reader, and tick a review box only when a reader
-that read the fix found it to hold, never on your own reading. Do not commit, or offer
-to, before a reading of the scene as it stands comes back clean, and never with a review
-box open or ticked unread, unless the developer orders it after you said what no reader
-has seen. If the third reading of fixes, the scene's fourth, is still not clean, stop fixing: tell the
-developer what each round found and whether you take what is left for a fault, a case
-that will not happen or a matter of wording, and let them rule (runbook Appendix G, *A
-fix is read too*). Where a round of fixes changed source, give the design reader the
-staged diff and the `## Context` again and wait for it as for the other reader; what it
-reports that a decision in the task file answers, or that was already there, does not
-keep a reading from being clean. The agent does not claim a build is green or a feature works where
-it runs; the developer does. A box you checked by reading the code or by a command whose
-output you report, or a review box the reader found to hold, you tick; do not ask the
-developer to tick it for you. A box that can only be checked by running the plugin in a
-repository you leave open and hand to them, those boxes alone, each with what to do and what should be
-seen. In a task file, a box, a comment or a commit message, refer to a person by the
-role they hold in the case (the developer, the reviewer, a user); if you cannot tell
-which role someone holds here, ask (runbook 4.7, *A record states roles*). Where 4.7 lets
-an attribution name someone, this repository still writes the developer (D96).
+`PLAN.md`, or `README.md`, `CLAUDE.md`, `AGENTS.md`), and its record. This is enforced,
+not requested: a `git commit` made through Claude Code refuses an incomplete scene, and
+a Stop hook says what a half-recorded change still lacks
+(`.claude/hooks/check-unit.mjs`). A commit from a shell is not checked here: there is no
+git hook (D5). `CHANGELOG.md` is compiled from task records at release (`node
+scripts/compile-changelog.mjs <version>`), by the developer, who commits the release
+from their shell; a commit through Claude Code that touches it is refused (D8). It is
+never edited by hand. A scene ends at its commit, not at the end of a turn: if you are
+unsure, stop and ask the developer, and leave the change uncommitted until it is
+finished. If it is abandoned, revert it; do not leave it for later. Any choice with a
+rejected alternative gets a dated entry under `## Decisions` in the task file of the
+work that made it; a listed decision is not reopened quietly but by a new entry that
+supersedes it. `docs/DECISIONS.md` and `docs/PLAN.md` are read, never written: they are
+compiled from the task files (`node scripts/compile-record.mjs`), the commit carries the
+compiler's output, and the gate refuses one where they are out of date. A review item
+(`## Review` in the task file) is done when every *Done when* line holds for the running
+program, not when its wording is satisfied; whatever a fix needs beyond its item is
+recorded as a decision before it is built. A finding you do not fix is not yours to
+close: put it to the developer with your own view, and record their ruling as a decision
+that names them by role. One that cannot be fixed in this change is closed in one of
+three ways: a follow-up task the developer agreed to, a report to the project it belongs
+to that the developer says was made, or what it waits on outside this repository. Its
+item stays in the `## Review`, reworded to what was done, and is ticked on the
+developer's word. One that is wrong or too minor the developer may dismiss, with the
+reason. A real fault that could be fixed here is fixed (runbook Appendix G, *A finding
+that is not fixed*); a case the gate does not handle is taken by *Code rules*, below.
+Before committing, give the staged diff and the task file to a reader that has not seen
+the work — a read-only subagent, never yourself — to carry out `docs/reviewer.md`; write
+what it finds into the task file and its name on the record's `Reviewed by:` line. Where
+the commit changes source, also give the staged diff and the task's `## Context`, and
+nothing else of the task file, to a design reader where your agent has one; each of its
+findings that is this change's is answered before the commit: by the change, by a
+decision that the developer leaves it and why, which is theirs to say and not yours, or
+by a decision the task file already holds. A fix is a change and is read like one: after
+answering what a reader found, give the staged diff to a new reader, and tick a review
+box only when a reader that read the fix found it to hold, never on your own reading,
+save the item of a finding that cannot be fixed, above. Do not commit, or offer to,
+before a reading of the scene as it stands comes back clean, and never with a review box
+open or ticked unread, unless the developer orders it after you said what no reader has
+seen. If the third reading of fixes, the scene's fourth, is still not clean, stop
+fixing: tell the developer what each round found and whether you take what is left for a
+fault, a case that will not happen or a matter of wording, and let them rule (runbook
+Appendix G, *A fix is read too*). Where a round of fixes changed source, give the design
+reader the staged diff and the `## Context` again and wait for it as for the other
+reader; what it reports that a decision in the task file answers, or that was already
+there, does not keep a reading from being clean. The agent does not claim a build is
+green or a feature works where it runs; the developer does. A box you checked by reading
+the code or by a command whose output you report, or a review box the reader found to
+hold, you tick; do not ask the developer to tick it for you. A box that can only be
+checked by running the plugin in a repository you leave open and hand to them, those
+boxes alone, each with what to do and what should be seen. In a task file, a box, a
+comment or a commit message, refer to a person by the role they hold in the case (the
+developer, the reviewer, a user); if you cannot tell which role someone holds here, ask
+(runbook 4.7, *A record states roles*). Where 4.7 lets an attribution name someone, this
+repository still writes the developer (D96).
 
 ## Code rules
 

@@ -111,16 +111,21 @@ writes this pull request's findings into the task file as a `## Review · <date>
 without the `Scope:` line, which is not part of that shape; a finding already there is
 not the developer's to fix and is not written.
 
-Since 0.8.5 a finding can also be ruled left. Whoever merges rules that a finding stays
-as it is: never an agent, and not a developer who does not merge, though one person who
-is both rules as whoever merges. The ruling is a decision in the task file that names them
-by role, and the finding's review item is taken out. The validator then counts the
-finding on a `Ruled left:` line in its header, names it and the decision on a `Left:`
-line, and does not send the pull request back for it. A decision that records no such
-ruling answers nothing. This is what an upgrade needs when a reader finds a fault in a
-script the plugin planted: the fault is ruled left and sent to the plugin, and the
-planted copy is not edited (runbook, Appendix G, *A finding ruled left*). The validator
-has not been run on such a decision.
+A finding that the change does not fix is closed by a person, in either staging, and
+never by an agent: by whoever merges, or by the developer where there is no pull request.
+One that cannot be fixed in the change is addressed in one of three ways: a follow-up task
+the developer agreed to, a report to the project it belongs to, which the developer says was made,
+or a decision that says what it waits on. Its review item stays, says what was done, and
+is ticked on the developer's word, once whoever merges has accepted it where there is a
+pull request. One that is wrong or too minor may be dismissed with a reason.
+Each is a decision in the task file that names who ruled, by role; a real fault that could
+be fixed is fixed. This is what an upgrade needs when a reader finds a fault in a script
+the plugin planted: it is reported to the plugin, and the planted copy is not edited
+(runbook, Appendix G, *A finding that is not fixed*). The validator counts a finding so
+answered on a `Ruled left:` line in its header, names it and the decision on a `Left:`
+line, and does not send the pull request back for it; a decision that records no such
+ruling answers nothing. Since 0.8.5 a finding could be ruled left with a reason alone;
+since 0.9.5 it cannot, and the validator has not been run on the new rule.
 
 Both were in daily use on pull requests before they were shipped here. From the plugin
 they have been run only in a repository made for it, the validator once and the design
@@ -140,14 +145,14 @@ In the strict staging the scene is a commit, and it is read before it is made.
   staged strict whether `unities:design-reader` is to read each commit that changes
   source, and keeps the answer in `.claude/hooks/unities.json` (`"designReader"`). On a
   yes, the agent that does the work gives it the staged diff and the task's `## Context`
-  and nothing else. Ask for it by hand the same way: "run the design reader on the
-  staged change", with the Context in the request.
+  and nothing else. What it finds is left only on your word. Ask for it by hand the same
+  way: "run the design reader on the staged change", with the Context in the request.
 - **A fix is read too.** Since 0.8.4 the agent gives the scene to a new reader after
   each round of fixes, ticks a review box only on a reader's finding, and does not
-  commit before a reading comes back clean. When the third reading of fixes, the scene's fourth, is
-  still not clean it stops and asks you whether what is left is a fault, a case that will not
-  happen or a matter of wording. Nothing checks this; it is an instruction in the
-  standing paragraph (runbook, Appendix G).
+  commit before a reading comes back clean. When the third reading of fixes, the scene's
+  fourth, is still not clean it stops and asks you to rule on what is left: a fault is
+  fixed or addressed, as above, and what is wrong or too minor may be dismissed. Nothing
+  checks this; it is an instruction in the standing paragraph (runbook, Appendix G).
 
 The design reader may not read the task's decisions, so it will sometimes report a case
 a decision already settled; pointing to that decision is the whole answer (runbook,

@@ -11,6 +11,10 @@ nothing. Read the diff cold against the task file and answer five questions.
    answers: does every *Done when* line hold, checked against the code path and not
    against the item's wording or a test's name? A test that asserts the text of a source
    file, or that a field is filled which nothing reads, does not show that a line holds.
+   An item whose finding could not be fixed in this change says what was done instead: a
+   follow-up task, a report to the project it belongs to, or what it waits on. For that
+   item do not look in the code: its line holds where an entry under `## Decisions` says
+   which of the three it was and on whose word, by role, and does not hold otherwise.
 3. **What else did the change do?** A schema change, a migration, a new direct
    dependency, a changed caller of something it altered, anything an item's *Not asked*
    names. Is each of those an entry under `## Decisions` in the task file?

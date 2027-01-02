@@ -72,7 +72,11 @@ A task file has:
 
   A *Done when* line is a state of the running program, never an instruction ("keep
   only…", "use them", "refresh while untouched" are instructions, and each has more than
-  one reading). The gate refuses an item without the three parts or a line without `→`,
+  one reading). The one exception is an item whose finding cannot be fixed in the change:
+  it stays, its lines are reworded to what was done instead ("the fault in the planted
+  script → the developer says it was reported to the plugin"), and an entry under
+  `## Decisions` says which of the three ways it was and on whose word (a follow-up task,
+  a report to the project it belongs to, or what it waits on). The gate refuses an item without the three parts or a line without `→`,
   and a pull request with an open box. The answer to a round is a further
   `## What was done` section; anything the fix needed beyond the item is first a
   `## Decisions` entry.

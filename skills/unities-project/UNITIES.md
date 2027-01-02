@@ -1,4 +1,4 @@
-<!-- UNITIES.md 2027-01-01 · 0.9.4. Master copy: the unities-project skill folder (plugin `unities`). -->
+<!-- UNITIES.md 2027-01-02 · 0.9.5. Master copy: the unities-project skill folder (plugin `unities`). -->
 
 # UNITIES.md — adopting the Unities in a repository
 
@@ -420,8 +420,12 @@ Write `docs/reviewer.md` from Appendix G: the brief the cold reader is given. It
 file so that every reader of a scene is asked the same questions in the same words — a
 subagent of whichever agent the developer uses, a colleague, the tool that merges. Where
 the file is there with the three questions of a version before 0.7.6, add the fourth and
-fifth and correct the count in its two sentences that give one; whatever else the
-repository changed in it stays, and the report says so.
+fifth and correct the count in its two sentences that give one; where its second
+question lacks the sentences on an item whose finding could not be fixed (before 0.9.5),
+add them; whatever else the repository changed in it stays, and the report says so. In
+the same way, where the format of a review item in `tasks/README.md` lacks the sentence
+Appendix D has on the one exception to what a *Done when* line is, add that sentence,
+which is not the brief's.
 
 **The design reader (strict; the repository's choice).** A second reader may read each
 commit that changes source: one that asks design questions and is not shown the
@@ -539,8 +543,9 @@ includes the agent: a scene's developer is one person with the agents that act f
 (Appendix D). The agent ticks a box it checked by reading the code or by a command whose
 output it reports, and a review box the reader found to hold (Appendix G); in strict a
 review box is ticked only so, by a reading made after the fix (Appendix G, *A fix is
-read too*). It does not
-ask a person to tick what it has checked. A *Done when* line describes the running
+read too*). The box of an item whose finding cannot be fixed in the change is ticked on
+a person's word instead, in both (Appendix G, *A finding that is not fixed*). It does
+not ask a person to tick what it has checked. A *Done when* line describes the running
 program and is still checked by reading the code path, as the reader checks it; that it
 is about the program does not make it a person's. A box that can only be checked by
 running the program where it runs belongs to the person who says it works (3.2): the
@@ -640,9 +645,12 @@ equivalent) for them, and link it from the README's setup path and from
    written under `## Decisions` before it is built, and what *Not asked* names is not
    built at all without asking. After the last item, one pass over the whole diff of the
    round for what the fixes themselves added or broke. The answer to a round is a
-   further `## What was done` section. And what is done with a finding that should be
-   left as it is: whoever merges rules, and a developer who does not merge does not
-   (Appendix G, *A finding ruled left*).
+   further `## What was done` section. And what is done with a finding that is not
+   fixed (Appendix G, *A finding that is not fixed*): that no agent closes one; who does,
+   the developer in strict and whoever merges in adapted, where a developer who does not
+   merge says what was done and does not rule; the three ways one that cannot be fixed in
+   the change is addressed, its item staying; and that one that is wrong or too minor may
+   be dismissed with the reason.
 6. Adapted only: what happens to a PR that fails the gate and stays open. Name the
    repo's answer, even if it is "nothing"; the form's answer was revert, and that rule
    was traded away here.
@@ -845,10 +853,11 @@ decision whose title begins `Left unchecked` (before 0.6.18, `Not admitted`), in
 - The gate cannot tell a reading of the work from a reading of its fixes. `Reviewed by:`
   says a reader was named; that the fixes were read, and that the fixing stopped at the
   third reading of fixes, the scene's fourth, is the standing paragraph's (Appendix G, *A fix is read too*).
-- The gate cannot tell who ruled. A decision that records a ruling by whoever merges, and
-  one the developer wrote that claims it, are the same to it; the reader at the merge
-  names the entry, and whoever merges knows whether it is theirs (Appendix G, *A finding
-  ruled left*).
+- The gate cannot tell who ruled. A decision that records a person's ruling on a finding
+  that is not fixed, and one an agent or a developer wrote that claims it, are the same to
+  it, and so is a box ticked on a word nobody gave. In adapted the reader at the merge
+  names the entry, and whoever merges knows whether it is theirs; in strict the developer
+  reads it in the commit (Appendix G, *A finding that is not fixed*).
 - A planted script edited together with its manifest passes. The manifest makes a local
   edit visible and deliberate, not impossible; the diff shows both.
 
@@ -1272,7 +1281,11 @@ A task file has:
 
   A *Done when* line is a state of the running program, never an instruction ("keep
   only…", "use them", "refresh while untouched" are instructions, and each has more than
-  one reading). The gate refuses an item without the three parts or a line without `→`,
+  one reading). The one exception is an item whose finding cannot be fixed in the change:
+  it stays, its lines are reworded to what was done instead ("the fault in the planted
+  script → the developer says it was reported to the plugin"), and an entry under
+  `## Decisions` says which of the three ways it was and on whose word (a follow-up task,
+  a report to the project it belongs to, or what it waits on). The gate refuses an item without the three parts or a line without `→`,
   and a pull request with an open box. The answer to a round is a further
   `## What was done` section; anything the fix needed beyond the item is first a
   `## Decisions` entry.
@@ -1342,13 +1355,21 @@ they are compiled from the task files (`npm run record`), the commit carries the
 compiler's output, and the gate refuses one where they are out of date. A review item
 (`## Review` in the task file) is done when every *Done when* line holds for the running
 program, not when its wording is satisfied; whatever a fix needs beyond its item is
-recorded as a decision before it is built. Before committing, give the staged diff and
+recorded as a decision before it is built. A finding you do not fix is not yours to close: put it to
+<who> with your own view, and record their ruling as a decision that names them by role.
+One that cannot be fixed in this change, such as a fault in a script the plugin planted,
+which is never edited here, is closed in one of three ways: a follow-up task <who> agreed
+to, a report to the project it belongs to that <who> says was made, or what it waits on
+outside this repository. Its item stays in the `## Review`, reworded to what was done, and
+is ticked on <who>'s word. One that is wrong or too minor <who> may dismiss, with the
+reason. A real fault that could be fixed here is fixed (`docs/UNITIES.md`, Appendix G, *A
+finding that is not fixed*). Before committing, give the staged diff and
 the task file to a reader that has not seen the work — a read-only subagent, never
 yourself — to carry out `docs/reviewer.md`; write what it finds into the task file and
 its name on the record's `Reviewed by:` line. A fix is a change and is read like one:
 after answering what a reader found, give the staged diff to a new reader, and tick a
 review box only when a reader that read the fix found it to hold, never on your own
-reading. Do not commit, or offer to, before a reading of the scene as it stands comes
+reading, save the item of a finding that cannot be fixed, above. Do not commit, or offer to, before a reading of the scene as it stands comes
 back clean, and never with a review box open or ticked unread, unless <who> orders it
 after you said what no reader has seen. If the third reading of fixes, the scene's
 fourth, is still not clean, stop fixing: tell <who> what each round found and whether you take what is
@@ -1373,7 +1394,8 @@ paragraph carries two more. The first goes directly after the sentence that ends
 Where the commit changes source, also give the staged diff and the task's `## Context`,
 and nothing else of the task file, to a design reader where your agent has one; each of
 its findings that is this change's is answered before the commit: by the change, by a
-decision that says why it is left, or by a decision the task file already holds.
+decision that <who> leaves it and why, which is theirs to say and not yours, or by a
+decision the task file already holds.
 ```
 
 The second goes after the sentence that ends "*A fix is read too*)":
@@ -1413,11 +1435,15 @@ compiled from the task files on the target branch after each merge, so a decisio
 this branch is in its task file and not yet in `docs/DECISIONS.md`. A review item
 (`## Review` in the task file) is done when every *Done when* line holds for the running
 program, not when its wording is satisfied; whatever a fix needs beyond its item is
-recorded as a decision before it is built. A finding that should be left as it is, such
-as a fault a reader finds in a script the plugin planted, which is never edited here, is
-not yours to rule on: put it to whoever merges, record their ruling as a decision that
-names them by role, and take its item out of the `## Review`
-(`docs/UNITIES.md`, Appendix G, *A finding ruled left*). Before
+recorded as a decision before it is built. A finding that is not fixed is not yours to
+close: put it to whoever merges with your own view, and record their ruling as a decision
+that names them by role. One that cannot be fixed in this change, such as a fault in a
+script the plugin planted, which is never edited here, is closed in one of three ways: a
+follow-up task the developer agreed to, a report to the project it belongs to that the
+developer says was made, or what it waits on outside this repository. Its item stays in the
+`## Review`, reworded to what was done, and is ticked once whoever merges has accepted it.
+One that is wrong or too minor they may dismiss, with the reason. A real fault that could
+be fixed here is fixed (`docs/UNITIES.md`, Appendix G, *A finding that is not fixed*). Before
 committing a record, and in any case before the pull request is opened, give the diff
 and the task file to a reader that has not seen the work — a read-only subagent, never
 yourself — to carry out `docs/reviewer.md`; write what it finds into the task file and
@@ -1507,7 +1533,8 @@ questions, and the same reader answers all five in one pass:
 2. For each review item the scene answers: does every *Done when* line hold, checked
    against the code path and not against the item's wording or the test's name? A test
    that asserts the text of a source file, or that a field is filled which nothing
-   reads, does not show a line holds.
+   reads, does not show a line holds. The item of a finding that could not be fixed in
+   the change is checked against its entry instead (*A finding that is not fixed*, below).
 3. What did the change add or break beside what it was asked: a schema change, a
    migration, a new direct dependency, a caller of something it altered, anything an
    item's *Not asked* names — and is each of those a `## Decisions` entry?
@@ -1546,6 +1573,10 @@ nothing. Read the diff cold against the task file and answer five questions.
    answers: does every *Done when* line hold, checked against the code path and not
    against the item's wording or a test's name? A test that asserts the text of a source
    file, or that a field is filled which nothing reads, does not show that a line holds.
+   An item whose finding could not be fixed in this change says what was done instead: a
+   follow-up task, a report to the project it belongs to, or what it waits on. For that
+   item do not look in the code: its line holds where an entry under `## Decisions` says
+   which of the three it was and on whose word, by role, and does not hold otherwise.
 3. **What else did the change do?** A schema change, a migration, a new direct
    dependency, a changed caller of something it altered, anything an item's *Not asked*
    names. Is each of those an entry under `## Decisions` in the task file?
@@ -1591,16 +1622,19 @@ commit waits for the report in both.
 
 **A fix is read too (strict).** A fix is a change like any other, and what is committed
 is the scene a reader read, not the one before its fixes. After a reading that is not
-clean, answer each finding, compile the record, and give the staged scene to a
-reader again: a new one, that has not seen the work or the fix, and the design reader as
-well where the fixes changed source and the repository chose one. A box of a review item
-is ticked on a reader's finding that it holds, made after the fix, and never on the
-reading of whoever wrote the fix. A reading is clean when the reader says all five hold
-and the design reader, where it was run, reports nothing but what a decision in the
-task file answers or what was already there in `HEAD`; a reading that is clean starts
-no further one, whatever else it reports. After a clean reading the scene gets only
-what that reading gives it: the ticks of the boxes it found to hold, the `Reviewed by:`
-line, and the record compiled again. Anything more is a change, and is read.
+clean, answer each finding, compile the record, and give the staged scene to a reader
+again: a new one, that has not seen the work or the fix, and the design reader as well
+where the fixes changed source and the repository chose one. A box of a review item is
+ticked on a reader's finding that it holds, made after the fix, and never on the reading
+of whoever wrote the fix; the item of a finding that cannot be fixed in the change is
+ticked on the developer's word (below). A reading is clean when the reader says all five
+hold and the design reader, where it was run, reports nothing but what a decision in the
+task file answers or what was already there in `HEAD`; a finding of either that the
+person has dismissed or closed, and whose entry is in the task file, does not keep it
+from being clean; a reading that is clean starts no further one, whatever else it
+reports. After a clean reading the scene gets only what that reading gives it: the ticks
+of the boxes it found to hold, the `Reviewed by:` line, and the record compiled again.
+Anything more is a change, and is read.
 
 A scene is not committed before a clean reading, and nothing of it is pushed: not with a
 review box open, and not with one ticked that no reader found to hold. The one exception
@@ -1616,38 +1650,65 @@ readings of a scene find is answered and read again. When the third reading of f
 the scene's fourth, is still not clean, do not answer it. Stop, and tell the person:
 what each round found and what was changed for it, what the last one found, and of each
 of those your own view, whether it is a fault, a case that will not happen, or a matter
-of wording. They rule on each. One they rule left has a decision that says so, with
-their reason, and its item is not written, as for a design finding that is left (below).
-One they rule fixed is fixed and read, and a reading after their ruling that is still not
-clean is theirs to rule on as well. The count is of readings that were not clean,
-not of one finding that returns: a reader that finds a new thing each time holds the
-commit as surely as one that repeats itself. The gate counts none of this (4.11).
+of wording. They rule on each, as they may at any reading (below): a real fault is fixed
+or, where it cannot be here, addressed in one of the three ways; one that is wrong or
+too minor may be dismissed; a design finding may be left. One they rule fixed is fixed
+and read, and a reading after their ruling that is still not clean is theirs to rule on
+as well. The count is of readings that were not clean, not of one finding that returns:
+a reader that finds a new thing each time holds the commit as surely as one that repeats
+itself. The gate counts none of this (4.11).
 
-**A finding ruled left (adapted).** At a pull request a finding is answered by the
-change, or it is ruled left by whoever merges: the person who decides that this pull
-request merges, by the role the repository gives them (the lead, the reviewer, the
-maintainer). A developer who does not merge does not rule on their own review, and no
-agent rules. Where one person is both the developer and whoever merges, they rule, as
-whoever merges, and the decision names them by that role. Put the finding to whoever merges, with your own view of it, as in strict. Their
-ruling is an entry under `## Decisions` in the task file that says who ruled, names the
-case and gives their reason. The item, where the finding was written as one, is then
-taken out of the `## Review` section: the gate refuses a pull request with an open box,
-and a box is never ticked for a line the program does not hold. A reader at the merge
+**A finding that is not fixed.** A finding is answered by the change. One that is not is
+closed by a person and never by an agent, which puts it to them with its own view and
+writes down what they ruled. In strict that person is the developer. In adapted it is
+whoever merges: the person who decides that this pull request merges, by the role the
+repository gives them (the lead, the reviewer, the maintainer). A developer who does not
+merge says what was done about a finding, and whoever merges accepts it or does not;
+where one person is both, they rule, as whoever merges. Every ruling is an entry under
+`## Decisions` in the task file that says who ruled, by role, names the case and gives
+the reason. What it may say depends on the finding:
+
+- **It cannot be fixed in this change.** It is not closed by saying so. It is addressed in
+  one of three ways, and the entry says which:
+  - a follow-up task is opened in this repository. The agent may propose one, and opens it
+    only when the developer agrees;
+  - it is reported to the project it belongs to. The developer's word that the report was
+    made is what counts, and whether that project ever acts on it is not waited for (4.7,
+    *Acceptance boxes*);
+  - it waits on something outside the project's control, such as a library's release. The
+    entry says what it waits on and why; nothing here is held for it.
+
+  Its review item stays. Its *Done when* lines are reworded to what was done, since a box
+  is never ticked for a line that does not hold, and are ticked on the person's word: the
+  developer's in strict, and in adapted the developer's once whoever merges has accepted
+  it. A later reader checks of such an item that the entry says which way it was and on
+  whose word, and not the code path.
+- **It is wrong, or too minor to act on**, a case that will not happen included. The
+  person may dismiss it, with the reason. It is not written as an item, and one already
+  written is taken out; the entry is its record.
+- **It is a real fault that could be fixed here.** It is fixed. That someone would rather
+  not is not a reason to dismiss it.
+
+In strict this holds at every reading, the fourth included. A design finding is the
+exception: the person may leave it for any reason they give (below, and in adapted whoever
+merges may send the pull request back for it, have a follow-up opened, or ignore it).
+
+A reader that meets a ruled finding again is answered by its entry. A reader at the merge
 that reads the decisions, as the plugin's `unities:validator` does, names what such an
-entry answers and does not send the pull request back for it; an entry that records no
-ruling by whoever merges is the developer's account, and answers nothing. The gate
-cannot tell the two apart (4.11).
+entry answers, an item whose boxes are already ticked on it included, and does not send
+the pull request back for it; an entry that records no
+ruling by whoever merges is the developer's account, and answers nothing. The gate cannot
+tell the two apart (4.11).
 
-An upgrade is where this is met first. Its pull request carries what the plugin planted:
-the scripts, which the gate holds to the manifest's hashes, the copy of this runbook, and
-whatever the re-run changed in `docs/reviewer.md`. A reader reads them as it reads any
-diff, and may find a fault in one. That fault is the plugin's. It is not fixed here: a
-planted script is never edited in the repository it was planted in, whatever a reader
-found in it, and a hash is never written into the manifest by hand. Put the finding to
-whoever merges; once ruled left it has its decision, and it is sent to the plugin as the
-reader wrote it (the address is on the first lines of every planted script), where it
-becomes a task. A reader that reports the upgrade's change to the brief itself is
-answered the same way, once.
+An upgrade is where this is met first. It carries what the plugin planted: the scripts,
+which the gate holds to the manifest's hashes, the copy of this runbook, and whatever the
+re-run changed in `docs/reviewer.md`. A reader reads them as it reads any diff, and may
+find a fault in one. That fault is the plugin's. It is not fixed here: a planted script is
+never edited in the repository it was planted in, whatever a reader found in it, and a
+hash is never written into the manifest by hand. It is the second of the three ways: the
+developer sends it to the plugin as the reader wrote it (the address is on the first lines
+of every planted script), where it becomes a task. A reader that reports the upgrade's
+change to the brief itself has found no fault, and is answered by a dismissal, once.
 
 **The design reader at the commit (strict; the repository's choice, 4.6).** The reader
 above is shown the developer's account, because its questions are about that account. A
@@ -1669,8 +1730,9 @@ file. It says of each finding whether it is this change's or was already there i
 
 - A finding of this change's that the change then answers is written into the task file
   as a review item, without its `Scope:` line, and its boxes are ticked when they hold.
-- One that is left as it is has a decision for its record, and is not written as an
-  item: a new entry under `## Decisions` that says why, or an entry the task file
+- One that is left as it is, is left by the person, at any reading: the agent puts it to
+  them with its own view and does not leave it on its own word. It has a decision for its
+  record, and is not written as an item: a new entry under `## Decisions` that says why, or an entry the task file
   already holds that weighed the same case. The reader cannot know of such an entry, so
   it will report what one settled; pointing to the entry is the whole answer.
 - One already there is shown to the person and goes no further. If it is worth doing,

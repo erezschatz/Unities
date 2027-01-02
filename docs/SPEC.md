@@ -101,7 +101,7 @@ What it does:
   Claude Code requires). The plugin's entry carries no version and no description; both
   are read from `plugin.json`.
 
-What it explicitly does not do, as of 0.9.4:
+What it explicitly does not do, as of 0.9.5:
 
 - The changelog and the gate can part where several scenes since the last release changed
   the same released record: the gate judged each scene against its own base, and the
@@ -115,15 +115,19 @@ What it explicitly does not do, as of 0.9.4:
   directly under a `Reviewed by:` line, where the record has other words to print
   (`tasks/the-changelog-compiler-refuses-what-it-does-not-understand.md`).
 
-- Nothing checks who ruled a finding left. Since 0.8.5 the validator does not send a
-  pull request back for a finding that a decision in the task file records as ruled left
-  by whoever merges, and the adapted standing paragraph sends such a finding to them; a
-  decision that only claims the ruling reads the same to the gate and to the validator.
-  The validator has been run on such a decision and on one that records no ruling, in a
-  repository set up for the check, and answered merge, with its two header lines, and
-  send back; a third run, on a ruling that names fewer cases, sent back for the cases it
-  left out; no merging tool has been run on those lines
-  (`tasks/a-finding-ruled-left-does-not-send-a-pull-request-back.md`).
+- Nothing checks who ruled on a finding that is not fixed. Since 0.9.5 the runbook has a
+  person close each, in both stagings (the developer, or whoever merges at a pull
+  request): one that cannot be fixed in the change by a follow-up task, a report to the
+  project it belongs to or a decision that says what it waits on, its item staying and
+  ticked on their word; one that is wrong or too minor by a dismissal with the reason.
+  A decision that only claims the ruling reads the same to the gate and to the validator,
+  and so does a tick on a word nobody gave. None of this has been run in a repository
+  (`tasks/the-ruled-left-step-says-which-staging-it-is-for.md`). Under the rule of 0.8.5,
+  by which a finding could be ruled left with a reason alone, the validator was run on
+  such a decision and on one that records no ruling, in a repository set up for the check,
+  and answered merge, with its two header lines, and send back; a third run, on a ruling
+  that names fewer cases, sent back for the cases it left out; no merging tool has been
+  run on those lines (`tasks/a-finding-ruled-left-does-not-send-a-pull-request-back.md`).
 
 - Nothing checks that a scene's fixes were read, or that the readings were stopped at
   the third reading of fixes: both are instructions of the strict standing paragraph

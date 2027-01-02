@@ -3799,3 +3799,46 @@ on the "Left unchecked" rule; this entry and the fifth review were written with 
 read in its turn.
 
 Source: [tasks/the-ruled-left-step-says-which-staging-it-is-for.md](../tasks/the-ruled-left-step-says-which-staging-it-is-for.md)
+
+## D230 · 2027-01-02 · The runbook says it once, in Appendix G, *A finding that is not fixed*
+
+**Decision** — The section replaces *A finding ruled left (adapted)*, for both stagings.
+4.7, 4.8, 4.11, both paragraphs of Appendix E and *When the readings do not end* point to
+it. Appendix D and `tasks/README.md` say the one exception to what a *Done when* line is,
+since a reader and a developer look for the form there. A re-run adds the brief's new
+sentences, and that one, to a repository that has the older files.
+**Rejected** — A strict section beside the adapted one: the rule is one, and two texts
+of it are how the clause in 4.8 came to fit neither. Keeping the old title, which names
+the outcome the ruling ended.
+**Why** — A thing is said in one place here, and pointed to.
+
+Source: [tasks/the-ruled-left-step-says-which-staging-it-is-for.md](../tasks/the-ruled-left-step-says-which-staging-it-is-for.md)
+
+## D231 · 2027-01-02 · The validator's two header lines keep their keys and count both kinds of ruling
+
+**Decision** — `Ruled left: <n>` and `Left:` name each finding of the validator that a
+ruling answers, whether it was addressed in one of the three ways or dismissed. An item
+already in the task file is named there once its boxes are ticked, so that whoever merges
+sees a ruling the developer's agent wrote; while they are open they are under `Round:`, and
+hold where the entry says which way it was and that whoever merges accepted it. Where the
+validator takes a dismissed finding for a real fault that could be fixed, it still counts
+it, and says so on the `Left:` line.
+**Rejected** — New keys for the two kinds: a tool may parse these, and none has been run
+on them yet. Sending a pull request back over a dismissal the validator disagrees with:
+it would put a reader's word over the ruling of whoever merges, which is the loop D156
+ended.
+**Why** — D159 put the lines in the header so that a parser is least likely to break, and
+that holds. Whoever merges is told when a dismissal looks like the way out they closed.
+
+Source: [tasks/the-ruled-left-step-says-which-staging-it-is-for.md](../tasks/the-ruled-left-step-says-which-staging-it-is-for.md)
+
+## D232 · 2027-01-02 · 0.9.5
+
+**Decision** — The runbook's first line, `.claude-plugin/plugin.json` and both manifests
+carry 2027-01-02 and 0.9.5.
+**Rejected** — 0.10.0.
+**Why** — An adoption asks nothing new and plants no new file; a re-run rewords
+sentences, as 0.8.2 to 0.8.5 did. The number is Claude's to give where that is so, and
+the developer is told it before the commit.
+
+Source: [tasks/the-ruled-left-step-says-which-staging-it-is-for.md](../tasks/the-ruled-left-step-says-which-staging-it-is-for.md)

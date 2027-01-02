@@ -37,8 +37,12 @@ before changing either agent's answer, not as a specification.
   (one asks for `Box <n>: <text>` lines in the header). The agent files are then only
   part of what its parser expects.
 - **`Ruled left:` and `Left:`.** Since 0.8.5 the validator adds these two kinds of line
-  to the header, after `Acceptance:`, when a decision records that whoever merges ruled a
-  finding left. They were put in the header, and not under a third `Scope:` value,
+  to the header, after `Acceptance:`, when a decision records a ruling by whoever merges
+  on a finding that is not fixed. Since 0.9.5 that is one addressed in one of three ways
+  or one dismissed (runbook, Appendix G, *A finding that is not fixed*); the keys are as
+  they were. An item addressed so stays in the task file: while its
+  reworded boxes are open they are copied under `Round:` like any other, and once they
+  are ticked the item is counted and named on these two lines instead. They were put in the header, and not under a third `Scope:` value,
   because a tool is known to take keys it does not read there. No tool has been run on
   them: check how a parser takes a key it does not know, and a key that repeats, before
   relying on either.
