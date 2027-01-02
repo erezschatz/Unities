@@ -3586,3 +3586,216 @@ commit, by `--staged`, refuses it.
 readers found it in the code.
 
 Source: [tasks/the-adoption-commit-passes-its-own-gate.md](../tasks/the-adoption-commit-passes-its-own-gate.md)
+
+## D220 · 2027-01-02 · A finding that cannot be fixed in the change is addressed in one of three ways, in both stagings
+
+**Decision** — Ruled by the developer on 2027-01-02, in chat: such a finding "cannot just
+be closed without being addressed, period". The rule is for both stagings. Addressed is
+one of three things, and the decision that records it says which:
+
+- a follow-up task is opened in the project. The agent may propose one; it opens one only
+  when the developer agrees, never on its own judgement;
+- it is reported to the project it belongs to. The developer's word that it was reported
+  closes it. Whether that project ever acts on it is never waited for;
+- it waits on something outside the project's control, such as a library's release. It is
+  closed here, and the decision says what it waits on and why.
+
+**Rejected** — Marking the clause in 4.8 adapted only, which the `## Context` offered.
+Giving strict the rule as 0.8.5 wrote it, which Claude proposed there: a ruling that a
+finding "is left" names no outcome. Letting the agent open follow-ups by itself: the
+developer's reason is that "you end up with 10 tasks opened for each review because the
+LLM is too eager to close the task".
+**Why** — The developer's words: "We had that one and you end up using it as an escape
+hatch." A finding left with no outcome named is glossed over. The report is closed on the
+developer's word for the reason an acceptance box never waits on another project: one
+project cannot rely on another, and the developer's word is the same as their report
+that a feature works where it runs.
+
+A fault a reader finds in a planted file at an upgrade (D158) is the second way: it is
+reported to the plugin, and the planted copy is still not edited.
+
+Of D156 this replaces that a ruling to leave such a finding is enough by itself, and that
+the finding is then not written as an item: it is an item, and it stays (the next
+decision). The rest of D156 stands: the ruling is an entry that says who ruled, by role,
+one that records no such ruling answers nothing, and design findings at a pull request
+are whoever merges' to keep or not. Of D160 it replaces that strict is left out and that
+the adapted sentence reads as it did; that the adapted paragraph carries the rule, that a
+re-run adds it stand. That the brief is unchanged falls too (the next decision).
+
+Supersedes: D156, D160
+
+Source: [tasks/the-ruled-left-step-says-which-staging-it-is-for.md](../tasks/the-ruled-left-step-says-which-staging-it-is-for.md)
+
+## D221 · 2027-01-02 · The item of such a finding stays in the review and is ticked on what was done
+
+**Decision** — Ruled by the developer on 2027-01-02, in chat, on the wording Claude put
+("record it in the task file that way"). The review item is not taken out. Its *Done
+when* is reworded to what was in fact done, for example that the developer confirmed the
+fault was reported to the plugin, and is ticked when that holds. Two standing rules give
+way for such an item, and for no other. Its line may say what was done, where a *Done
+when* line is otherwise a state of the running program. And it is ticked on the person's
+word, for each of the three ways, where a review box is otherwise ticked on a reader's
+finding (D150): the developer's, and at a pull request once whoever merges has accepted
+it. The agent may write the tick; it never supplies the word. That the word is needed for
+all three, and not only for the report, was put to the developer by Claude before they
+answered "Yes, with a reason". An item the
+change does fix keeps both rules, and D150 stands for it.
+
+A later reader, in either staging, checks of such an item that a decision says which way
+was taken and on whose word, and not the code path; where one does, the line holds and
+does not keep a reading from being clean. The box is then one a reader found to hold, so
+D151 stands as it is and no separate order is needed to commit. The brief's second
+question gains a sentence that says so, in the scene that builds this. What the
+reader checks was put to the developer before they answered "Yes, same rule". That the
+line then holds, that the reading stays clean and that no separate order is needed are
+Claude's choice, made to answer the second cold reader.
+**Rejected** — Taking the item out, as D157 has it: the finding disappears from the
+review. Ticking the line as the reviewer wrote it: it would say the fault is gone when it
+is not.
+**Why** — The developer asked that it be ticked and written down as a decision "so it
+won't be just glossed over", and a tick must still be true of what its line says. D157
+stands for a finding that is dismissed (the decision *At a pull request whoever merges
+may dismiss a finding that is wrong or too minor, with a reason*).
+
+Supersedes: D150, D157
+
+Source: [tasks/the-ruled-left-step-says-which-staging-it-is-for.md](../tasks/the-ruled-left-step-says-which-staging-it-is-for.md)
+
+## D222 · 2027-01-02 · At a pull request the developer says what was done and whoever merges accepts it
+
+**Decision** — Ruled by the developer on 2027-01-02, in chat, on Claude's suggestion.
+Where the developer and whoever merges are different people, the developer says which of
+the three was done, and the item is closed when whoever merges accepts it. Where one
+person is both, or there is no pull request, that person's word is enough. What the task
+asked and the review's items are the developer's to address. What the design reader
+finds at a pull request is for whoever merges, who may send the pull request back, have
+a follow-up opened, or ignore the finding.
+**Rejected** — The developer's word alone at a pull request: they would sign off their
+own review. Holding a design finding to the three ways as well.
+**Why** — It is how the developer closes pull requests in a repository of theirs staged
+adapted. A design finding at a pull request was already whoever merges' to keep or not
+(D156), and that stays.
+
+Source: [tasks/the-ruled-left-step-says-which-staging-it-is-for.md](../tasks/the-ruled-left-step-says-which-staging-it-is-for.md)
+
+## D223 · 2027-01-02 · At a pull request whoever merges may dismiss a finding that is wrong or too minor, with a reason
+
+**Decision** — Ruled by the developer on 2027-01-02, in chat ("Yes, with a reason"), on
+the question Claude put. A finding of the validator that is wrong, or too minor to act
+on, may be dismissed by whoever merges; the decision that records it says who ruled, by
+role, and the reason. It is never for a real fault that someone would rather not fix, nor
+for one that cannot be fixed here, which takes one of the three ways. For such a finding
+D156 stands whole, and so does D157: it is not written as an item, and one already
+written is taken out, the decision being its record. A reader that reports an upgrade's
+change to the brief (D158) is answered this way. That one that will not happen counts as
+too minor, and that D157 and D158 hold here, is Claude's reading of the ruling.
+**Rejected** — Holding every finding of the validator to a fix or the three ways.
+**Why** — A wrong finding has nothing to follow up, report or wait for, and its box could
+never hold, so a mistaken reader could hold a pull request for good.
+
+Source: [tasks/the-ruled-left-step-says-which-staging-it-is-for.md](../tasks/the-ruled-left-step-says-which-staging-it-is-for.md)
+
+## D224 · 2027-01-02 · In strict the developer dismisses a finding by the same rule, at any reading
+
+**Decision** — Ruled by the developer on 2027-01-02, in chat ("Yes, same rule"), on the
+question Claude put. In strict, at any reading, a finding of the commit's reader that is
+wrong or too minor to act on may be dismissed by the developer, with a decision that
+gives the reason; at the fourth reading that is what D152 already has for such a finding,
+unchanged. A real fault is fixed or, where it cannot be fixed in the change,
+closed by one of the three ways, its item staying; that holds at the fourth reading too,
+where a real fault that could be fixed is no longer ruled left. No agent dismisses such a
+finding: it puts the finding to the developer with its own view. As at a pull request,
+one that will not happen counts as too minor, a dismissed finding has no item, and a
+reader that reports an upgrade's change to the brief is answered this way. A later
+reader that reports a dismissed finding again is answered by its decision, and that does
+not keep a reading from being clean. This last, and that the details of the pull request's
+rule hold here, is Claude's reading of "same rule".
+**Rejected** — Leaving strict as D152 has it: a real fault that could be fixed is left
+with a reason only, and before the fourth reading nothing says how a wrong finding is
+closed.
+**Why** — It is the way out the developer's ruling closes, and the two stagings differed
+with no reason for it.
+
+Of D152 this replaces that the person may rule any finding of the commit's reader left
+with their reason; of a design finding they still may (the next decision). The
+count of readings, the stop at the fourth, what the agent tells the person, and that
+what they rule fixed is fixed and read, stand. Of D150 it replaces that only a design
+finding is answered by a decision when a reading is judged clean.
+
+Supersedes: D150, D152
+
+Source: [tasks/the-ruled-left-step-says-which-staging-it-is-for.md](../tasks/the-ruled-left-step-says-which-staging-it-is-for.md)
+
+## D225 · 2027-01-02 · In strict a design finding is left only on the developer's word, at any reading
+
+**Decision** — Ruled by the developer on 2027-01-02, in chat ("Fix both"), on the fix
+Claude put after the scene's fourth reading. In strict, a design finding of the change's
+that the change does not answer is left only when the developer says so; the agent puts
+it to them with its own view and does not write the decision on its own word. At the
+fourth reading the runbook and D152 already have the person rule on it, and that stands.
+Before it the runbook has a decision say why the finding is left and names no one; the
+later scene writes whose word it is. The three ways, and the limit to what is wrong or
+too minor, are not for design findings; that is Claude's reading of the ruling, told to
+the developer before they ordered the commit. One left still has a decision and no review item
+(D128), and one a decision already in the task file answers is answered by pointing to it
+(D125). At a pull request it is whoever merges', as now.
+**Rejected** — Leaving it as the runbook has it, by which an agent can leave a design
+finding by writing down a reason.
+**Why** — The developer's ruling is that an agent does not close what a reader found.
+
+Source: [tasks/the-ruled-left-step-says-which-staging-it-is-for.md](../tasks/the-ruled-left-step-says-which-staging-it-is-for.md)
+
+## D226 · 2027-01-02 · This repository's "Left unchecked" rule stands beside the new one
+
+**Decision** — Ruled by the developer on 2027-01-02, in chat ("Fix both"), on the fix
+Claude put after the scene's fourth reading. A reader's finding whose answer would make
+the gate refuse or handle a case it does not is still taken as `CLAUDE.md` has it, *A
+check enters the gate because something happened* (D94): its item stays with the *Done
+when* `<case> → the gate is unchanged`, a `Left unchecked` decision says why, and the
+developer rules. The agent's entry may stand until they do. It is neither a dismissal nor
+one of the three ways, and the decisions above do not reach it. Every other real fault the
+commit's reader finds here is fixed or closed by one of the three ways; a design finding
+is left as the decision above has it.
+**Rejected** — Holding such a case to the three ways or to a dismissal.
+**Why** — It is not a way out: the case stays written down, and the developer rules on
+it.
+
+Source: [tasks/the-ruled-left-step-says-which-staging-it-is-for.md](../tasks/the-ruled-left-step-says-which-staging-it-is-for.md)
+
+## D227 · 2027-01-02 · The order to commit an unread scene is not changed here
+
+**Decision** — The developer's order to commit a scene no reader has found clean (D151)
+stays; that it does was in the question the developer answered "Yes, same rule".
+**Rejected** — Closing the order too.
+**Why** — The ruling is about a finding that is closed. An order closes none: it commits
+with what does not hold said.
+
+Source: [tasks/the-ruled-left-step-says-which-staging-it-is-for.md](../tasks/the-ruled-left-step-says-which-staging-it-is-for.md)
+
+## D228 · 2027-01-02 · The ruling is recorded now and built in a later scene
+
+**Decision** — This commit carries the decisions, ticks the first acceptance box and adds
+five boxes: on the three ways, on the item that stays, on dismissing a finding, on the
+brief's sentence and on whose word leaves a design finding in strict. The ruling asks
+more than the boxes written when the task arrived. The runbook, the validator and the docs are
+changed in a scene after it, which carries a version; the developer is asked for it if
+the work changes what an adoption is. That scene also brings 4.11's bullet on who ruled
+into line, and settles what the validator's `Ruled left:` and `Left:` lines (D159) say
+of an item that now stays.
+**Rejected** — Building it in the scene that records it. Leaving the boxes as they were:
+the task could be closed with the ruling unwritten.
+**Why** — What a change needs is a decision before it is built.
+
+Source: [tasks/the-ruled-left-step-says-which-staging-it-is-for.md](../tasks/the-ruled-left-step-says-which-staging-it-is-for.md)
+
+## D229 · 2027-01-02 · The ruling is committed with its last fix unread, on the developer's order
+
+**Decision** — Ordered by the developer on 2027-01-02, in chat ("Fix and commit"), after
+Claude said what the fifth reading found, the two edits it would make, and that no reader
+would have seen them. The edits are in the two decisions on design findings in strict and
+on the "Left unchecked" rule; this entry and the fifth review were written with them.
+**Rejected** — A sixth reading before the commit.
+**Why** — What was found is a matter of wording, and the scene that builds the ruling is
+read in its turn.
+
+Source: [tasks/the-ruled-left-step-says-which-staging-it-is-for.md](../tasks/the-ruled-left-step-says-which-staging-it-is-for.md)

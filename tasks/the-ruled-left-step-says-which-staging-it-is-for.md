@@ -64,9 +64,443 @@ on a finding that is left as it is, and who that is.
 
 **Acceptance**
 
-- [ ] the assignee: the task file holds a decision that records the developer's ruling on which stagings the clause is for, before the runbook is changed
+- [x] the assignee: the task file holds a decision that records the developer's ruling on which stagings the clause is for, before the runbook is changed
 - [ ] the assignee: in 4.8 item 5, the clause on a finding left as it is says which staging it is for, or what it is in each, and the rest of the item still applies to both
 - [ ] the assignee: Appendix E's two paragraphs and the headings and text of Appendix G, *A finding ruled left*, the upgrade paragraph and "as in strict" included, say the same as 4.8 on who rules in each staging
+- [ ] the assignee: the runbook, in both stagings, gives the three ways a finding that cannot be fixed in the change is closed, says whose word closes each, and has no way to close one that names none of the three, other than what the decisions below leave as it is
+- [ ] the assignee: nothing the plugin ships or says of itself (the runbook, `agents/validator.md`, the README, `docs/SPEC.md`, `docs/pull-request-readers.md`) still has the item of such a finding taken out of the review
+- [ ] the assignee: the runbook says, in both stagings, who may dismiss a finding that is wrong or too minor, that the reason is a decision, and that no agent does; in strict it says so for any reading, and no longer lets a real fault that could be fixed be ruled left at the fourth
+- [ ] the assignee: the second question of the brief, in Appendix G and in this repository's `docs/reviewer.md`, says what a reader checks of an item closed by one of the three ways
+- [ ] the assignee: the runbook says, as the decision below has it, that in strict a design finding is left only on the developer's word, at any reading
 - [ ] the assignee: the commit changes no file in `skills/unities-project/files/` but `manifest.json`
 - [ ] the assignee: the runbook's first line carries the new date and version, and `.claude-plugin/plugin.json` and both manifests carry the same version
 - [ ] a script: `node --test` at the root passes with the manifest at the new version
+
+## Decisions
+
+### 2027-01-02 · A finding that cannot be fixed in the change is addressed in one of three ways, in both stagings
+
+**Decision** — Ruled by the developer on 2027-01-02, in chat: such a finding "cannot just
+be closed without being addressed, period". The rule is for both stagings. Addressed is
+one of three things, and the decision that records it says which:
+
+- a follow-up task is opened in the project. The agent may propose one; it opens one only
+  when the developer agrees, never on its own judgement;
+- it is reported to the project it belongs to. The developer's word that it was reported
+  closes it. Whether that project ever acts on it is never waited for;
+- it waits on something outside the project's control, such as a library's release. It is
+  closed here, and the decision says what it waits on and why.
+
+**Rejected** — Marking the clause in 4.8 adapted only, which the `## Context` offered.
+Giving strict the rule as 0.8.5 wrote it, which Claude proposed there: a ruling that a
+finding "is left" names no outcome. Letting the agent open follow-ups by itself: the
+developer's reason is that "you end up with 10 tasks opened for each review because the
+LLM is too eager to close the task".
+**Why** — The developer's words: "We had that one and you end up using it as an escape
+hatch." A finding left with no outcome named is glossed over. The report is closed on the
+developer's word for the reason an acceptance box never waits on another project: one
+project cannot rely on another, and the developer's word is the same as their report
+that a feature works where it runs.
+
+A fault a reader finds in a planted file at an upgrade (D158) is the second way: it is
+reported to the plugin, and the planted copy is still not edited.
+
+Of D156 this replaces that a ruling to leave such a finding is enough by itself, and that
+the finding is then not written as an item: it is an item, and it stays (the next
+decision). The rest of D156 stands: the ruling is an entry that says who ruled, by role,
+one that records no such ruling answers nothing, and design findings at a pull request
+are whoever merges' to keep or not. Of D160 it replaces that strict is left out and that
+the adapted sentence reads as it did; that the adapted paragraph carries the rule, that a
+re-run adds it stand. That the brief is unchanged falls too (the next decision).
+
+Supersedes: D156, D160
+
+### 2027-01-02 · The item of such a finding stays in the review and is ticked on what was done
+
+**Decision** — Ruled by the developer on 2027-01-02, in chat, on the wording Claude put
+("record it in the task file that way"). The review item is not taken out. Its *Done
+when* is reworded to what was in fact done, for example that the developer confirmed the
+fault was reported to the plugin, and is ticked when that holds. Two standing rules give
+way for such an item, and for no other. Its line may say what was done, where a *Done
+when* line is otherwise a state of the running program. And it is ticked on the person's
+word, for each of the three ways, where a review box is otherwise ticked on a reader's
+finding (D150): the developer's, and at a pull request once whoever merges has accepted
+it. The agent may write the tick; it never supplies the word. That the word is needed for
+all three, and not only for the report, was put to the developer by Claude before they
+answered "Yes, with a reason". An item the
+change does fix keeps both rules, and D150 stands for it.
+
+A later reader, in either staging, checks of such an item that a decision says which way
+was taken and on whose word, and not the code path; where one does, the line holds and
+does not keep a reading from being clean. The box is then one a reader found to hold, so
+D151 stands as it is and no separate order is needed to commit. The brief's second
+question gains a sentence that says so, in the scene that builds this. What the
+reader checks was put to the developer before they answered "Yes, same rule". That the
+line then holds, that the reading stays clean and that no separate order is needed are
+Claude's choice, made to answer the second cold reader.
+**Rejected** — Taking the item out, as D157 has it: the finding disappears from the
+review. Ticking the line as the reviewer wrote it: it would say the fault is gone when it
+is not.
+**Why** — The developer asked that it be ticked and written down as a decision "so it
+won't be just glossed over", and a tick must still be true of what its line says. D157
+stands for a finding that is dismissed (the decision *At a pull request whoever merges
+may dismiss a finding that is wrong or too minor, with a reason*).
+
+Supersedes: D150, D157
+
+### 2027-01-02 · At a pull request the developer says what was done and whoever merges accepts it
+
+**Decision** — Ruled by the developer on 2027-01-02, in chat, on Claude's suggestion.
+Where the developer and whoever merges are different people, the developer says which of
+the three was done, and the item is closed when whoever merges accepts it. Where one
+person is both, or there is no pull request, that person's word is enough. What the task
+asked and the review's items are the developer's to address. What the design reader
+finds at a pull request is for whoever merges, who may send the pull request back, have
+a follow-up opened, or ignore the finding.
+**Rejected** — The developer's word alone at a pull request: they would sign off their
+own review. Holding a design finding to the three ways as well.
+**Why** — It is how the developer closes pull requests in a repository of theirs staged
+adapted. A design finding at a pull request was already whoever merges' to keep or not
+(D156), and that stays.
+
+### 2027-01-02 · At a pull request whoever merges may dismiss a finding that is wrong or too minor, with a reason
+
+**Decision** — Ruled by the developer on 2027-01-02, in chat ("Yes, with a reason"), on
+the question Claude put. A finding of the validator that is wrong, or too minor to act
+on, may be dismissed by whoever merges; the decision that records it says who ruled, by
+role, and the reason. It is never for a real fault that someone would rather not fix, nor
+for one that cannot be fixed here, which takes one of the three ways. For such a finding
+D156 stands whole, and so does D157: it is not written as an item, and one already
+written is taken out, the decision being its record. A reader that reports an upgrade's
+change to the brief (D158) is answered this way. That one that will not happen counts as
+too minor, and that D157 and D158 hold here, is Claude's reading of the ruling.
+**Rejected** — Holding every finding of the validator to a fix or the three ways.
+**Why** — A wrong finding has nothing to follow up, report or wait for, and its box could
+never hold, so a mistaken reader could hold a pull request for good.
+
+### 2027-01-02 · In strict the developer dismisses a finding by the same rule, at any reading
+
+**Decision** — Ruled by the developer on 2027-01-02, in chat ("Yes, same rule"), on the
+question Claude put. In strict, at any reading, a finding of the commit's reader that is
+wrong or too minor to act on may be dismissed by the developer, with a decision that
+gives the reason; at the fourth reading that is what D152 already has for such a finding,
+unchanged. A real fault is fixed or, where it cannot be fixed in the change,
+closed by one of the three ways, its item staying; that holds at the fourth reading too,
+where a real fault that could be fixed is no longer ruled left. No agent dismisses such a
+finding: it puts the finding to the developer with its own view. As at a pull request,
+one that will not happen counts as too minor, a dismissed finding has no item, and a
+reader that reports an upgrade's change to the brief is answered this way. A later
+reader that reports a dismissed finding again is answered by its decision, and that does
+not keep a reading from being clean. This last, and that the details of the pull request's
+rule hold here, is Claude's reading of "same rule".
+**Rejected** — Leaving strict as D152 has it: a real fault that could be fixed is left
+with a reason only, and before the fourth reading nothing says how a wrong finding is
+closed.
+**Why** — It is the way out the developer's ruling closes, and the two stagings differed
+with no reason for it.
+
+Of D152 this replaces that the person may rule any finding of the commit's reader left
+with their reason; of a design finding they still may (the next decision). The
+count of readings, the stop at the fourth, what the agent tells the person, and that
+what they rule fixed is fixed and read, stand. Of D150 it replaces that only a design
+finding is answered by a decision when a reading is judged clean.
+
+Supersedes: D150, D152
+
+### 2027-01-02 · In strict a design finding is left only on the developer's word, at any reading
+
+**Decision** — Ruled by the developer on 2027-01-02, in chat ("Fix both"), on the fix
+Claude put after the scene's fourth reading. In strict, a design finding of the change's
+that the change does not answer is left only when the developer says so; the agent puts
+it to them with its own view and does not write the decision on its own word. At the
+fourth reading the runbook and D152 already have the person rule on it, and that stands.
+Before it the runbook has a decision say why the finding is left and names no one; the
+later scene writes whose word it is. The three ways, and the limit to what is wrong or
+too minor, are not for design findings; that is Claude's reading of the ruling, told to
+the developer before they ordered the commit. One left still has a decision and no review item
+(D128), and one a decision already in the task file answers is answered by pointing to it
+(D125). At a pull request it is whoever merges', as now.
+**Rejected** — Leaving it as the runbook has it, by which an agent can leave a design
+finding by writing down a reason.
+**Why** — The developer's ruling is that an agent does not close what a reader found.
+
+### 2027-01-02 · This repository's "Left unchecked" rule stands beside the new one
+
+**Decision** — Ruled by the developer on 2027-01-02, in chat ("Fix both"), on the fix
+Claude put after the scene's fourth reading. A reader's finding whose answer would make
+the gate refuse or handle a case it does not is still taken as `CLAUDE.md` has it, *A
+check enters the gate because something happened* (D94): its item stays with the *Done
+when* `<case> → the gate is unchanged`, a `Left unchecked` decision says why, and the
+developer rules. The agent's entry may stand until they do. It is neither a dismissal nor
+one of the three ways, and the decisions above do not reach it. Every other real fault the
+commit's reader finds here is fixed or closed by one of the three ways; a design finding
+is left as the decision above has it.
+**Rejected** — Holding such a case to the three ways or to a dismissal.
+**Why** — It is not a way out: the case stays written down, and the developer rules on
+it.
+
+### 2027-01-02 · The order to commit an unread scene is not changed here
+
+**Decision** — The developer's order to commit a scene no reader has found clean (D151)
+stays; that it does was in the question the developer answered "Yes, same rule".
+**Rejected** — Closing the order too.
+**Why** — The ruling is about a finding that is closed. An order closes none: it commits
+with what does not hold said.
+
+### 2027-01-02 · The ruling is recorded now and built in a later scene
+
+**Decision** — This commit carries the decisions, ticks the first acceptance box and adds
+five boxes: on the three ways, on the item that stays, on dismissing a finding, on the
+brief's sentence and on whose word leaves a design finding in strict. The ruling asks
+more than the boxes written when the task arrived. The runbook, the validator and the docs are
+changed in a scene after it, which carries a version; the developer is asked for it if
+the work changes what an adoption is. That scene also brings 4.11's bullet on who ruled
+into line, and settles what the validator's `Ruled left:` and `Left:` lines (D159) say
+of an item that now stays.
+**Rejected** — Building it in the scene that records it. Leaving the boxes as they were:
+the task could be closed with the ruling unwritten.
+**Why** — What a change needs is a decision before it is built.
+
+### 2027-01-02 · The ruling is committed with its last fix unread, on the developer's order
+
+**Decision** — Ordered by the developer on 2027-01-02, in chat ("Fix and commit"), after
+Claude said what the fifth reading found, the two edits it would make, and that no reader
+would have seen them. The edits are in the two decisions on design findings in strict and
+on the "Left unchecked" rule; this entry and the fifth review were written with them.
+**Rejected** — A sixth reading before the commit.
+**Why** — What was found is a matter of wording, and the scene that builds the ruling is
+read in its turn.
+
+## Review · 2027-01-02
+
+By the first cold reader of the scene that records the ruling. It found the ticked
+acceptance box to hold; it has no result of the tests.
+
+### The fourth reading still had the way out the ruling closes, and a pull request has none for a finding that should simply stay
+
+**Found** — The decisions kept all of D152, by which a fault may be ruled left with a
+reason only. At a pull request, D156 let whoever merges rule any validator finding left;
+the decisions ended that and said nothing of one that is wrong, trivial or will not
+happen. D158 was not mentioned.
+
+**Done when**
+
+- [x] strict, fourth reading, a fault that cannot be fixed in the change → the decisions say it is closed by one of the three ways and its item stays
+- [x] strict, fourth reading, a finding that is wrong, trivial or will not happen → the decisions say it is ruled on as D152 has it, unchanged
+- [x] adapted, a validator finding that is wrong, trivial or will not happen, or that reports the upgrade's change to the brief → a decision says who closes it and how, or says it is open for the developer to rule
+- [x] adapted, a fault in a planted file at an upgrade (D158) → the decisions say it is the second way, reported to the plugin, and that the planted copy is still not edited
+- [x] a design finding at a pull request, and one left at a strict commit (D128) → as the decisions had them
+
+**Not asked** — a fourth way for a fault that cannot be fixed; a change to the count of readings.
+
+### The reworded, ticked item conflicts with two standing rules that no decision names
+
+**Found** — D150 has a review box ticked only on a reader's finding, and a *Done when*
+line is a state of the running program. The decisions did not say that either gives way.
+
+**Done when**
+
+- [x] strict, an item closed by one of the three ways → a decision says whose finding or word ticks its box, and what becomes of D150 for it
+- [x] adapted, the same item → the decisions say who ticks it once whoever merges has accepted
+- [x] an item closed by one of the three ways → a decision says its *Done when* line may state what was done, as an exception to "a state of the running program"
+- [x] any item the change does fix → D150 and the *Done when* rule as they are
+
+**Not asked** — a change to the gate; a new form of review item.
+
+### D156 was partly reversed with no `Supersedes:` line, and D160 without saying what of it stands
+
+**Found** — The first decision named only D160 on its line, said it replaced less of D156
+than it does, and did not say what of either stands.
+
+**Done when**
+
+- [x] D156 → it is on a `Supersedes:` line, and the entry says what of it stands and what falls
+- [x] D156's "is not written as an item" → the entry says whether it stands for a validator finding not yet in the task file
+- [x] D160 → still superseded, and the entry says what of it stands
+- [x] D157 → superseded, as now
+- [x] D128, D151, D159, D161 and D163 → no `Supersedes:` line names them
+
+**Not asked** — an edit to any compiled decision; a new kind of line for a partial reversal.
+
+## Review · 2027-01-02, the second reading
+
+By the second cold reader, on the scene with the first review answered and the decision
+on dismissing a finding added. It found every line of the first review and the ticked
+acceptance box to hold.
+
+### A box ticked on the person's word is one D151 refuses to commit and the brief has a reader test against the code
+
+**Found** — The decisions named two rules that give way and left D151 and the brief's
+second question standing against such an item.
+
+**Done when**
+
+- [x] strict, an item closed by one of the three ways and ticked on the developer's word → the decisions say the tick does not hold the commit under D151, with no separate order needed
+- [x] any other review box ticked that no reader found to hold → D151 as it is
+- [x] either staging, a later reader that meets such a ticked item → the decisions say what it checks and that the item does not keep a reading from being clean
+- [x] the brief → the decisions agree on whether it changes
+- [x] an item the change does fix → read against the code path, as now
+
+**Not asked** — a change to the gate; a new form of review item; building any of it in this scene.
+
+### D152 and D150 were partly reversed with no `Supersedes:` line
+
+**Found** — The decisions narrowed both in prose only.
+
+**Done when**
+
+- [x] D152 → it is on a `Supersedes:` line, and the entry says what falls and what stands
+- [x] D150 → it is on a `Supersedes:` line, and the entry says it stands but for an item closed by one of the three ways
+- [x] D156, D157 and D160 → superseded, as now
+- [x] D128, D159, D161 and D163 → no `Supersedes:` line names them
+
+**Not asked** — an edit to any compiled decision; a new kind of line for a partial reversal.
+
+### In strict, a real fault that could be fixed can still be ruled left at the fourth reading with a reason only
+
+**Found** — A decision then titled *What a person rules on for other reasons is not
+changed here*, since replaced before any commit, kept the rest of D152 whole, which
+covers real faults too. At a pull request the same case is ruled out.
+
+**Done when**
+
+- [x] strict, fourth reading, a real fault that could be fixed here → a decision says whether it may be ruled left and how it is closed, or says it is open for the developer to rule
+- [x] strict, fourth reading, a finding that is wrong, trivial or will not happen → ruled on as D152 has it, as now
+- [x] strict, fourth reading, a fault that cannot be fixed here → one of the three ways and its item stays, as now
+- [x] adapted, a real fault someone would rather not fix → not dismissed, as now
+
+**Not asked** — a fourth way; a change to the count of readings; a ruling by Claude in the developer's place.
+
+### In strict, before the fourth reading, nothing says how a wrong or trivial finding, or the upgrade's change to the brief, is closed
+
+**Found** — The decision on dismissing a finding is for a pull request only, and D152 is
+for the fourth reading.
+
+**Done when**
+
+- [x] strict, first to third reading, a finding that is wrong, trivial or will not happen → a decision says who closes it and how, or says it is open for the developer to rule
+- [x] strict, any reading, a reader that reports the upgrade's change to the brief → the same
+- [x] strict, any reading, a fault in a planted file → the second way, as now
+- [x] adapted, the same cases → the decision on dismissing a finding, as now
+
+**Not asked** — letting an agent dismiss a finding; a change to the count of readings.
+
+## Review · 2027-01-02, the third reading
+
+By the third cold reader, on the scene with the second review answered. It found every
+line of both reviews and the ticked acceptance box to hold.
+
+### A decision says a design finding in strict is the person's to keep or not, and the runbook does not say so
+
+**Found** — The decision on the order and the design finding gave that as its reason. In
+strict, Appendix E and Appendix G have a decision say why a design finding is left and
+name nobody who rules.
+
+**Done when**
+
+- [x] strict, a design finding of this change's that is left at the commit → the decisions say whose word leaves it, or say that the runbook names no one and that this is open for the developer to rule
+- [x] that decision's sentence on who keeps a design finding in strict → true of the runbook as it stands, or stated as something the later scene is to write
+- [x] the sentence that no agent dismisses a finding → the decisions say whether it covers a design finding
+- [x] a design finding at a pull request → whoever merges', as now
+- [x] a design finding that a decision already in the task file answers (D125) → answered by pointing to it, as now
+- [x] a design finding left at a strict commit → a decision and no review item (D128), as now
+
+**Not asked** — holding design findings to the three ways; a `Supersedes:` line for D128; a change to the runbook in this scene.
+
+### Three things put to the developer before a "yes" are recorded as Claude's reading or as not ruled on
+
+**Found** — The word needed for all three ways, what a later reader checks, and the order
+to commit an unread scene were each put to the developer before an answer.
+
+**Done when**
+
+- [x] the word needed for all three ways → the decision says it was put to the developer, and before which answer
+- [x] what a later reader checks of such an item → the same
+- [x] that the line then holds, the reading stays clean and no separate order is needed → Claude's choice, as now
+- [x] the order to commit an unread scene (D151) → the decision says it was in the question the developer answered, and stays
+- [x] a design finding left at the commit (D128) → not ruled on by name, as now
+- [x] the other attributions to Claude in the two decisions on dismissing a finding → as now
+
+**Not asked** — a change to any rule; a new ruling from the developer.
+
+### No acceptance box covers dismissing a finding, the end of "ruled left" for a fixable fault, or the brief's new sentence
+
+**Found** — The two boxes added covered only the three ways and the item that stays, so
+the task could be closed with the rest unwritten.
+
+**Done when**
+
+- [x] the rule on dismissing a finding, both stagings → an acceptance box holds the later scene to it: who, for what, with a reason, and never an agent
+- [x] strict, fourth reading, a real fault that could be fixed → an acceptance box holds the runbook to no longer letting it be ruled left
+- [x] the brief's sentence on an item closed by one of the three ways → an acceptance box names Appendix G's copy and `docs/reviewer.md`
+- [x] the last decision's account of the boxes it adds → true of the boxes as they then stand
+- [x] the boxes already there → as they are
+
+**Not asked** — building any of it in this scene; a box that waits on another repository.
+
+## Review · 2027-01-02, the fourth reading
+
+By the fourth cold reader, on the scene with the third review answered. It found every
+line of the three reviews to hold but the one left open above, and the ticked acceptance
+box to hold. Being the scene's fourth reading and not clean, it was put to the developer
+with what each round had found; the developer ruled both findings fixed. The third
+review's line that a design finding left at the commit is "not ruled on by name" was true
+when it was read; the developer has since ruled on it.
+
+### A decision says the runbook names no one for a design finding left in strict, and at the fourth reading it names the person
+
+**Found** — A decision, since replaced before any commit, said that of every reading.
+Appendix G, *When the readings do not end*, and D152 have the person rule on what the
+fourth reading finds, design findings included; and the decision on strict did not say
+whether what it replaces of D152 reaches them.
+
+**Done when**
+
+- [x] strict, a design finding still there at the fourth reading → the decisions say that the runbook and D152 have the person rule on it, and whether that stands
+- [x] strict, a design finding left before the fourth reading → the decisions say the runbook names no one, and whose word it is as the developer has ruled
+- [x] the sentence on what the strict decision replaces of D152 → says whether it reaches design findings, and agrees with the decision on them
+- [x] strict, fourth reading, a finding of the commit's reader → as the strict decision has it, now
+- [x] a design finding at a pull request → whoever merges', as now
+- [x] D125 and D128 → stay, as now
+
+**Not asked** — holding design findings to the three ways; a change to the runbook in this scene.
+
+### The decisions do not say what becomes of this repository's "Left unchecked" rule
+
+**Found** — `CLAUDE.md`, *Code rules*, and D94 have a case the gate does not handle
+written down and not built. It fits neither a dismissal nor the three ways, and no
+decision said whether the rule stands.
+
+**Done when**
+
+- [x] this repository, a reader's finding that would make the gate refuse or handle a new case → the decisions say whether the `Left unchecked` rule stands beside the new one
+- [x] the same finding before the developer has ruled → the decisions agree on whether the agent's `Left unchecked` entry may stand meanwhile
+- [x] the `Left unchecked` decisions already compiled → as they are
+- [ ] any other real fault a reader finds here → fixed or closed by one of the three ways
+
+**Not asked** — a change to the gate; an edit to `CLAUDE.md` in this scene.
+
+## Review · 2027-01-02, the fifth reading
+
+By the fifth cold reader, on the scene with the fourth review answered. It found the
+ticked acceptance box to hold, and every line of the reviews but the last of the fourth;
+the third review's line on "not ruled on by name" it found overtaken, as the fourth says.
+It was put to the developer, who ordered the fix and the commit. No reader has seen the
+fix, so the boxes below and that last line are open.
+
+### The "Left unchecked" decision held every other real fault to the three ways, and the decision on design findings exempts some
+
+**Found** — The first said "every other real fault a reader finds here", which takes in
+the design reader's; the second says the three ways are not for design findings, and did
+not say that this is Claude's reading.
+
+**Done when**
+
+- [ ] this repository, a real fault the commit's reader finds that is not a case for the gate → the decisions say it is fixed or closed by one of the three ways, as now
+- [ ] this repository, a design finding of the change's that the change does not answer → the two decisions say the same of how it is left
+- [ ] the sentence that the three ways are not for design findings in strict → the decision says whether it is the developer's ruling or Claude's reading of it
+- [ ] a finding of either reader that would make the gate refuse or handle a new case → the `Left unchecked` rule, as now
+- [ ] a design finding at a pull request → whoever merges', as now
+- [ ] D125 and D128 → stand, as now
+
+**Not asked** — holding design findings to the three ways; a change to `CLAUDE.md`, the gate or the runbook in this scene; a new `Supersedes:` line.
